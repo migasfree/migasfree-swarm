@@ -14,6 +14,9 @@ global
 
     master-worker
 
+    # Required for http-request normalize-uri in HAProxy 2.4–3.x
+    expose-experimental-directives
+
     # https://www.haproxy.com/blog/enabling-cors-in-haproxy
     tune.lua.bool-sample-conversion normal
     lua-load /etc/haproxy/cors.lua
@@ -92,6 +95,14 @@ frontend http
     bind *:{{PORT_HTTPS}} ssl crt /mnt/cluster/certificates/{{STACK}}/server/{{FQDN}}.pem alpn http/1.1
 {% endif %}
 
+    # Normalize URI before evaluating redirects, rate limits, ACLs, and denies
+    http-request normalize-uri percent-decode-unreserved
+    http-request normalize-uri path-merge-slashes
+    http-request normalize-uri path-strip-dot
+    http-request normalize-uri path-strip-dotdot full
+    http-request normalize-uri percent-to-uppercase
+    http-request deny deny_status 400 if { path -m sub -i %2F %5C %00 }
+
     # redirects
     acl status_path path -i /status
     http-request redirect location /manager/v1/private/status code 301 if status_path
@@ -167,7 +178,6 @@ frontend http
 
     # api v4 COMPATIBILITY
     acl url_core path_beg /get_key_repositories /get_properties /get_computer_info /repository-url-template
-    http-request replace-path /admin/server/computer/(.*)/change /computers/results/\1    # migasfree-play 1.x
 
 
     # console
@@ -248,6 +258,9 @@ frontend http
 
     # Deny MCP access if the source is not in the allowed MCP network list (NETWORK_MCP)
     http-request deny deny_status 403 if url_mcp !network_mcp
+
+    # Legacy path rewrite must run after NETWORK_MNG denies (and before mTLS allow rules)
+    http-request replace-path /admin/server/computer/(.*)/change /computers/results/\1    # migasfree-play 1.x
 
 
 {% if MTLS %}
@@ -377,7 +390,7 @@ frontend http
     use_backend portainer_console if network_mng url_portainer_console
     use_backend mf_console if network_mng url_root or url_empty
 
-    use_backend mf_core if url_core || hdr_connection_upgrade || hdr_upgrade_websocket
+    use_backend mf_core if url_core || hdr_connection_upgrade hdr_upgrade_websocket
     use_backend mf_core if network_mng url_core_mng
 
     use_backend manager if network_mng is_GET url_manager
@@ -395,7 +408,7 @@ frontend http
 backend mf_certbot
     mode http
     balance leastconn
-        server-template cerbot- 1 tasks.cerbot:380 resolvers docker check init-addr none
+        server-template certbot- 1 tasks.certbot:380 resolvers docker check init-addr none
 {% endif %}
 
 
