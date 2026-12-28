@@ -43,6 +43,12 @@ Migasfree Swarm is built on a **Zero Trust** foundation:
 * **Encrypted Overlays**: All internal cluster traffic moves across encrypted Docker Swarm overlay networks.
 * **mTLS Identity**: Client-server communication is protected by Mutual TLS (mTLS) with a cluster-specific Root CA.
 * **Network Isolation**: Management consoles are restricted to a specific CIDR (`NETWORK_MNG`) to prevent unauthorized access.
+* **Edge & Proxy Hardening (HAProxy)**:
+  * **ACL Evaluation Order**: IP/network restrictions (`NETWORK_MNG`, `NETWORK_MCP`) run **before** mTLS allow rules (keeping `!url_tunnel_register` exempted so managed agents outside `NETWORK_MNG` can still register).
+  * **Rate Limiting**: `per_ip_and_url_rates` tracks `base32+src` (`len 20`) instead of `url32+src` to prevent hash collisions across paths.
+  * **TLS & Origin Hygiene**: `X-Forwarded-Proto` is set dynamically from `ssl_fc` in both frontend and `mf_core`; global `ssl-server-verify none` is removed; CORS and `CSRF_TRUSTED_ORIGINS` allow `https://` origins only; mTLS exemption regexes strictly match numeric IDs (`[0-9]+`).
+  * **Public Asset Sandbox (`mf_public`)**: Responses include `X-Content-Type-Options: nosniff`, and `.svg`/`.svgz` assets receive `Content-Security-Policy: sandbox`.
+  * **Logging Defaults**: `core`'s `console` and `migasfree` loggers default to `INFO` (not `DEBUG`) to avoid leaking request/payload details.
 * **Least Privilege**: Services like the MCP bridge use dedicated Read-Only database profiles and rigorous SQL validation.
 
 ## Infrastructure Standardization
