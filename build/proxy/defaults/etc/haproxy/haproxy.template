@@ -11,7 +11,6 @@ global
 
     tune.ssl.default-dh-param 2048
     tune.ssl.cachesize 0
-    ssl-server-verify none
 
     master-worker
 
