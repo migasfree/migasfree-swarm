@@ -64,8 +64,14 @@ M.build_pattern = function(pattern)
       pattern = pattern:gsub("[:]+%*$", "[:]+[0-9]+")
     end
 
-    -- append end character
-    pattern = pattern .. "$"
+    -- anchor start and end of origin to prevent substring bypasses
+    if M.specifies_scheme(pattern) then
+      pattern = "^" .. pattern .. "$"
+    elseif M.specifies_generic_scheme(pattern) then
+      pattern = "^https?:" .. pattern .. "$"
+    else
+      pattern = "^https?://[^/]+" .. pattern .. "$"
+    end
     return pattern
   end
 
