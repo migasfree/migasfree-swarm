@@ -13,7 +13,7 @@ with open(FILECONFIG_TEMPLATE, encoding="utf-8") as f:
 FQDN = os.environ["FQDN"]
 STACK = os.environ["STACK"]
 PORT_HTTP = os.environ.get("PORT_HTTP", "80")
-PORT_HTTPS = os.environ["PORT_HTTPS"]
+PORT_HTTPS = int(os.environ["PORT_HTTPS"])
 HTTPSMODE = os.environ["HTTPSMODE"]
 MTLS = os.environ["MTLS"]
 NETWORK_MNG = os.environ["NETWORK_MNG"]
@@ -23,12 +23,13 @@ RATE_LIMIT = os.environ.get("RATE_LIMIT", "100")
 
 def userlist_stack() -> str:
     with open(f"/run/secrets/{STACK}_superadmin_name", "r", encoding="utf-8") as f:
-        username = f.read()
+        username = f.read().strip()
     with open(f"/run/secrets/{STACK}_superadmin_pass", "r", encoding="utf-8") as f:
-        password = f.read()
+        password = f.read().rstrip("\r\n")
 
     result = subprocess.run(
-        ["mkpasswd", "-m", "sha-512", password],
+        ["mkpasswd", "-m", "sha-512", "--stdin"],
+        input=password,
         capture_output=True,
         text=True,
         check=True,

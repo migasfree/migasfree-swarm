@@ -1,4 +1,5 @@
 import os
+from urllib.parse import quote
 
 
 def get_secret_pass():
@@ -70,7 +71,7 @@ LOGGING = {
 REDIS_HOST = "datastore"
 REDIS_PORT = 6379
 REDIS_DB = 0
-BROKER_URL = f"redis://default:{get_secret_pass()}@{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}"
+BROKER_URL = f"redis://default:{quote(get_secret_pass(), safe='')}@{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}"
 CELERY_BROKER_URL = BROKER_URL
 CELERY_RESULT_BACKEND = BROKER_URL
 CACHES = {
@@ -127,7 +128,7 @@ MEDIA_URL = "/public/"
 # MIGASFREE SETTINGS
 # ==================
 
-MIGASFREE_TMP_DIR = "/var/tmp"
+MIGASFREE_TMP_DIR = "/var/lib/migasfree-backend/tmp"
 MIGASFREE_SECRET_DIR = "/var/run/secrets"
 
 MIGASFREE_EXTERNAL_ACTIONS = {

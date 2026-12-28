@@ -72,6 +72,11 @@ set_permissions() {
     _KEYS_PATH=$(get_migasfree_setting MIGASFREE_KEYS_DIR)
     owner "$_KEYS_PATH" "$_TARGET_USER"
     chmod 700 "$_KEYS_PATH"
+
+    # owner for tmp dir
+    _TMP_PATH=$(get_migasfree_setting MIGASFREE_TMP_DIR)
+    owner "$_TMP_PATH" "$_TARGET_USER"
+    chmod 700 "$_TMP_PATH"
 }
 
 run_as_www_data() {
