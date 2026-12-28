@@ -402,6 +402,9 @@ backend mf_certbot
 backend mf_public
     mode http
     balance leastconn
+    http-request set-var(txn.is_svg) bool(true) if { path_end -i .svg .svgz }
+    http-response set-header X-Content-Type-Options nosniff
+    http-response set-header Content-Security-Policy "sandbox" if { var(txn.is_svg) -m bool }
         server-template public- 10 tasks.public:80 resolvers docker check init-addr none
         #server 127.0.0.1 127.0.0.1:8001 backup
 
