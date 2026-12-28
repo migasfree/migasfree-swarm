@@ -17,12 +17,15 @@ oauth2_scheme = OAuth2PasswordBearer(
 )
 
 TOKEN = None
+CORE_API_TIMEOUT_SECONDS = 15.0
 
 
 def get_token_user(username: str, password: str):
     data = {"username": username, "password": password}
     headers = {"Content-Type": "application/json"}
-    response = httpx.post(CORE_AUTH_URL, json=data, headers=headers)
+    response = httpx.post(
+        CORE_AUTH_URL, json=data, headers=headers, timeout=CORE_API_TIMEOUT_SECONDS
+    )
     if response.status_code != 200:
         raise HTTPException(
             status_code=response.status_code, detail="Invalid credentials"
@@ -50,7 +53,7 @@ def get_cached_token():
 
 
 async def get_current_superuser(token: str = Depends(oauth2_scheme)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         response = await client.get(
             CORE_USER_URL, headers={"Authorization": f"Token {token}"}
         )
@@ -71,7 +74,7 @@ async def get_current_superuser(token: str = Depends(oauth2_scheme)):
 
 
 async def get_core_user(token: str):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         response = await client.get(
             CORE_USER_URL, headers={"Authorization": f"Token {token}"}
         )
@@ -91,7 +94,7 @@ async def get_project_info(name: str = None):
     if name:
         params["name"] = name
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         response = await client.get(
             f"{CORE_TOKEN_URL}/projects/",
             headers=headers,
@@ -114,7 +117,7 @@ async def get_project_info(name: str = None):
 async def _get_all_results(url: str, headers: dict, params: dict = None):
     all_results = []
     current_url = url
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         while current_url:
             response = await client.get(
                 current_url, headers=headers, params=params, follow_redirects=False
@@ -142,7 +145,7 @@ async def get_project_by_id(project_id: int):
     token = get_cached_token()
     headers = {"accept": "application/json", "Authorization": f"Token {token}"}
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         response = await client.get(
             f"{CORE_TOKEN_URL}/projects/{project_id}/",
             headers=headers,

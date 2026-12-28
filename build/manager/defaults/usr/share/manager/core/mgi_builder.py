@@ -13,6 +13,8 @@ import httpx
 import yaml
 from jinja2 import Template
 
+from core.catalog import modify_catalog
+from core.core_client import CORE_API_TIMEOUT_SECONDS
 from core.redis import get_redis_connection, append_task_log
 from core.config import (
     FQDN,
@@ -164,6 +166,7 @@ def _get_core_token():
             f"{CORE_TOKEN_URL.replace('/api/v1/token', '')}/token-auth/",
             json=data,
             headers=headers,
+            timeout=CORE_API_TIMEOUT_SECONDS,
         )
         if response.status_code == 200:
             tokens = response.json()
@@ -185,6 +188,7 @@ def _get_core_resource(endpoint: str):
             f"{core_api_url}{endpoint}",
             headers=headers,
             follow_redirects=False,
+            timeout=CORE_API_TIMEOUT_SECONDS,
         )
         if response.status_code != 200:
             raise RuntimeError(f"Core API returned {response.status_code} for endpoint {endpoint}: {response.text}")
@@ -206,6 +210,7 @@ def _post_core_resource(endpoint: str, data: dict):
             json=data,
             headers=headers,
             follow_redirects=False,
+            timeout=CORE_API_TIMEOUT_SECONDS,
         )
         if response.status_code not in (200, 201):
             raise RuntimeError(f"Core API returned {response.status_code} for endpoint {endpoint}: {response.text}")
@@ -227,6 +232,7 @@ def _patch_core_resource(endpoint: str, data: dict):
             json=data,
             headers=headers,
             follow_redirects=False,
+            timeout=CORE_API_TIMEOUT_SECONDS,
         )
         if response.status_code != 200:
             raise RuntimeError(f"Core API returned {response.status_code} for endpoint {endpoint}: {response.text}")
@@ -635,40 +641,26 @@ def generate_checksums(output_dir: Path, config_data: dict) -> Path:
 
 
 def update_catalog_json(mpi_name: str, flavour_data: dict, build_id: int = None) -> None:
-    catalog_path = MGI_POOL_DIR / "catalog.json"
-    catalog = []
-    if catalog_path.exists():
-        try:
-            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-            if not isinstance(catalog, list):
-                catalog = []
-        except Exception as e:
-            logger.error(f"Error reading catalog.json: {e}")
-            catalog = []
-
-    # Check if entry already exists
-    entry_found = False
     enabled = False
     description = flavour_data.get("description", "")
 
-    for entry in catalog:
-        if isinstance(entry, dict) and entry.get("name") == mpi_name:
-            entry["enabled"] = enabled
-            entry["description"] = description
-            if build_id is not None:
-                entry["build_id"] = build_id
-            entry_found = True
-            break
+    def _mutate(catalog: list) -> bool:
+        for entry in catalog:
+            if isinstance(entry, dict) and entry.get("name") == mpi_name:
+                entry["enabled"] = enabled
+                entry["description"] = description
+                if build_id is not None:
+                    entry["build_id"] = build_id
+                return True
 
-    if not entry_found:
         new_entry = {"name": mpi_name, "enabled": enabled, "description": description}
         if build_id is not None:
             new_entry["build_id"] = build_id
         catalog.append(new_entry)
+        return True
 
     try:
-        catalog_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["chown", "890:890", str(catalog_path)], check=True)
+        modify_catalog(_mutate, require_exists=False)
         logger.info(f"Updated catalog.json successfully for {mpi_name}")
     except Exception as e:
         logger.error(f"Failed to update catalog.json: {e}")

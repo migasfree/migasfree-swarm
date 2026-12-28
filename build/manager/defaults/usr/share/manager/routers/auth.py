@@ -3,6 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials, OAuth2Pas
 from pydantic import BaseModel
 import httpx
 from core.config import API_VERSION, CORE_LOGIN_URL
+from core.core_client import CORE_API_TIMEOUT_SECONDS
 
 router_private = APIRouter(
     prefix=f"{API_VERSION}/private/auth",
@@ -17,7 +18,7 @@ class TokenResponse(BaseModel):
 @router_private.post("/login", response_model=TokenResponse)
 async def login(form_data: OAuth2PasswordRequestFormStrict = Depends()):
     data = {"username": form_data.username, "password": form_data.password}
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         response = await client.post(CORE_LOGIN_URL, json=data)
     if response.status_code != 200:
         raise HTTPException(

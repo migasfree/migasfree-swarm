@@ -5,13 +5,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 import httpx
 import shutil
-import subprocess
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from core.catalog import modify_catalog
 from core.config import API_VERSION, MGI_POOL_DIR, CORE_TOKEN_URL
 from core.models import BuildMGImageRequest, BuildMGImageResponse, BuildTaskStatus, BuildTaskLogsResponse
-from core.core_client import get_current_superuser, get_cached_token
+from core.core_client import CORE_API_TIMEOUT_SECONDS, get_current_superuser, get_cached_token
 from core.redis import get_redis_connection
 
 logger = logging.getLogger(__name__)
@@ -135,7 +135,7 @@ async def _get_mpi_name_from_build(build_id: str) -> str:
     headers = {"accept": "application/json", "Authorization": f"Token {token}"}
     core_api_url = CORE_TOKEN_URL.replace("/token", "")
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=CORE_API_TIMEOUT_SECONDS) as client:
         # 1. Fetch build record
         build_resp = await client.get(
             f"{core_api_url}/token/mgi/build/{build_id}/",
@@ -225,51 +225,37 @@ async def _get_mpi_name_from_build(build_id: str) -> str:
 
 
 def _update_catalog_status(mpi_name: str, enabled: bool, build_id: int = None) -> None:
-    catalog_path = MGI_POOL_DIR / "catalog.json"
-    if not catalog_path.exists():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Catalog file not found on disk"
-        )
+    def _mutate(catalog: list) -> bool:
+        for entry in catalog:
+            if isinstance(entry, dict) and entry.get("name") == mpi_name:
+                entry["enabled"] = enabled
+                if build_id is not None:
+                    entry["build_id"] = build_id
+                return True
+        raise KeyError(mpi_name)
 
     try:
-        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except Exception as e:
-        logger.error(f"Error reading catalog.json: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to read catalog file: {str(e)}"
-        )
-
-    if not isinstance(catalog, list):
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Catalog file has an invalid format (not a list)"
-        )
-
-    entry_found = False
-    for entry in catalog:
-        if isinstance(entry, dict) and entry.get("name") == mpi_name:
-            entry["enabled"] = enabled
-            if build_id is not None:
-                entry["build_id"] = build_id
-            entry_found = True
-            break
-
-    if not entry_found:
+        modify_catalog(_mutate, require_exists=True)
+    except FileNotFoundError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Image name '{mpi_name}' not found in the catalog. Generate a build first."
+            detail="Catalog file not found on disk",
         )
-
-    try:
-        catalog_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["chown", "890:890", str(catalog_path)], check=True)
+    except KeyError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Image name '{mpi_name}' not found in the catalog. Generate a build first.",
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e),
+        )
     except Exception as e:
         logger.error(f"Failed to save catalog.json: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to save catalog file: {str(e)}"
+            detail=f"Failed to save catalog file: {str(e)}",
         )
 
 
@@ -336,21 +322,25 @@ async def delete_mgi_build(
             )
 
     # 2. Remove entry from catalog.json
-    catalog_path = MGI_POOL_DIR / "catalog.json"
-    if catalog_path.exists():
-        try:
-            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-            if isinstance(catalog, list):
-                new_catalog = [entry for entry in catalog if not (isinstance(entry, dict) and entry.get("name") == mpi_name)]
-                if len(new_catalog) < len(catalog):
-                    catalog_path.write_text(json.dumps(new_catalog, indent=2, ensure_ascii=False), encoding="utf-8")
-                    subprocess.run(["chown", "890:890", str(catalog_path)], check=True)
-                    logger.info(f"Removed '{mpi_name}' from catalog.json")
-        except Exception as e:
-            logger.error(f"Failed to update catalog.json: {e}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to update catalog file: {e}",
-            )
+    def _remove_entry(catalog: list) -> bool:
+        original_len = len(catalog)
+        catalog[:] = [
+            entry
+            for entry in catalog
+            if not (isinstance(entry, dict) and entry.get("name") == mpi_name)
+        ]
+        return len(catalog) < original_len
+
+    try:
+        modify_catalog(_remove_entry, require_exists=True)
+        logger.info(f"Removed '{mpi_name}' from catalog.json")
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        logger.error(f"Failed to update catalog.json: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update catalog file: {e}",
+        )
 
     return {"status": "success", "message": f"Build {build_id} files and catalog entry cleaned up"}

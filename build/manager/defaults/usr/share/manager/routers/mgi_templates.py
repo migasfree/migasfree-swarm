@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from core.config import MGI_TEMPLATES_GITHUB_URL, API_VERSION, CORE_TOKEN_URL
 from core.database import get_db_connection
-from core.core_client import get_current_superuser, get_project_by_id, get_cached_token
+from core.core_client import CORE_API_TIMEOUT_SECONDS, get_current_superuser, get_project_by_id, get_cached_token
 
 logger = logging.getLogger(__name__)
 
@@ -2309,7 +2309,7 @@ async def import_deployments(
             errors.append(f"Failed to import application '{name}': {str(e)}")
 
     # 5. Process Deployments Import
-    async with httpx.AsyncClient(verify=True) as client:
+    async with httpx.AsyncClient(verify=True, timeout=CORE_API_TIMEOUT_SECONDS) as client:
         for idx, dep in enumerate(deployments):
             if not isinstance(dep, dict):
                 errors.append(f"Deployment at index {idx} is not a valid dictionary.")
