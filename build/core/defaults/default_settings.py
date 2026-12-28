@@ -52,7 +52,7 @@ LOGGING = {
     },
     "handlers": {
         "console": {
-            "level": "DEBUG",
+            "level": "INFO",
             "class": "logging.StreamHandler",
             "formatter": "verbose",
         },
@@ -60,7 +60,7 @@ LOGGING = {
     "loggers": {
         "migasfree": {
             "handlers": ["console"],
-            "level": "DEBUG",
+            "level": "INFO",
         }
     },
     "root": {"level": "INFO", "handlers": ["console"]},
