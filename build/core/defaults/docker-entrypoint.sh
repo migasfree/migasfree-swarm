@@ -161,9 +161,17 @@ from migasfree.core.models.user_profile import UserProfile
 username = os.environ['_MGF_SU_USER']
 password = os.environ['_MGF_SU_PASS']
 email = os.environ['_MGF_SU_EMAIL']
-if not UserProfile.objects.filter(username=username).exists():
+user = UserProfile.objects.filter(username=username).first()
+if user is None:
     UserProfile.objects.create_superuser(username=username, password=password, email=email)
     print('Superuser created successfully')
+elif not user.has_usable_password():
+    user.is_superuser = True
+    user.is_staff = True
+    user.is_active = True
+    user.set_password(password)
+    user.save()
+    print('Superuser password initialized')
 EOF
 }
 
