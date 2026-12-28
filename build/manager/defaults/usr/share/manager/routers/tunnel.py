@@ -334,6 +334,8 @@ async def service_websocket(
             await websocket.send_json({"error": "Invalid SSH username"})
             await websocket.close(code=WS_CLOSE_POLICY_VIOLATION)
             return
+    else:
+        username = None
 
     ssh_process = None
     local_server = None
