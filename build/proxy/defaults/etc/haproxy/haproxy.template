@@ -108,13 +108,14 @@ frontend http
     http-response return  status 403  default-errorfiles  if { status 403 }
     http-response return  status 404  default-errorfiles  if { status 404 }
 
-    http-request set-header X-Forwarded-Proto https
+    http-request set-header X-Forwarded-Proto https if { ssl_fc }
+    http-request set-header X-Forwarded-Proto http if !{ ssl_fc }
     http-request set-header X-SSL-Client-CN %[ssl_c_s_dn]
     http-request set-header X-SSL-Client-Verify %[ssl_c_verify]
 
     # CORS (for error pages)
 #    http-request lua.cors "GET,POST,PUT" "ws://{{FQDN}},http://{{FQDN}},https://{{FQDN}},https://database-{{FQDN}},https://datastore-{{FQDN}},https://datashare-{{FQDN}},https://worker-{{FQDN}},https://portainer-{{FQDN}}" "*"
-    http-request lua.cors "GET,POST,PUT,PATCH,DELETE,OPTIONS" "http://{{FQDN}},https://{{FQDN}},https://database-{{FQDN}},https://datastore-{{FQDN}},https://datashare-{{FQDN}},https://worker-{{FQDN}},https://portainer-{{FQDN}},http://localhost:*" "*"
+    http-request lua.cors "GET,POST,PUT,PATCH,DELETE,OPTIONS" "https://{{FQDN}},https://database-{{FQDN}},https://datastore-{{FQDN}},https://datashare-{{FQDN}},https://worker-{{FQDN}},https://portainer-{{FQDN}}" "*"
     http-response lua.cors
 
 
@@ -152,7 +153,7 @@ frontend http
 
 
     # DDOS
-    http-request track-sc0 url32+src table per_ip_and_url_rates
+    http-request track-sc0 base32+src table per_ip_and_url_rates
     http-request deny deny_status 429 if { sc_http_req_rate(0) gt {{RATE_LIMIT}} }
 
     http-request set-var(txn.path) path  # for services_cache
@@ -232,6 +233,23 @@ frontend http
     {% endif %}
 
 
+    # IP/Network Restriction Denies (must run before mTLS allow rules)
+    # ===============================================================
+    # Deny administrative console access if the source is not in the allowed network list (NETWORK_MNG)
+    http-request deny deny_status 403 if url_datastore_console !network_mng
+    http-request deny deny_status 403 if url_database_console !network_mng
+    http-request deny deny_status 403 if url_datashare_console !network_mng
+    http-request deny deny_status 403 if url_worker_console !network_mng
+    http-request deny deny_status 403 if url_portainer_console !network_mng
+    http-request deny deny_status 403 if url_tda !network_mng
+    http-request deny deny_status 403 if url_manager !url_manager_public !url_manager_static !url_tunnel_register !network_mng
+    http-request deny deny_status 403 if url_core_mng !network_mng
+    http-request deny deny_status 403 if is_stats !network_mng
+
+    # Deny MCP access if the source is not in the allowed MCP network list (NETWORK_MCP)
+    http-request deny deny_status 403 if url_mcp !network_mcp
+
+
 {% if MTLS %}
     # mTLS certificate
     # ================
@@ -282,14 +300,14 @@ frontend http
     # migasfree-play 5.0 -> https://github.com/migasfree/migasfree-play/blob/master/src/config/app.conf.js
     acl url_no_mTLS_get   path_reg ^/api/v1/token/catalog/apps/available/$
     acl url_no_mTLS_get   path_reg ^/api/v1/token/catalog/categories/$
-    acl url_no_mTLS_get   path_reg ^/api/v1/token/computers/[^/]+/label/$
-    acl url_no_mTLS_get   path_reg ^/api/v1/token/computers/[^/]+/$
-    acl url_no_mTLS_get   path_reg ^/api/v1/token/computers/[^/]+/devices/$
-    acl url_no_mTLS_patch path_reg ^/api/v1/token/computers/[^/]+/devices/$
+    acl url_no_mTLS_get   path_reg ^/api/v1/token/computers/[0-9]+/label/$
+    acl url_no_mTLS_get   path_reg ^/api/v1/token/computers/[0-9]+/$
+    acl url_no_mTLS_get   path_reg ^/api/v1/token/computers/[0-9]+/devices/$
+    acl url_no_mTLS_patch path_reg ^/api/v1/token/computers/[0-9]+/devices/$
     acl url_no_mTLS_get   path_reg ^/api/v1/token/devices/devices/available/$
-    acl url_no_mTLS_get   path_reg ^/api/v1/token/devices/devices/[^/]+/$
+    acl url_no_mTLS_get   path_reg ^/api/v1/token/devices/devices/[0-9]+/$
     acl url_no_mTLS_get   path_reg ^/api/v1/token/devices/logical/$
-    acl url_no_mTLS_patch path_reg ^/api/v1/token/devices/logical/[^/]+/$
+    acl url_no_mTLS_patch path_reg ^/api/v1/token/devices/logical/[0-9]+/$
     acl url_no_mTLS_get   path_reg ^/api/v1/token/attributes/$
 
 
@@ -331,22 +349,6 @@ frontend http
     # Tunnel: Allow agent registration from any network
     # (agents run on managed computers which may be outside NETWORK_MNG)
     http-request allow if url_tunnel_register is_POST
-
-    # IP/Network Restriction Denies
-    # ============================
-    # Deny administrative console access if the source is not in the allowed network list (NETWORK_MNG)
-    http-request deny deny_status 403 if url_datastore_console !network_mng
-    http-request deny deny_status 403 if url_database_console !network_mng
-    http-request deny deny_status 403 if url_datashare_console !network_mng
-    http-request deny deny_status 403 if url_worker_console !network_mng
-    http-request deny deny_status 403 if url_portainer_console !network_mng
-    http-request deny deny_status 403 if url_tda !network_mng
-    http-request deny deny_status 403 if url_manager !url_manager_public !url_manager_static !network_mng
-    http-request deny deny_status 403 if url_core_mng !network_mng
-    http-request deny deny_status 403 if is_stats !network_mng
-
-    # Deny MCP access if the source is not in the allowed MCP network list (NETWORK_MCP)
-    http-request deny deny_status 403 if url_mcp !network_mcp
 
 
     # USE BACKENDS SECTION
@@ -408,7 +410,8 @@ backend mf_core
     mode http
     balance leastconn
     # For SWAGGER and REST-FRAMEWORK. It is also necessary "SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')" in settings.py
-    http-request set-header X-Forwarded-Proto https
+    http-request set-header X-Forwarded-Proto https if { ssl_fc }
+    http-request set-header X-Forwarded-Proto http if !{ ssl_fc }
     # Disable cookie insertion for WebSocket upgrades (prevents 1006 abnormal closures)
     http-request set-var(txn.is_ws) str(true) if { hdr(Upgrade) -i websocket }
     cookie SRVNAME insert
@@ -494,7 +497,7 @@ backend tunnel
 
 
 backend per_ip_and_url_rates
-    stick-table type binary len 8 size 1m expire 10m store http_req_rate(10s)
+    stick-table type binary len 20 size 1m expire 10m store http_req_rate(10s)
 
 
 backend mcp

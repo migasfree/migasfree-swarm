@@ -11,7 +11,7 @@ def get_secret_pass():
 
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
-CSRF_TRUSTED_ORIGINS = [f"https://{os.environ['FQDN']}", f"http://{os.environ['FQDN']}"]
+CSRF_TRUSTED_ORIGINS = [f"https://{os.environ['FQDN']}"]
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = True
@@ -29,7 +29,6 @@ ALLOWED_HOSTS = [
 CORS_ORIGIN_ALLOW_ALL = False
 CORS_ALLOWED_ORIGINS = [
     f"https://{os.environ['FQDN']}",
-    f"http://{os.environ['FQDN']}",
 ]
 
 DATABASES = {
