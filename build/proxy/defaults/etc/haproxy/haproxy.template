@@ -109,7 +109,7 @@ frontend http
     http-response return  status 403  default-errorfiles  if { status 403 }
     http-response return  status 404  default-errorfiles  if { status 404 }
 
-    http-request add-header X-Forwarded-Proto https
+    http-request set-header X-Forwarded-Proto https
     http-request set-header X-SSL-Client-CN %[ssl_c_s_dn]
 
     # CORS (for error pages)
@@ -162,7 +162,7 @@ frontend http
     acl hdr_upgrade_websocket hdr(Upgrade) -i websocket
 
     acl url_core path_beg /api/ /rest-auth/ /token-auth-jwt/ /token-auth/ /token-refresh/ /alerts/
-    acl url_core_mng path_beg /admin/ /docs/ /markdownx/ /graphql/
+    acl url_core_mng path_beg /admin/ /docs/ /markdownx/ /graphql /api/schema/
 
     # api v4 COMPATIBILITY
     acl url_core path_beg /get_key_repositories /get_properties /get_computer_info /repository-url-template
@@ -408,7 +408,7 @@ backend mf_core
     mode http
     balance leastconn
     # For SWAGGER and REST-FRAMEWORK. It is also necessary "SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')" in settings.py
-    http-request add-header X-Forwarded-Proto https
+    http-request set-header X-Forwarded-Proto https
     # Disable cookie insertion for WebSocket upgrades (prevents 1006 abnormal closures)
     http-request set-var(txn.is_ws) str(true) if { hdr(Upgrade) -i websocket }
     cookie SRVNAME insert
