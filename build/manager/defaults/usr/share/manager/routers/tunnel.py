@@ -15,10 +15,14 @@ import asyncio
 import uuid
 import os
 import logging
+import re
 
 from core.config import API_VERSION, FQDN
 
 logger = logging.getLogger(__name__)
+
+SSH_USERNAME_RE = re.compile(r"^[a-zA-Z0-9._][a-zA-Z0-9._-]{0,63}$")
+WS_CLOSE_POLICY_VIOLATION = 1008
 
 router = APIRouter(prefix=f"{API_VERSION}/private/tunnel", tags=["tunnel"])
 
@@ -250,8 +254,6 @@ async def service_websocket(
         return
 
     # Extract just the CN value for logging/display
-    import re
-
     match = re.search(r"CN=([^/,]+)", client_dn)
     client_cn = match.group(1).strip() if match else client_dn
 
@@ -262,8 +264,13 @@ async def service_websocket(
         await websocket.close()
         return
 
-    if service == "ssh" and not username:
-        username = "root"  # Default username
+    if service == "ssh":
+        if not username:
+            username = "root"  # Default username
+        elif not SSH_USERNAME_RE.fullmatch(username):
+            await websocket.send_json({"error": "Invalid SSH username"})
+            await websocket.close(code=WS_CLOSE_POLICY_VIOLATION)
+            return
 
     ssh_process = None
     local_server = None
@@ -397,7 +404,10 @@ async def service_websocket(
                     "ServerAliveCountMax=3",
                     "-p",
                     str(local_port),
-                    f"{username}@127.0.0.1",
+                    "-l",
+                    username,
+                    "--",
+                    "127.0.0.1",
                 ]
 
                 ssh_env = os.environ.copy()
