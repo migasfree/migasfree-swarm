@@ -121,7 +121,7 @@ EOF
 
 generate_private_key() {
     log_info "Generating client private key..."
-    openssl genrsa -aes256 -passout pass:"$PASSWORD" -out "${CERT_NAME}.key" 2048 2>/dev/null
+    openssl genrsa -aes256 -passout env:PASSWORD -out "${CERT_NAME}.key" 2048 2>/dev/null
     log_success "Private key generated"
 }
 
@@ -129,7 +129,7 @@ generate_csr() {
     log_info "Generating Certificate Signing Request (CSR)..."
     openssl req -new \
         -key "${CERT_NAME}.key" \
-        -passin pass:"$PASSWORD" \
+        -passin env:PASSWORD \
         -out "${CERT_NAME}.csr" \
         -subj "/emailAddress=${EMAIL}/CN=${CERT_NAME}/OU=${OU}/O=${FQDN}"
     log_success "CSR generated"
@@ -153,10 +153,10 @@ create_pkcs12() {
     openssl pkcs12 -export \
         -out "${CERT_NAME}.p12" \
         -inkey "${CERT_NAME}.key" \
-        -passin pass:"$PASSWORD" \
+        -passin env:PASSWORD \
         -in "${CERT_NAME}.crt" \
         -certfile "$CA_CERT" \
-        -passout pass:"$PASSWORD"
+        -passout env:PASSWORD
     log_success "PKCS#12 bundle created"
 }
 
@@ -204,7 +204,9 @@ main() {
     HOST="${3:-}"
     STACK="${4:-}"
     CERT_NAME="${5:-}"
-    PASSWORD="${6:-}"
+    PASSWORD="${CERT_PASSWORD:-${6:-}}"
+    export PASSWORD
+    unset CERT_PASSWORD
     DAYS_VALID="${7:-$DEFAULT_DAYS_VALID}"
     EMAIL="${8:-}"
 

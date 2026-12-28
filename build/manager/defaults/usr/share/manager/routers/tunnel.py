@@ -16,6 +16,7 @@ import uuid
 import os
 import logging
 import re
+from urllib.parse import urlparse
 
 from core.config import API_VERSION, FQDN
 
@@ -23,6 +24,51 @@ logger = logging.getLogger(__name__)
 
 SSH_USERNAME_RE = re.compile(r"^[a-zA-Z0-9._][a-zA-Z0-9._-]{0,63}$")
 WS_CLOSE_POLICY_VIOLATION = 1008
+DN_CN_RE = re.compile(r"(?:^|[/,])CN=([^/,]+)")
+ALLOWED_RELAY_SCHEMES = frozenset({"ws", "wss"})
+INTERNAL_TUNNEL_URL = "ws://tunnel:8080"
+
+
+def _extract_dn_cn(client_dn: str) -> str:
+    match = DN_CN_RE.search(client_dn or "")
+    return match.group(1).strip() if match else ""
+
+
+async def _get_allowed_relay_hosts(r: redis.Redis) -> set[str]:
+    allowed = {"tunnel"}
+    if FQDN:
+        allowed.add(FQDN.lower())
+
+    try:
+        keys = [key async for key in r.scan_iter("tunnel:*", count=100)]
+        if keys:
+            for t_json in await r.mget(keys):
+                if not t_json:
+                    continue
+                try:
+                    host = urlparse(json.loads(t_json).get("url", "")).hostname
+                    if host:
+                        allowed.add(host.lower())
+                except (json.JSONDecodeError, ValueError):
+                    continue
+    except Exception as e:
+        logger.warning(f"Error loading allowed relay hosts from Redis: {e}")
+
+    return allowed
+
+
+def _resolve_relay_url(relay_url: str, allowed_hosts: set[str]) -> str | None:
+    if not relay_url:
+        return None
+    parsed = urlparse(relay_url)
+    if parsed.scheme not in ALLOWED_RELAY_SCHEMES or not parsed.hostname:
+        return None
+    host = parsed.hostname.lower()
+    if FQDN and host == FQDN.lower():
+        return INTERNAL_TUNNEL_URL
+    if host in allowed_hosts:
+        return relay_url
+    return None
 
 router = APIRouter(prefix=f"{API_VERSION}/private/tunnel", tags=["tunnel"])
 
@@ -59,15 +105,30 @@ async def register_agent(
     # Verify Client Certificate CN if present (mTLS mode)
     # When mTLS is not configured, the CN header will be empty and
     # registration is allowed without certificate validation.
-    client_cn = request.headers.get("X-SSL-Client-CN", "")
-    if client_cn and "OU=COMPUTERS" not in client_cn:
+    client_dn = request.headers.get("X-SSL-Client-CN", "")
+    if client_dn and "OU=COMPUTERS" not in client_dn:
         logger.warning(
-            f"Registration rejected for agent {agent.id}: Invalid CN '{client_cn}'"
+            f"Registration rejected for agent {agent.id}: Invalid CN '{client_dn}'"
         )
         raise HTTPException(
             status_code=403, detail="Forbidden: Invalid Client Certificate"
         )
-    if not client_cn:
+    cert_cn = _extract_dn_cn(client_dn)
+    if client_dn:
+        existing_json = await r.get(f"agent:{agent.id}")
+        if existing_json:
+            try:
+                existing_cn = json.loads(existing_json).get("client_cn", "")
+            except json.JSONDecodeError:
+                existing_cn = ""
+            if existing_cn and existing_cn != cert_cn:
+                logger.warning(
+                    f"Registration rejected for agent {agent.id}: CN mismatch"
+                )
+                raise HTTPException(
+                    status_code=403, detail="Forbidden: Client Certificate CN mismatch"
+                )
+    else:
         logger.info(
             f"Agent {agent.id} registered without mTLS certificate (non-mTLS mode)"
         )
@@ -120,6 +181,8 @@ async def register_agent(
     # Store in Redis
     agent_data = agent.dict()
     agent_data["relay"] = relay_public
+    if cert_cn:
+        agent_data["client_cn"] = cert_cn
     # Add server_ip (Client IP)
     if request.client:
         agent_data["server_ip"] = request.client.host
@@ -281,6 +344,9 @@ async def service_websocket(
             client = redis.from_url(REDIS_URL, decode_responses=True)
             try:
                 agent_json = await client.get(f"agent:{agent_id}")
+                allowed_relay_hosts = (
+                    await _get_allowed_relay_hosts(client) if agent_json else set()
+                )
             finally:
                 await client.close()
         except Exception as e:
@@ -297,28 +363,15 @@ async def service_websocket(
         agent_data = json.loads(agent_json)
         hostname = agent_data.get("name", "unknown")
 
-        # Get server info for tunnel
-        server_ip = agent_data.get("server_ip")
-        # Compatibility with old agents? No, refactoring everything.
         server_url = agent_data.get("relay")
-
-        target_url = None
-        if server_url:
-            # Prioritize reverse tunnel (Relay) for Zero Trust architecture
-            target_url = server_url
-            # Internal resolution fix: Bypass proxy and connect directly to 'tunnel' service
-            if FQDN in target_url:
-                target_url = "ws://tunnel:8080"
-                logger.info(
-                    "Internal routing: bypassing proxy, connecting directly to 'ws://tunnel:8080'"
-                )
-        elif server_ip:
-            # Fallback to direct IP only if no relay is registered (Internal networks only)
-            target_url = f"ws://{server_ip}:8080"
+        target_url = _resolve_relay_url(server_url, allowed_relay_hosts)
 
         if not target_url:
-            await websocket.send_json({"error": "Agent has no relay or ip registered"})
-            await websocket.close()
+            logger.warning(
+                f"WS rejected invalid or untrusted relay URL for agent {agent_id}: {server_url!r}"
+            )
+            await websocket.send_json({"error": "Agent has no valid relay registered"})
+            await websocket.close(code=WS_CLOSE_POLICY_VIOLATION)
             return
 
         logger.info(

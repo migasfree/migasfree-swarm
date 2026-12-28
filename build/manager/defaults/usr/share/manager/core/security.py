@@ -6,10 +6,14 @@ import re
 
 from fastapi import HTTPException, Path
 from datetime import datetime, timedelta
+from pathlib import Path as FilePath
 
 from core.config import PATH_CERTIFICATES, MAX_TOKEN_AGE_HOURS
 
 logger = logging.getLogger(__name__)
+
+SAFE_COMMON_NAME_RE = re.compile(r"^[a-zA-Z0-9@._:-]+$")
+CERT_CMD_TIMEOUT_SECONDS = 30
 
 
 def validate_stack_name(stack: str) -> str:
@@ -102,6 +106,32 @@ def sanitize_input(value: str, allowed_chars: str = r"[^a-zA-Z0-9@._:-]") -> str
     return re.sub(allowed_chars, "", value)
 
 
+def _resolve_cert_path(stack: str, resource: str, common_name: str) -> FilePath | None:
+    """Validates stack/common_name and returns a strictly contained cert path."""
+    validate_stack_name(stack)
+    if (
+        not common_name
+        or common_name.startswith("-")
+        or ".." in common_name
+        or not SAFE_COMMON_NAME_RE.fullmatch(common_name)
+    ):
+        logger.warning(f"Rejected invalid certificate common_name: {common_name!r}")
+        return None
+
+    cert_dir = (PATH_CERTIFICATES / stack / resource / "certs").resolve()
+    raw_path = cert_dir / f"{common_name}.crt"
+    if raw_path.is_symlink():
+        logger.warning(f"Rejected symlink certificate path: {raw_path}")
+        return None
+
+    cert_path = raw_path.resolve()
+    if cert_path.parent != cert_dir:
+        logger.warning(f"Rejected escaping certificate path: {cert_path}")
+        return None
+
+    return cert_path
+
+
 async def create_admin_cert(
     fqdn: str,
     host: str,
@@ -124,18 +154,28 @@ async def create_admin_cert(
             host,
             stack_clean,
             common_name_clean,
-            password_safe,
+            "",
             days_clean,
             email_clean,
         ]
-        logger.debug(f"Running command: {cmd}")
+        logger.debug(
+            f"Running create_cert_admin.sh for stack={stack_clean} cn={common_name_clean} days={days_clean}"
+        )
+
+        env = os.environ.copy()
+        env["CERT_PASSWORD"] = password_safe
 
         process = await asyncio.create_subprocess_exec(
-            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env=env,
         )
 
         try:
-            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=30)
+            stdout, stderr = await asyncio.wait_for(
+                process.communicate(), timeout=CERT_CMD_TIMEOUT_SECONDS
+            )
         except asyncio.TimeoutError:
             process.kill()
             await process.wait()
@@ -162,12 +202,9 @@ async def revoke_admin_cert(common_name: str, stack: str) -> bool:
     Updates the CRL to reflect the revocation.
     """
 
-    cert_dir = PATH_CERTIFICATES / stack / "admin" / "certs"
-    cert_file = f"{common_name}.crt"
-    cert_path = cert_dir / cert_file
-
-    if not cert_path.is_file():
-        return False  # Certificate not exists
+    cert_path = _resolve_cert_path(stack, "admin", common_name)
+    if cert_path is None or not cert_path.is_file():
+        return False  # Certificate not exists or invalid name
 
     try:
         resource_dir = PATH_CERTIFICATES / stack / "admin"
@@ -236,18 +273,28 @@ async def create_computer_cert(
             host,
             stack_clean,
             common_name_clean,
-            password_safe,
+            "",
             days_clean,
             email_clean,
         ]
-        logger.debug(f"Running command: {cmd}")
+        logger.debug(
+            f"Running create_cert_computer.sh for stack={stack_clean} cn={common_name_clean} days={days_clean}"
+        )
+
+        env = os.environ.copy()
+        env["CERT_PASSWORD"] = password_safe
 
         process = await asyncio.create_subprocess_exec(
-            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env=env,
         )
 
         try:
-            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=30)
+            stdout, stderr = await asyncio.wait_for(
+                process.communicate(), timeout=CERT_CMD_TIMEOUT_SECONDS
+            )
         except asyncio.TimeoutError:
             process.kill()
             await process.wait()
@@ -269,11 +316,8 @@ async def create_computer_cert(
 
 
 async def revoke_computer_cert(common_name: str, stack: str) -> bool:
-    cert_dir = PATH_CERTIFICATES / stack / "computer" / "certs"
-    cert_file = f"{common_name}.crt"
-    cert_path = cert_dir / cert_file
-
-    if not cert_path.is_file():
+    cert_path = _resolve_cert_path(stack, "computer", common_name)
+    if cert_path is None or not cert_path.is_file():
         return False
 
     try:
