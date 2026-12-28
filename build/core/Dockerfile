@@ -14,9 +14,8 @@ ENV TERM=xterm \
     PYTHONPATH=/venv/lib/python3.13/site-packages \
     _UID=890 \
     _GID=890 \
-    _BUILD_DEPENDS='git swig python3-dev python3-all python3-all-dev unzip g++ gcc-12 libcairo2-dev libjpeg62-turbo-dev libxml2-dev libxslt1-dev libpq-dev' \
-    _DEPENDS='procps libzmq5 gnupg rng-tools curl apt-utils bzip2 xz-utils python3 python3-venv python3-minimal python3-pip p7zip-full vim wget postgresql-client netcat-traditional libmagic1' \
-    _PIP_DEPENDS='uvicorn[standard]==0.18.3'
+    _BUILD_DEPENDS='git swig python3-dev python3-all python3-all-dev unzip g++ gcc-12 libcairo2-dev libxml2-dev libxslt1-dev libpq-dev' \
+    _DEPENDS='procps libzmq5 gnupg rng-tools curl apt-utils bzip2 xz-utils python3 python3-venv python3-minimal python3-pip p7zip-full vim wget postgresql-client netcat-traditional libmagic1'
 
 RUN apt update && \
     apt dist-upgrade -y && \
@@ -41,11 +40,9 @@ RUN git clone --depth 1 --branch $(cat /VERSION) https://github.com/migasfree/mi
 RUN . /venv/bin/activate && \
     cd /migasfree-backend && \
     pip install --no-cache-dir requests_toolbelt && \
-    pip install --no-cache-dir . && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir --no-deps . && \
     rm -rf /migasfree-backend
-
-RUN . /venv/bin/activate && \
-    pip3 install --no-cache-dir uvicorn[standard]==0.34.2
 
 RUN . /venv/bin/activate && \
     # Symbolic links to be copied from other containers && \

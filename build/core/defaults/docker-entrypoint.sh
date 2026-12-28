@@ -51,6 +51,8 @@ get_settings() {
     then
         cp /default_settings.py "$_SETTINGS"
     fi
+    chown root:www-data "$_SETTINGS"
+    chmod 640 "$_SETTINGS"
     _HOST=$(get_migasfree_setting "DATABASES['default']['HOST']")
     _PORT=$(get_migasfree_setting "DATABASES['default']['PORT']")
     _USER=$(get_migasfree_setting "DATABASES['default']['USER']")
@@ -147,18 +149,22 @@ create_superuser() {
     _USERNAME=$(cat "${MIGASFREE_SECRET_DIR}/${STACK}_superadmin_name")
     _PASSWD=$(cat "${MIGASFREE_SECRET_DIR}/${STACK}_superadmin_pass")
     _EMAIL=""
-    _PY_COMMAND="
+    _MGF_SU_USER="$_USERNAME" _MGF_SU_PASS="$_PASSWD" _MGF_SU_EMAIL="$_EMAIL" \
+        DJANGO_SETTINGS_MODULE=migasfree.settings.production \
+        su -w _MGF_SU_USER,_MGF_SU_PASS,_MGF_SU_EMAIL,DJANGO_SETTINGS_MODULE,PYTHONPATH -s /bin/sh www-data -c '/venv/bin/python3 -' <<'EOF' >/dev/null
 import os
 import django
-from migasfree.core.models.user_profile import UserProfile
+
 django.setup()
-def create_superuser(username,  password, email):
-    if not UserProfile.objects.filter(username=username).exists():
-        UserProfile.objects.create_superuser(username=username, password=password, email=email)
-        print('Superuser created successfully')
-create_superuser('${_USERNAME}', '${_PASSWD}', '${_EMAIL}' )
-"
-    run_as_www_data "django-admin shell --settings=migasfree.settings.production -c \"${_PY_COMMAND}\"" >/dev/null
+from migasfree.core.models.user_profile import UserProfile
+
+username = os.environ['_MGF_SU_USER']
+password = os.environ['_MGF_SU_PASS']
+email = os.environ['_MGF_SU_EMAIL']
+if not UserProfile.objects.filter(username=username).exists():
+    UserProfile.objects.create_superuser(username=username, password=password, email=email)
+    print('Superuser created successfully')
+EOF
 }
 
 
@@ -234,7 +240,7 @@ then
     get_settings
     update_ca_certificates_action
     migasfree_init
-    _PROCESS=$(pip freeze | grep daphne || :)
+    _PROCESS=$(pip freeze | grep uvicorn || :)
 else
     _PROCESS=$(pip freeze | grep celery || :)
 fi
