@@ -2,6 +2,7 @@ import json
 import logging
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 import httpx
 import shutil
 import subprocess
@@ -22,6 +23,28 @@ router = APIRouter(
 
 MGI_QUEUE_KEY = "mgi:build_queue"
 MGI_TASK_PREFIX = "mgi:task:"
+
+
+def _safe_pool_dir(mpi_name: str) -> Path:
+    if (
+        not mpi_name
+        or "\x00" in mpi_name
+        or "/" in mpi_name
+        or "\\" in mpi_name
+        or mpi_name in (".", "..")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid image name",
+        )
+    base = MGI_POOL_DIR.resolve()
+    candidate = (base / mpi_name).resolve()
+    if candidate == base or not candidate.is_relative_to(base):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid image name",
+        )
+    return candidate
 
 
 @router.post("/build", response_model=BuildMGImageResponse)
@@ -57,7 +80,10 @@ async def build_mgi_image(
 
 
 @router.get("/build/{task_id}/status", response_model=BuildTaskStatus)
-async def get_build_status(task_id: str):
+async def get_build_status(
+    task_id: str,
+    _: dict = Depends(get_current_superuser),
+):
     con = get_redis_connection()
     key = f"{MGI_TASK_PREFIX}{task_id}"
     data = con.hgetall(key)
@@ -79,7 +105,11 @@ async def get_build_status(task_id: str):
 
 
 @router.get("/build/{task_id}/logs", response_model=BuildTaskLogsResponse)
-async def get_build_logs(task_id: str, start: int = 0):
+async def get_build_logs(
+    task_id: str,
+    start: int = 0,
+    _: dict = Depends(get_current_superuser),
+):
     con = get_redis_connection()
     task_key = f"{MGI_TASK_PREFIX}{task_id}"
 
@@ -293,7 +323,7 @@ async def delete_mgi_build(
         return {"status": "success", "message": "No pool files to clean up"}
 
     # 1. Delete pool directory
-    pool_dir = MGI_POOL_DIR / mpi_name
+    pool_dir = _safe_pool_dir(mpi_name)
     if pool_dir.exists() and pool_dir.is_dir():
         try:
             shutil.rmtree(pool_dir)

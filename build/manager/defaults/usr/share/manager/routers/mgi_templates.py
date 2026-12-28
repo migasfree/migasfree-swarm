@@ -2,10 +2,12 @@ import logging
 import os
 import httpx
 import yaml
-from fastapi import APIRouter, HTTPException, status, Response, Request
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from core.config import MGI_TEMPLATES_GITHUB_URL, API_VERSION, CORE_TOKEN_URL
 from core.database import get_db_connection
-from core.core_client import get_project_by_id, get_cached_token
+from core.core_client import get_current_superuser, get_project_by_id, get_cached_token
 
 logger = logging.getLogger(__name__)
 
@@ -15,20 +17,49 @@ router = APIRouter(
 )
 
 
+def _safe_template_dir(base_dir: Path, rel_path: str) -> Path:
+    if (
+        not rel_path
+        or "\x00" in rel_path
+        or "\\" in rel_path
+        or rel_path.startswith("/")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid template path",
+        )
+    parts = rel_path.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid template path",
+        )
+    base = base_dir.resolve()
+    candidate = (base / rel_path).resolve()
+    if candidate == base or not candidate.is_relative_to(base):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid template path",
+        )
+    return candidate
+
+
 async def _fetch_text(url: str) -> str:
     import time
     if "raw.githubusercontent.com" in url:
         sep = "&" if "?" in url else "?"
         url = f"{url}{sep}t={int(time.time())}"
     logger.debug(f"Fetching text from URL: {url}")
-    async with httpx.AsyncClient(verify=False) as client:
+    async with httpx.AsyncClient(verify=True) as client:
         response = await client.get(url, timeout=10.0)
         response.raise_for_status()
         return response.text
 
 
 @router.get("/projects/templates")
-async def get_mgi_catalog():
+async def get_mgi_catalog(
+    _: dict = Depends(get_current_superuser),
+):
     """Fetch the MGI templates catalog combining local and remote sources."""
     from core.config import local_templates_dir
 
@@ -79,6 +110,7 @@ async def get_mgi_catalog():
 async def get_mgi_template(
     template_id: str,
     origin: str = None,
+    _: dict = Depends(get_current_superuser),
 ):
     """Fetch the full content of a specific MGI template.
     Checks local pool first if origin is local or not specified,
@@ -87,9 +119,11 @@ async def get_mgi_template(
     """
     from core.config import local_templates_dir
 
+    safe_local_dir = _safe_template_dir(local_templates_dir, template_id)
+
     # 1. Check local filesystem (pool/project-templates/{template_id}/)
     if origin != "remote":
-        local_dir = local_templates_dir / template_id
+        local_dir = safe_local_dir
         if local_dir.exists() and local_dir.is_dir():
             dockerfile = None
             partition = None
@@ -229,6 +263,7 @@ async def get_mgi_template(
 async def export_deployments(
     project_id: int,
     request: Request,
+    _: dict = Depends(get_current_superuser),
 ):
     """
     Export all internal and external deployments of a project in YAML/JSON format.
@@ -716,7 +751,7 @@ async def export_deployments(
         template_path = template_id or project.get("slug")
 
         if template_path:
-            dest_dir = local_templates_dir / template_path
+            dest_dir = _safe_template_dir(local_templates_dir, template_path)
             dest_dir.mkdir(parents=True, exist_ok=True)
 
             # A. Save deployments.yml (deployments only, preserving original structure)
@@ -870,7 +905,7 @@ async def export_deployments(
 
                 try:
                     logger.info(f"Downloading package from {pkg_url} to {pkg_dest}")
-                    async with httpx.AsyncClient(verify=False) as client:
+                    async with httpx.AsyncClient(verify=True) as client:
                         response = await client.get(pkg_url, timeout=60.0)
                         if response.status_code == 200:
                             pkg_dest.write_bytes(response.content)
@@ -896,7 +931,7 @@ async def export_deployments(
 
                 try:
                     logger.info(f"Downloading icon from {icon_url} to {icon_dest}")
-                    async with httpx.AsyncClient(verify=False) as client:
+                    async with httpx.AsyncClient(verify=True) as client:
                         response = await client.get(icon_url, timeout=30.0)
                         if response.status_code == 200:
                             icon_dest.write_bytes(response.content)
@@ -1006,6 +1041,7 @@ async def import_deployments(
     request: Request,
     template_id: str = None,
     origin: str = None,
+    _: dict = Depends(get_current_superuser),
 ):
     """
     Import deployments and applications from a YAML request body into the specified project.
@@ -1062,8 +1098,9 @@ async def import_deployments(
             # C. If template path is found, try to read deployments.yml from it
             yaml_content = None
             if template_path:
+                safe_import_dir = _safe_template_dir(local_templates_dir, template_path)
                 if origin != "remote":
-                    local_file = local_templates_dir / template_path / "deployments.yml"
+                    local_file = safe_import_dir / "deployments.yml"
                     if local_file.exists() and local_file.is_file():
                         yaml_content = local_file.read_text(encoding="utf-8")
 
@@ -1096,7 +1133,7 @@ async def import_deployments(
                 # D. If no template resolved, check fallback using project's slug
                 project = await get_project_by_id(project_id)
                 project_slug = project.get("slug")
-                local_file = local_templates_dir / project_slug / "deployments.yml"
+                local_file = _safe_template_dir(local_templates_dir, project_slug) / "deployments.yml"
                 if local_file.exists() and local_file.is_file():
                     yaml_content = local_file.read_text(encoding="utf-8")
                     payload = yaml.safe_load(yaml_content)
@@ -1107,12 +1144,12 @@ async def import_deployments(
             # E. Load applications.yml from the same template directory and merge into payload
             apps_file = None
             if template_path and origin != "remote":
-                apps_file = local_templates_dir / template_path / "applications.yml"
+                apps_file = _safe_template_dir(local_templates_dir, template_path) / "applications.yml"
             if (not apps_file or not apps_file.exists()) and origin != "remote":
                 try:
                     proj = await get_project_by_id(project_id)
                     apps_file = (
-                        local_templates_dir / proj.get("slug", "") / "applications.yml"
+                        _safe_template_dir(local_templates_dir, proj.get("slug", "")) / "applications.yml"
                     )
                 except Exception:
                     pass
@@ -1130,12 +1167,12 @@ async def import_deployments(
             # E.2 Load flavours.yml from the same template directory and merge into payload
             flavours_file = None
             if template_path and origin != "remote":
-                flavours_file = local_templates_dir / template_path / "flavours.yml"
+                flavours_file = _safe_template_dir(local_templates_dir, template_path) / "flavours.yml"
             if (not flavours_file or not flavours_file.exists()) and origin != "remote":
                 try:
                     proj = await get_project_by_id(project_id)
                     flavours_file = (
-                        local_templates_dir / proj.get("slug", "") / "flavours.yml"
+                        _safe_template_dir(local_templates_dir, proj.get("slug", "")) / "flavours.yml"
                     )
                 except Exception:
                     pass
@@ -1328,11 +1365,11 @@ async def import_deployments(
         # A. Determine template directory path
         template_dir = None
         if template_path:
-            template_dir = local_templates_dir / template_path
+            template_dir = _safe_template_dir(local_templates_dir, template_path)
         else:
             project_obj = await get_project_by_id(project_id)
             project_slug = project_obj.get("slug")
-            template_dir = local_templates_dir / project_slug
+            template_dir = _safe_template_dir(local_templates_dir, project_slug)
 
         logger.info(
             f"Import: template_dir={template_dir}, exists={template_dir.exists() if template_dir else False}"
@@ -1476,7 +1513,7 @@ async def import_deployments(
                             logger.warning(f"Could not set owner of directory {dest_pkg_dir}: {chown_ex}")
                         dest_pkg = dest_pkg_dir / fullname
 
-                        async with httpx.AsyncClient(verify=False) as client:
+                        async with httpx.AsyncClient(verify=True) as client:
                             response = await client.get(download_url, timeout=120.0)
                             if response.status_code == 200:
                                 dest_pkg.write_bytes(response.content)
@@ -1621,12 +1658,12 @@ async def import_deployments(
 
         # If not in payload, try template directory files
         if template_path:
-            template_dir_mgi = local_templates_dir / template_path
+            template_dir_mgi = _safe_template_dir(local_templates_dir, template_path)
         else:
             try:
                 project_obj = await get_project_by_id(project_id)
                 project_slug = project_obj.get("slug")
-                template_dir_mgi = local_templates_dir / project_slug
+                template_dir_mgi = _safe_template_dir(local_templates_dir, project_slug)
             except Exception:
                 template_dir_mgi = None
 
@@ -2101,8 +2138,7 @@ async def import_deployments(
                     icon_src = None
                     if template_path:
                         icon_src = (
-                            local_templates_dir
-                            / template_path
+                            _safe_template_dir(local_templates_dir, template_path)
                             / "icons"
                             / icon_filename
                         )
@@ -2111,8 +2147,7 @@ async def import_deployments(
                         try:
                             proj = await get_project_by_id(project_id)
                             icon_src = (
-                                local_templates_dir
-                                / proj.get("slug", "")
+                                _safe_template_dir(local_templates_dir, proj.get("slug", ""))
                                 / "icons"
                                 / icon_filename
                             )
@@ -2170,7 +2205,7 @@ async def import_deployments(
                         for download_url in urls_to_try:
                             logger.info(f"Attempting to download application icon from {download_url}")
                             try:
-                                async with httpx.AsyncClient(verify=False) as client:
+                                async with httpx.AsyncClient(verify=True) as client:
                                     response = await client.get(download_url, timeout=30.0)
                                     if response.status_code == 200:
                                         _, ext = _os.path.splitext(icon_filename)
@@ -2274,7 +2309,7 @@ async def import_deployments(
             errors.append(f"Failed to import application '{name}': {str(e)}")
 
     # 5. Process Deployments Import
-    async with httpx.AsyncClient(verify=False) as client:
+    async with httpx.AsyncClient(verify=True) as client:
         for idx, dep in enumerate(deployments):
             if not isinstance(dep, dict):
                 errors.append(f"Deployment at index {idx} is not a valid dictionary.")
