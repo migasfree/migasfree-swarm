@@ -1,4 +1,4 @@
-FROM redis/redisinsight:3.8.0
+FROM redis/redisinsight:3.12.0
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
