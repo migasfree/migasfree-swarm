@@ -32,7 +32,7 @@ sequenceDiagram
     participant R as "Redis (Datastore)"
     participant M as "Manager (mcs_builder.py)"
     participant D as "Docker Engine"
-    participant S as "Sibling Container (alpine:3.22)"
+    participant S as "Sibling Container (alpine)"
     participant FS as "Host Filesystem"
     
     Note over M: start_mcs_worker() runs in background executor
@@ -46,7 +46,7 @@ sequenceDiagram
     M->>FS: Create temporary directory in datashares/tmp/mcs-build-{task_id}
     
     Note over M: Spun up isolated builder container as Sibling
-    M->>D: docker run --privileged (alpine:3.22)
+    M->>D: docker run --privileged (alpine)
     D-->>S: Create Sibling Container running shell payload
     
     activate S
@@ -78,7 +78,7 @@ sequenceDiagram
 
 To maintain the **thinness** and **security** of the `manager` container image, no heavy build utilities (like `parted`, `rsync`, or compilation libraries) are installed directly on it. Instead, the manager acts purely as an orchestrator using the **Sibling Container Pattern**:
 
-1.  **Docker-in-Docker Socket Sharing**: The manager maps the host's `/var/run/docker.sock` to spin up a sibling `alpine:3.22` container.
+1.  **Docker-in-Docker Socket Sharing**: The manager maps the host's `/var/run/docker.sock` to spin up a sibling `alpine` container.
 2.  **Host Path Mirroring**: Mounts the host's volume path `/var/lib/docker/volumes/migasfree-swarm/_data` to the exact same path inside the sibling container. This ensures that any path reference resolved by the manager matches the host filesystem structure exactly.
 3.  **Privileged Mode and Loop Devices**: Generating partition tables and running `grub-install` requires direct access to kernel block devices. The sibling container is executed in `--privileged` mode and maps `-v /dev:/dev` to safely create, register, format, and detach virtual loopback devices without compromising the core `manager` stack.
 
