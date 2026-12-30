@@ -1,4 +1,4 @@
-FROM postgres:18.0-alpine3.22
+FROM postgres:18.7-alpine3.25
 
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
