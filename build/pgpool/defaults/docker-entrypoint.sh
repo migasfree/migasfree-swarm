@@ -156,8 +156,8 @@ stop_pgpool() {
 # Discover all Swarm Nodes
 discover_topology() {
     local response
-    response=$(curl -s "http://manager:8080/v1/internal/topology")
-    if [ -z "$response" ] || [ "$response" = "{}" ]; then
+    response=$(curl -sf "http://manager:8080/manager/v1/internal/topology") || return 1
+    if ! echo "$response" | jq -e '.nodes | type == "array" and length > 0' >/dev/null 2>&1; then
         return 1
     fi
     mkdir -p /var/run/pgpool
@@ -174,7 +174,7 @@ generate_dynamic_config() {
     local nodes_ips
     nodes_ips=$(jq -r '.nodes[].node_ip' /var/run/pgpool/topology.json)
     local primary_ip
-    primary_ip=$(curl -s "http://manager:8080/v1/internal/backends" | jq -r '.[] | select(.role == "PRIMARY") | .ip')
+    primary_ip=$(curl -sf "http://manager:8080/manager/v1/internal/backends" | jq -r '.[] | select(.role == "PRIMARY") | .ip')
     
     local node_count
     node_count=$(jq '.nodes | length' /var/run/pgpool/topology.json)
