@@ -1,4 +1,4 @@
-FROM node:24-alpine3.22 AS build-stage
+FROM node:24-alpine3.25 AS build-stage
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
@@ -19,7 +19,7 @@ RUN corepack enable && \
     yarn install && \
     yarn dlx @quasar/cli build
 
-FROM nginx:1.29-alpine3.22 AS production-stage
+FROM nginx:1.31-alpine3.24 AS production-stage
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
