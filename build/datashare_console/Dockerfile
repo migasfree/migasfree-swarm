@@ -1,6 +1,6 @@
-FROM gtstef/filebrowser:1.5.3-stable AS base
+FROM gtstef/filebrowser:2.1.1-stable AS base
 
-FROM alpine:3.22
+FROM alpine:3.25
 
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
