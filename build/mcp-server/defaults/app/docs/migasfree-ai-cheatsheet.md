@@ -39,7 +39,7 @@ While in Chapter 10 (Stack) you learned the purpose of each service, here you wi
 
 ### Cluster
 
-The `cluster.conf` file defines global storage properties and shared data support across the Docker Swarm cluster. This file resides on the manager node and is consulted during infrastructure deployment and initialization.
+The `cluster.conf` file defines the shared storage and data backend for the Docker Swarm cluster. It lives on the manager node and is consulted during deployment and infrastructure initialization.
 
 - **Standard location on manager node**: `/etc/migasfree-swarm/cluster.conf`
 
@@ -60,17 +60,17 @@ In a high-availability cluster with network storage, `cluster.conf` adopts the f
 
 ```ini
 # /etc/migasfree-swarm/cluster.conf
-DATASHARE_FS="nfs"
-DATASHARE_SERVER="192.168.10.50"
-DATASHARE_PATH="/exports/migasfree-swarm"
-DATASHARE_PORT="2049"
+DATASHARE_FS='nfs'
+DATASHARE_SERVER='192.168.10.50'
+DATASHARE_PATH='/exports/migasfree-swarm'
+DATASHARE_PORT='2049'
 ```
 
-> **NOTE:** If `DATASHARE_FS="local"` is selected, migasfree-swarm will use local directories on the manager node (typically under `/var/lib/docker/volumes/`), which disables data container mobility across different compute nodes.
+> **NOTE:** If `DATASHARE_FS='local'` is selected, migasfree-swarm will use local directories on the manager node (typically under `/var/lib/docker/volumes/`), which disables data container mobility across different compute nodes.
 
 ### Stack
 
-Each service stack deployed in migasfree-swarm has its own `stack.conf` file. This file governs operational behavior, networking, security, and container sizing for that specific instance.
+Each service stack deployed in migasfree-swarm has its own `stack.conf`, which handles the operational behavior, networking, security, and container sizing of that instance.
 
 - **Location in Datashare console**: `/stack.conf` (at the root of the stack volume).
 
@@ -89,7 +89,7 @@ These govern public identity and ingress ports of the HAProxy edge load balancer
 | `FQDN_IP`    | IP address automatically captured from the host’s `/etc/hosts` file. Useful in dev environments or networks without a DNS server. If empty, standard DNS resolution is used.          |
 | `TZ`         | Time zone applied to all stack containers to synchronize timestamps.  *(Default: `Europe/Madrid`)*.                                                                             |
 | `PORT_HTTP`  | Port on which the cluster listens for incoming HTTP requests.  *(Default: `80`)*.                                                                                               |
-| `PORT_HTTPS` | Port on which the cluster listens for secure HTTPS requests.  *(Default: `443`)*.                                                                                               |
+| `PORT_HTTPS` | Port on which the cluster listens for HTTPS requests.  *(Default: `443`)*.                                                                                                      |
 | `RATE_LIMIT` | Maximum number of requests permitted within a 10-second window from the same IP and URL before returning an anti-DDoS HTTP 429 (*Too Many Requests*) code.  *(Default: `100`)*. |
 
 #### Edge Security and Certificates
@@ -99,7 +99,7 @@ These govern public identity and ingress ports of the HAProxy edge load balancer
 | `HTTPSMODE`   | TLS certificate issuance and management mode. Supported options: `manual` (custom or locally generated self-signed certificates) or `auto` (automatic issuance and renewal via Let’s Encrypt ACME HTTP-01 challenge).  *(Default: `manual`)*.                                                                                                    |
 | `MTLS`        | When set to `True`, HAProxy requires mutual TLS authentication using X.509 certificates issued by the internal CA, both for each workstation’s **machine certificates** (`migasfree-client` and `migasfree-agent`) and for **administrator certificates** in the browser when accessing administrative consoles and APIs.  *(Default: `False`)*. |
 | `NETWORK_MNG` | Space-separated list of IP addresses or CIDR networks authorized to access administrative consoles (Flower, pgAdmin, RedisInsight, HAProxy Stats).  *(Default: `0.0.0.0/0`)*.                                                                                                                                                                    |
-| `NETWORK_MCP` | Addresses authorized to communicate with the MCP (*Model Context Protocol*) server. Restricted to local access (`127.0.0.1`) by default.                                                                                                                                                                                                               |
+| `NETWORK_MCP` | Addresses authorized to communicate with the MCP (*Model Context Protocol*) server.  *(Default: `127.0.0.1`)*.                                                                                                                                                                                                                                   |
 | `MCP_RO_USER` | Read-only PostgreSQL user used by the MCP server and the `tda` service to query the database without write permissions.  *(Default: `mcp_ro`)*.                                                                                                                                                                                                  |
 
 > **WARNING:** In production environments exposed to open networks, always restrict `NETWORK_MNG` to your corporate management subnets to prevent public exposure of consoles.
@@ -167,10 +167,31 @@ These directives act as a circuit breaker when thousands of clients sync at the 
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `SYNC_MAX_DB_LATENCY`         | Maximum allowed database latency (seconds). If exceeded, incoming requests are automatically queued.  *(Default: `0.5`)*.                     |
 | `SYNC_MAX_CORE_LOAD`          | Maximum CPU load percentage on `core` instances before considering the node saturated and diverting traffic to the queue.  *(Default: `90`)*. |
-| `SYNC_MAX_CONCURRENCY`        | Maximum number of concurrent synchronizations processed simultaneously from the queue.  *(Default: `50`)*.                                    |
+| `SYNC_MAX_CONCURRENCY`        | Maximum number of synchronizations processed concurrently from the queue.  *(Default: `50`)*.                                                 |
 | `SYNC_QUEUE_PROCESS_INTERVAL` | Interval in seconds with which the dispatcher checks and drains queued requests.  *(Default: `30`)*.                                          |
 | `METRICS_RECORDING_INTERVAL`  | Performance metrics sampling frequency in the cluster (seconds).  *(Default: `15`)*.                                                          |
 | `METRICS_RETENTION_LIMIT`     | Metrics retention duration in Redis memory (4 hours).  *(Default: `14400`)*.                                                                  |
+
+#### Minimal production `stack.conf` example
+
+In a production deployment with managed certificates, database high availability, and restricted access to administrative consoles, `/stack.conf` takes a compact structure like the following (environment variable syntax with no spaces around `=`):
+
+```ini
+# /stack.conf (extracto mínimo recomendado en producción)
+FQDN='migasfree.acme.com'
+HTTPSMODE='auto'
+MTLS='True'
+NETWORK_MNG='192.168.10.0/24'
+NETWORK_MCP='192.168.10.50'
+RATE_LIMIT='100'
+PMS_ENABLED='pms-apt,pms-yum,pms-wpt'
+POSTGRES_HOST='pgpool'
+POSTGRES_PRIMARY_NODE='worker-node-01'
+REPLICAS_core='3'
+REPLICAS_database_console='0'
+REPLICAS_datastore_console='0'
+REPLICAS_worker_console='0'
+```
 
 ### Backend
 
@@ -208,19 +229,19 @@ Defines contact info, branding, and visual notification timeout intervals:
 
 The server can automatically log and alert administrators upon changes in workstation identity or connectivity:
 
-| Directive                       | Monitored Event (Default: False)                                                        |
-|---------------------------------|-----------------------------------------------------------------------------------------|
-| `MIGASFREE_NOTIFY_NEW_COMPUTER` | Alerts upon onboarding and registration of a new workstation.                           |
-| `MIGASFREE_NOTIFY_CHANGE_UUID`  | Alerts if the computer’s motherboard or UUID changes compared to the registered value.  |
-| `MIGASFREE_NOTIFY_CHANGE_NAME`  | Alerts if the operating system hostname is renamed.                                     |
-| `MIGASFREE_NOTIFY_CHANGE_IP`    | Alerts if the computer contacts the server reporting a different IP address than usual. |
+| Directive                       | Monitored Event (Default: False)                                                       |
+|---------------------------------|----------------------------------------------------------------------------------------|
+| `MIGASFREE_NOTIFY_NEW_COMPUTER` | Alerts upon onboarding and registration of a new workstation.                          |
+| `MIGASFREE_NOTIFY_CHANGE_UUID`  | Alerts if the computer’s motherboard or UUID changes compared to the registered value. |
+| `MIGASFREE_NOTIFY_CHANGE_NAME`  | Alerts if the operating system hostname changes.                                       |
+| `MIGASFREE_NOTIFY_CHANGE_IP`    | Alerts if the computer connects from a different IP address than usual.                |
 
 #### Scripting Languages for Properties and Faults
 
 The `MIGASFREE_PROGRAMMING_LANGUAGES` variable defines supported code interpreters to evaluate dynamic property formulas and fault diagnostic scripts:
 
 ```python
-# Intérpretes soportados en /conf/settings.py
+# Intérpretes admitidos en /conf/settings.py
 MIGASFREE_PROGRAMMING_LANGUAGES = (
     (0, 'bash'),
     (1, 'python'),
@@ -283,7 +304,7 @@ MIGASFREE_EXTERNAL_ACTIONS = {
 
 With so many directives, a quick guide on which variables to adjust based on fleet characteristics is essential. The following recommendations complement the hardware sizing covered in Part IV (Production):
 
-| Fleet Scenario                                                    | Directives to Review                                                                 | Practical Recommendation                                                                                                                                        |
+| Fleet Scenario                                                    | Directives worth reviewing                                                           | Practical Recommendation                                                                                                                                        |
 |-------------------------------------------------------------------|--------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Homogeneous fleet** (Debian/Ubuntu only)                        | `PMS_ENABLED`                                                                        | Limit active managers to `'pms-apt'`: fewer services, smaller attack surface.                                                                                   |
 | **Thousands of workstations syncing at the start of the workday** | `SYNC_MAX_*`, `METRICS_RECORDING_INTERVAL`                                           | Increase `SYNC_MAX_CONCURRENCY` and monitor latency with `SYNC_MAX_DB_LATENCY`: the queue strategy will protect the database.                                   |
@@ -321,23 +342,23 @@ The default location of the file depends on the operating system:
 - **GNU/Linux**: `/etc/migasfree.conf`
 - **Microsoft Windows**: `%PROGRAMDATA%\migasfree-client\migasfree.conf` (e.g., `C:\ProgramData\migasfree-client\migasfree.conf`).
 
-> **TIP:** It is possible to override the configuration file path at any time by defining the `MIGASFREE_CONF` environment variable prior to invoking client commands.
+> **TIP:** You can override the configuration file path at any time by setting the `MIGASFREE_CONF` environment variable before invoking client commands.
 
 #### Directives in the [client] Section
 
 The primary `[client]` section contains the following operational directives:
 
-| Parameter              | Technical Description                                                                                                                                                                                                         |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Server`               | Address of the migasfree server. Supports simple format (`migasfree.example.com`, where HTTPS is assumed), full URL (`https://migasfree.example.com:8443`), or HTTP for development.  *(Default: `https://localhost`)*. |
-| `Project`              | Name of the deployment project. If unspecified, the client auto-detects the base OS distribution and version (e.g., `Debian-12` or `Ubuntu-24.04`).  *(Autodetected)*.                                                        |
-| `Auto_Update_Packages` | When enabled (`True`), the client automatically updates packages during the regular synchronization process (`migasfree sync`).  *(Default: `True`)*.                                                                   |
-| `Manage_Devices`       | Enables automatic management and configuration of peripheral devices and printers on the computer.  *(Default: `True`)*.                                                                                                |
-| `Upload_Hardware`      | Enables physical collection and upload of hardware inventory to the server.  *(Default: `True`)*.                                                                                                                       |
-| `Computer_Name`        | Overrides the computer’s logical name in the migasfree database, regardless of the network hostname returned by `platform.node()`.  *(Default: OS Hostname)*.                                                                 |
-| `Debug`                | Enables detailed execution logging and trace outputs in log files.  *(Default: `False`)*.                                                                                                                               |
-| `Proxy`                | Address and port of the corporate HTTP proxy server (e.g., `192.168.1.100:8080`).  *(Default: none)*.                                                                                                                         |
-| `Package_Proxy_Cache`  | Address and port of the local or branch package caching server (e.g., `192.168.1.101:3142` with *apt-cacher-ng*).  *(Default: none)*.                                                                                         |
+| Parameter              | Technical Description                                                                                                                                                                                                            |
+|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Server`               | Address of the migasfree server. Accepts a simple format (`migasfree.example.com`, where HTTPS is assumed), a full URL (`https://migasfree.example.com:8443`), or HTTP for development.  *(Default: `https://localhost`)*. |
+| `Project`              | Name of the deployment project. If unspecified, the client auto-detects the base OS distribution and version (e.g., `Debian-12` or `Ubuntu-24.04`).  *(Autodetected)*.                                                           |
+| `Auto_Update_Packages` | When enabled (`True`), the client automatically updates packages during the regular synchronization process (`migasfree sync`).  *(Default: `True`)*.                                                                      |
+| `Manage_Devices`       | Enables automatic management and configuration of peripheral devices and printers on the computer.  *(Default: `True`)*.                                                                                                   |
+| `Upload_Hardware`      | Enables collecting and sending the hardware inventory to the server.  *(Default: `True`)*.                                                                                                                                 |
+| `Computer_Name`        | Overrides the computer’s logical name in the migasfree database, regardless of the network hostname returned by `platform.node()`.  *(Default: OS Hostname)*.                                                                    |
+| `Debug`                | Enables detailed execution logging and trace outputs in log files.  *(Default: `False`)*.                                                                                                                                  |
+| `Proxy`                | Address and port of the corporate HTTP proxy server (e.g., `192.168.1.100:8080`).  *(Default: none)*.                                                                                                                            |
+| `Package_Proxy_Cache`  | Address and port of the local or branch package caching server (e.g., `192.168.1.101:3142` with *apt-cacher-ng*).  *(Default: none)*.                                                                                            |
 
 #### Directives in the [packager] Section
 
@@ -392,12 +413,14 @@ Store = default
 
 ##### Precedence Order
 
-When a parameter is defined across multiple sources, the client applies the following resolution order (highest to lowest priority):
+When a parameter is defined in multiple sources, the client applies this resolution order (from highest to lowest priority):
 
 1. **Environment variables** (highest priority, override any other value).
 2. **Command-line arguments** (parameters passed directly to the CLI).
 3. **Configuration file** (directives read from `migasfree.conf`).
 4. **Internal default values** (fallback mechanism in the absence of configuration).
+
+> **NOTE:** Unlike other CLI utilities where command-line arguments take precedence over the environment, in `migasfree-client` environment variables win out to simplify injection in containers and automated *pipelines*; it is worth verifying this behavior in each deployment whenever both mechanisms are combined.
 
 ```bash
 # Ejemplo: Sincronización puntual contra un servidor de pruebas en modo debug
@@ -422,7 +445,19 @@ The client keeps its working directories and logs organized by platform:
 
 #### Scheduled Execution with systemd
 
-On servers or headless machines (where `migasfree-play` does not run), you can automate synchronization without a GUI by configuring a systemd service and timer:
+On servers or headless machines (where `migasfree-play` does not run), you can automate synchronization by configuring a systemd service and timer:
+
+```ini
+# /etc/systemd/system/migasfree-sync.service
+[Unit]
+Description=Sincronización desatendida de migasfree
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/migasfree sync
+```
 
 ```ini
 # /etc/systemd/system/migasfree-sync.timer
@@ -437,6 +472,13 @@ Persistent=true
 
 [Install]
 WantedBy=timers.target
+```
+
+Enable the timer with:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now migasfree-sync.timer
 ```
 
 Do not skip `RandomizedDelaySec`: it spreads requests across a random window (for example, 10 or 15 minutes) so thousands of machines booting at the same hour do not slam your production servers all at once.
@@ -500,7 +542,7 @@ migasfree-play requires no complex manual configuration: it automatically discov
 
 ### migasfree-agent
 
-`migasfree-agent` is the background service responsible for establishing secure TCP tunnels over WebSocket with the relay server, allowing remote assistance to computers behind firewalls or NAT without opening ports or needing a public IP.
+`migasfree-agent` is the resident service responsible for establishing secure TCP tunnels over WebSocket with the relay server, enabling remote assistance to computers behind firewalls or NAT without opening ports or requiring a public IP.
 
 #### Zero Configuration and mTLS Reuse
 
@@ -513,7 +555,7 @@ To spare you per-machine maintenance, `migasfree-agent` **has no configuration f
 
 With both server and endpoint finely tuned, you now hold the complete parameter reference to operate migasfree at any scale with confidence.
 
-You can keep exploring practical use cases in the Cookbook, automate workflows with the REST API and AI Integration, check the CLI Reference, or review definitions in the Glossary.
+You can keep exploring practical use cases in the Cookbook, automate workflows with the REST API and AI Integration, check the CLI Reference, the PMS Reference, and Repositories and links, or review definitions in the Glossary.
 
 ---
 
@@ -528,36 +570,35 @@ Throughout the book, migasfree command-line tools are repeatedly invoked. This a
 
 The `migasfree` client is the workstation convergence tool (see Chapter 16 (Client Environment)):
 
-| Command                                                     | Description                                                                                     |
-|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| `migasfree --help`                                          | Displays general help and available subcommands.                                                |
-| `migasfree sync`                                            | Executes standard synchronization with the server (convergence cycle).                          |
-| `migasfree --debug sync`                                    | Synchronizes while printing detailed traces on screen to diagnose issues.                       |
-| `migasfree sync --force-upgrade`                            | Forces package upgrades ignoring the `Auto_Update_Packages` setting.                            |
-| `migasfree sync --hardware`                                 | Selectively synchronizes the hardware inventory subsystem.                                      |
-| `migasfree sync --devices`                                  | Selectively synchronizes the device subsystem.                                                  |
-| `migasfree info` / `migasfree info -j`                      | Queries computer info registered on the server (in JSON with `-j`).                             |
-| `migasfree attributes`                                      | Queries assigned attributes and computer CID identifier (`-j` or `--cid`).                      |
-| `migasfree traits` / `migasfree traits <PREFIX>`            | Displays the characteristics (*traits*) consolidated by the server for the computer.            |
-| `migasfree tags --get` / `--set <tag>`                      | Queries or assigns tags to the computer from the command line.                                  |
-| `migasfree label`                                           | Displays the computer ID label on screen (helpdesk support).                                    |
-| `migasfree search <pattern>`                                | Searches available packages in assigned stores.                                                 |
-| `migasfree install <package>` / `migasfree purge <package>` | Installs or uninstalls packages abstracting away the local PMS. |
-| `migasfree conf`                                            | Queries or modifies local configuration (`/etc/migasfree.conf`) with `--json`.                  |
-| `migasfree import-mtls <file>`                              | Manually imports packaged mTLS certificates.                                                    |
-| `migasfree upload -f <package> -j <project> -s <store>`     | Uploads a package to the server store from a packaging workstation.                             |
+| Command                                                     | Description                                                                                  |
+|-------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| `migasfree --help`                                          | Displays general help and available subcommands.                                             |
+| `migasfree sync`                                            | Executes standard synchronization with the server (convergence cycle).                       |
+| `migasfree --debug sync`                                    | Synchronizes while printing detailed traces on screen to diagnose issues.                    |
+| `migasfree sync --force-upgrade`                            | Forces package upgrades ignoring the `Auto_Update_Packages` setting.                         |
+| `migasfree sync --hardware`                                 | Synchronizes only the hardware inventory.                                                    |
+| `migasfree sync --devices`                                  | Synchronizes only devices and printers.                                                      |
+| `migasfree info` / `migasfree info -j`                      | Queries computer info registered on the server (in JSON with `-j`).                          |
+| `migasfree attributes`                                      | Queries assigned attributes and computer CID identifier (`-j` or `--cid`).                   |
+| `migasfree traits` / `migasfree traits <PREFIX>`            | Displays the characteristics (*traits*) consolidated by the server for the computer.         |
+| `migasfree tags --get` / `--set <tag>`                      | Queries or assigns tags to the computer from the command line.                               |
+| `migasfree label`                                           | Displays the computer ID label on screen (helpdesk support).                                 |
+| `migasfree search <pattern>`                                | Searches available packages in assigned stores.                                              |
+| `migasfree install <package>` / `migasfree purge <package>` | Installs or uninstalls packages regardless of the local PMS. |
+| `migasfree conf`                                            | Queries or modifies local configuration (`/etc/migasfree.conf`) with `--json`.               |
+| `migasfree import-mtls <file>`                              | Manually imports packaged mTLS certificates.                                                 |
 
 ### wpt (Windows Package Tool)
 
-On Microsoft Windows workstations, `wpt` acts as the native package manager integrated with migasfree (see Chapter 17 (Windows Environment)):
+On Microsoft Windows workstations, `wpt` acts as the package manager integrated with migasfree (see Chapter 17 (Windows Environment)). The most common quick-operation commands are:
 
-| Command                                          | Description                                                                      |
-|--------------------------------------------------|----------------------------------------------------------------------------------|
-| `wpt update`                                     | Downloads and verifies the signed indexes of the configured repositories.        |
-| `wpt search <pattern>`                           | Searches available packages in the WPT repository catalog.                       |
-| `wpt install <package>` / `wpt remove <package>` | Installs (isolating dependencies in its `venv`) or uninstalls a WPT package.     |
-| `wpt upgrade`                                    | Upgrades installed packages to the latest version available in the repositories. |
-| `wpt list` / `wpt info <package>`                | Lists installed packages or displays detailed metadata for a package.            |
+| Command                  | Description                                                                         |
+|--------------------------|-------------------------------------------------------------------------------------|
+| `wpt update`             | Downloads and verifies the signed indexes of the configured repositories.           |
+| `wpt install <package>`  | Installs a WPT package, isolating its dependencies in its own `venv`.               |
+| `wpt build .\<package>\` | Packages a local recipe (`pms/metadata.json` and scripts) into a `.tar.gz` archive. |
+
+For the rest of the WPT subcommands (`upgrade`, `remove`, `search`, `info`, `list`) and the full comparison with APT, DNF, ZYpper, Pacman, and APK, see PMS Reference.
 
 ### migasfree-swarm
 
@@ -573,7 +614,7 @@ On Microsoft Windows workstations, `wpt` acts as the native package manager inte
 | `migasfree-swarm url-admin-certificate`            | Generates a one-time URL to issue the administration certificate.                 |
 | `migasfree-swarm join-worker` / `leave`            | Adds a worker node to the cluster or leaves the current node.                     |
 | `migasfree-swarm backup` / `restore`               | Performs or restores PostgreSQL and Redis dumps.                                  |
-| `migasfree-swarm prune`                            | Removes dangling images from the node.                                            |
+| `migasfree-swarm prune`                            | Removes orphaned (*dangling*) images from the node.                               |
 | `migasfree-swarm info`                             | Displays cluster and stack information.                                           |
 
 ### Packaging and Publishing Packages
@@ -581,7 +622,7 @@ On Microsoft Windows workstations, `wpt` acts as the native package manager inte
 Uploading packages to the server is done from an authorized packaging workstation via `migasfree upload` (or its binary `migasfree-upload`), specifying the file, project, and target store (see Chapter 7 (Packaging)):
 
 ```bash
-migasfree upload -f mi-paquete_1.0_all.deb -j Proyecto-Base -s almacén
+migasfree upload -f mi-paquete_1.0_all.deb -j Proyecto-Base -s almacen
 ```
 
 ### Quick Diagnostics in Swarm and Pgpool-II (PCP)
@@ -601,7 +642,7 @@ Essential commands on the *Manager* node to inspect services, logs, and producti
 - **migasfree-agent**: resident service that opens mTLS-based reverse WebSocket tunnels for remote access (SSH, VNC, RDP). It has no direct commands; its remote execution is restricted by design to the `migasfree` binary (see Client Settings).
 - **migasfree-play**: graphical self-service application (Electron, Vue, and Quasar) configured via environment variables; it is not administered from the command line (see Chapter 16 (Client Environment)).
 
-To look up each configuration directive behind these commands, check Server Settings and Client Settings, or review any technical concept in the Glossary.
+To review the directives behind these commands, head to Server Settings and Client Settings, check the native commands for each package manager in PMS Reference, explore the source code in Repositories and links, or look up any concept in the Glossary.
 
 ---
 
@@ -612,7 +653,7 @@ To look up each configuration directive behind these commands, check Server Sett
 
 The REST API exposed by the `core` service constitutes migasfree’s most powerful programmatic interface. Through it, you can query inventory status, manage deployment policies, assign attributes, and automate any integration with third-party corporate systems (such as ticketing tools, CMDBs, or monitoring systems).
 
-This annex describes authentication mechanisms, the structure of requests and responses, and complete practical examples in Bash (using `curl` and `jq`) and Python.
+In this annex you will find the authentication mechanisms, the structure of requests and responses, and practical examples in Bash (with `curl` and `jq`) and Python.
 
 ### Token-Based Authentication
 
@@ -660,7 +701,7 @@ The migasfree server incorporates an interactive documentation interface based o
 
 > `https://<FQDN>/docs/` (or access it from `https://<FQDN>/status` and click on **core**).
 
-This interactive interface is an indispensable tool for development and programming integrations. Through it, developers can:
+This interactive interface is indispensable when building integrations. With it you can:
 
 - **Perform live tests**: Execute real HTTP requests directly against the server from the browser to understand the JSON response structure.
 - **Inspect data schemas**: Learn field data types, mandatory fields, and expected formats.
@@ -678,7 +719,7 @@ If you integrate AI assistants during development, see MCP Annex to connect them
   https://<FQDN>/api/v1/token/computers/?limit=50&offset=100
   ```
 
-- **Search and filtering**: Most endpoints support text searches via the `search` parameter (e.g., `?search=laptop-ventas`) and direct field filters (e.g., `?project=ACME-1` or `?status=assigned`).
+- **Search and filtering**: Most endpoints support text searches with the `search` parameter (for example, `?search=laptop-sales`) and direct filtering by fields (for example, `?project=<id>` or `?status=assigned`; check `/docs/` to verify the exact filtering parameters by identifier or name).
 
 ### Main Resources
 
@@ -744,22 +785,22 @@ while url:
     computers.extend(data.get("results", []))
     url = data.get("next")
 
-print(f"Total computers retrieved: {len(computers)}")
+print(f"Total de ordenadores recuperados: {len(computers)}")
 for pc in computers:
-    print(f"- ID: {pc.get('id')} | Name: {pc.get('name')} | Status: {pc.get('status')}")
+    print(f"- ID: {pc.get('id')} | Nombre: {pc.get('name')} | Estado: {pc.get('status')}")
 ```
 
 You will get output similar to this:
 
 ```text
-Total computers retrieved: 2
-- ID: 1 | Name: debian13 | Status: assigned
-- ID: 2 | Name: mci-builder | Status: assigned
+Total de ordenadores recuperados: 2
+- ID: 1 | Nombre: debian13 | Estado: assigned
+- ID: 2 | Nombre: mci-builder | Estado: assigned
 ```
 
 #### Example 3: JWT Authentication and Modifying a Computer (PATCH)
 
-When you prefer short-lived temporary tokens (JWT) and need to modify a resource—for example, changing a broken computer’s status to *In repair* or assigning tags to it—you can combine `POST /token-auth-jwt/` with `PATCH`:
+When you prefer temporary tokens (JWT) and need to modify a resource—for example, changing a broken computer’s status to *In repair* or assigning tags to it—you can combine `POST /token-auth-jwt/` with `PATCH`:
 
 ```bash
 #!/usr/bin/env bash
@@ -768,11 +809,15 @@ set -euo pipefail
 FQDN="migasfree.acme.com"
 CA_CERT="/usr/local/share/ca-certificates/ca-${FQDN}.crt"
 CID="42"
+USER="${MIGASFREE_USER:?Define MIGASFREE_USER}"
+PASS="${MIGASFREE_PASS:?Define MIGASFREE_PASS}"
 
-# 1. Obtener un token JWT de corta duración
+# 1. Obtener un token JWT de corta duración (payload construido de forma segura con jq)
+PAYLOAD=$(jq -n --arg u "${USER}" --arg p "${PASS}" \
+  '{username: $u, password: $p}')
 JWT=$(curl -s --cacert "${CA_CERT}" -X POST \
   -H "Content-Type: application/json" \
-  -d "{\"username\": \"${MIGASFREE_USER}\", \"password\": \"${MIGASFREE_PASS}\"}" \
+  -d "${PAYLOAD}" \
   "https://${FQDN}/token-auth-jwt/" | jq -r '.access // .token')
 
 # 2. Actualizar el estado del equipo y asignarle etiquetas (IDs de atributo)
@@ -783,7 +828,7 @@ curl -s --cacert "${CA_CERT}" -X PATCH \
   "https://${FQDN}/api/v1/token/computers/${CID}/" | jq '{id, name, status, tags}'
 ```
 
-If you want to run ad-hoc natural-language queries without writing code, check out the AI Integration annex. To fine-tune network security or registration policies on the server, see Server Settings.
+If you want to run ad-hoc queries in natural language without writing code, check out the AI Integration annex. To fine-tune network security or registration policies on the server, see Server Settings.
 
 ---
 
@@ -803,7 +848,7 @@ The MCP server exposes three fundamental protocol primitives: **tools**, **resou
 Tools allow the AI agent to perform dynamic queries against the infrastructure:
 
 - **db_query**: Executes arbitrary SQL `SELECT` queries directly against the migasfree PostgreSQL database. The server strictly validates that the statement is read-only and enforces the restrictions of the `mcp_ro` role.
-- **read_doc**: Compatibility tool for clients that do not support direct reading of MCP resources. Allows querying or listing server technical documents (such as database schemas, architecture, or API specifications).
+- **read_doc**: Compatibility tool for clients that do not support direct reading of MCP resources. It lets you query or list the server’s technical documents (such as the database schema, architecture, or API specifications).
 
 #### Resources
 
@@ -813,7 +858,7 @@ Resources provide live documentation and continuous technical context to languag
 - **db_schema.md**: Complete relational structure of the database (tables, columns, data types, and foreign keys).
 - **migasfree-user-manual.md**: Official user manual converted to Markdown.
 - **migasfree_architecture.md**: Technical description of service architecture and data flow.
-- **github_repositories.md**: Catalog of all official repositories in the migasfree ecosystem.
+- **github_repositories.md**: Catalog of all official repositories in the migasfree ecosystem (see also Repositories and links).
 - **api_core.md** and **api_manager.md**: OpenAPI specifications for server REST interfaces.
 - **faq.md**: Troubleshooting guide and frequently asked questions about the platform.
 
@@ -821,7 +866,7 @@ Resources provide live documentation and continuous technical context to languag
 
 The server includes predefined templates that guide the assistant through common management tasks:
 
-- **analyze_fleet**: Performs a comprehensive fleet analysis (distribution by status, assigned projects, recent activity, and unsynchronized computers).
+- **analyze_fleet**: Performs an in-depth analysis of the computer fleet (distribution by status, assigned projects, recent activity, and computers that have not synchronized).
 - **find_sync_errors**: Diagnoses errors and disruptions in workstation synchronizations.
 - **query_builder**: Assists in crafting accurate SQL queries from natural language questions.
 
@@ -831,8 +876,8 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
 
 1. **Enable network access in migasfree**: For security reasons, MCP server access is restricted to local connections (`127.0.0.1`) by default. To authorize connections from the machine running your MCP client, edit `stack.conf` and define the allowed IP address or CIDR range:
 
-   ```python
-   NETWORK_MCP = '192.168.1.50'  # O un rango CIDR como '192.168.1.0/24'
+   ```ini
+   NETWORK_MCP='192.168.1.50'  # O un rango CIDR como '192.168.1.0/24'
    ```
 
    Apply the changes to the cluster with:
@@ -841,7 +886,7 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
    migasfree-swarm deploy
    ```
 
-2. **Install the CA certificate (if using custom certificates)**: If the server uses a private CA rather than a public Let’s Encrypt certificate, install the CA on the host machine running your MCP client:
+2. **Install the CA certificate (if you use custom certificates)**: If your server uses its own certificate authority instead of Let’s Encrypt, install it on the machine where your MCP client runs:
 
    ```bash
    sudo wget --no-check-certificate -O /usr/local/share/ca-certificates/ca-<FQDN>.crt https://<FQDN>/pool/install/ca-<FQDN>.crt
@@ -862,7 +907,8 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
    {
      "mcpServers": {
        "migasfree": {
-         "url": "https://<FQDN>/mcp/sse"
+         "url": "https://<FQDN>/mcp/sse",
+         "disabled": false
        }
      }
    }
@@ -872,7 +918,7 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
 
    - **Antigravity**: add the entry above to `~/.gemini/config/mcp_config.json` (user-wide) or to `.agents/mcp_config.json` (project-only) using the `url` key (in earlier versions it was called `serverUrl`). If your client version no longer supports SSE connections directly and throws a connection error, you can use a local adapter like `mcp-remote` to bridge the server and the assistant.
    - **Claude Desktop, Cursor, or VS Code**: declare the server in its JSON MCP configuration file (typically `claude_desktop_config.json` or `mcp.json`) specifying SSE transport and the endpoint URL.
-   - **Local and open-source clients** (such as Open WebUI, Continue, or MCP-compatible CLI clients): point to the same SSE endpoint backed by self-hosted models (for example, using Ollama or vLLM).
+   - **Local and \*open source\* clients** (such as Open WebUI, Continue, or MCP-compatible CLI clients): point them to the same SSE endpoint backed by self-hosted models (for example, with Ollama or vLLM).
 
 Once connected, the assistant will automatically have access to all server tools, resources, and prompt templates to query the fleet status in real time.
 
@@ -888,13 +934,21 @@ Connecting a language model to your production database unlocks tremendous diagn
 
 > **WARNING:** Having a read-only `mcp_ro` role does not anonymize data or prevent exfiltration to an external service. Review which tables and columns you expose before connecting a cloud model in GDPR-regulated environments.
 
+### Support self-sufficiency
+
+When a question about migasfree pops up (which table stores a piece of data, which API *endpoint* to use, or why a synchronization is failing), you used to have to post to the community or wait for the developers to reply. With `mcp-server`, you resolve most of those questions on the spot, right from your own assistant:
+
+- **Instant answers:** check the official manual, the FAQ, the database schema, and the API without having to rely on anyone else.
+- **Diagnostics with real data:** instead of asking blindly what is happening in your fleet, you cross-reference inventory, packages, and logged errors in plain language.
+- **Cleaner escalation:** you spare the developers repetitive queries and, if you uncover a real bug in the product, you pass it along with the context already clear.
+
 ### Use Cases and Natural Language Queries
 
-Once the MCP server is connected, the AI assistant acts as a genuine analyst and expert co-pilot over the migasfree infrastructure. You can ask direct natural language questions without needing knowledge of SQL syntax, REST API calls, or internal database table schemas.
+Once the MCP server is connected, the AI assistant acts as an analytical copilot over your migasfree infrastructure. You can ask it direct questions in natural language without knowing SQL syntax, REST API calls, or the internal table structure.
 
 The language model queries context resources (such as `db_schema.md` or technical documentation), formulates the necessary read-only queries, executes them using `db_query`, and synthesizes answers into reports, tables, or actionable explanations.
 
-Practical examples of what you can request span multiple operational domains:
+A few practical examples of what you can ask it:
 
 - **Hardware audit and inventory**:
   - Show a list of computers with less than 16 GB of RAM.
@@ -981,9 +1035,9 @@ With these capabilities, the assistant becomes a co-pilot capable of auditing th
 > What we have to learn to do, we learn by doing.
 > — Aristotle
 
-This annex brings together a catalog of practical recipes to guide you through solving real-world scenarios, showing how to combine the various migasfree building blocks.
+This annex gathers a set of practical recipes to guide you through real-world scenarios and show you how to combine migasfree’s building blocks.
 
-Although not an exhaustive catalog, these recipes provide the necessary mental and practical framework to approach systems management. To tackle them successfully, keep two key principles in mind:
+While not meant to be exhaustive, it provides the mental and practical framework you need to manage the system. To get the most out of it, keep two key principles in mind:
 
 - **Keep projects to a minimum**: Even though each recipe mentions a specific project, in real environments it is best to limit the number of projects to one per base distribution (such as Ubuntu 24.04 or Windows 11). Diversification by site, classroom, or department should be handled dynamically through **Attributes** and **Formulas**.
 - **Follow a three-phase methodology**:
@@ -991,7 +1045,7 @@ Although not an exhaustive catalog, these recipes provide the necessary mental a
   2. **Packaging**: Automate the solution by packaging it (as software or a formula) in the migasfree repository.
   3. **Deployment**: Design the server-side strategy by defining the targets (attributes and formulas) and execution schedule.
 
-A final note: researching and packaging software takes time. Artificial Intelligence is an excellent ally to speed up both phases; take advantage of it without hesitation, while always ensuring full understanding and control over what you execute.
+One final note: researching and packaging software takes time. Artificial Intelligence is an excellent ally for speeding up both phases; take full advantage of it, but always understand and stay in control of what you run.
 
 ### Firefox ESR
 
@@ -1000,7 +1054,7 @@ A final note: researching and packaging software takes time. Artificial Intellig
   > **TIP:** You can copy and paste this objective directly into an AI agent: it will generate the appropriate `policies.json` file instantly. If anything fails or your Firefox version differs, describe the issue in the *prompt* and the AI will quickly adjust the structure.
 
 - **Implementation with migasfree**:
-  1. **Generating the policy file**: We create the browser’s `policies.json` file:
+  1. **Policy file generation**: Create the browser’s `policies.json` file:
 
      ```json
      {
@@ -1029,7 +1083,7 @@ A final note: researching and packaging software takes time. Artificial Intellig
      ```
 
   2. **Packaging**: Create the `acme-firefox-policy_1.0_all.deb` package including this file so it gets installed at `/usr/lib/firefox-esr/distribution/policies.json`. Rely on what you learned in Chapter 7, where we created the `acme-test-files` package (or ask an AI agent to use `acme-test-files` as a base to generate it for you, but always make sure to understand its inner workings).
-  3. **Release and deployment**: Upload the package to the server (`migasfree upload`) and assign it to the base deployment for all computers (`SET-All Systems`). On the next synchronization, all browsers will apply the policy in a unified and immutable manner.
+  3. **Release and deployment**: Upload the package to the server (`migasfree upload`) and assign it to the base deployment for all computers (`SET-All Systems`). On the next synchronization, every browser will apply the policy with no exceptions.
 
   > **NOTE:** Keeping your package sources in Git (GitLab, GitHub, or similar) pays off from day one: you always know who changed what and when, you can undo a mistake in seconds, and it makes teamwork effortless. Later on, it will also let you automate building and uploading the package to several migasfree projects every time you release a new version.
 
@@ -1061,7 +1115,7 @@ Common production configurations for external sources:
 
 ### Zero-Day
 
-- **Objective**: Following the publication of a critical vulnerability with an active exploit (*Zero-Day*) in OpenSSH ([RegreSSHion](https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt) - CVE-2024-6387, affecting versions **8.5p1 to 9.7p1**), automatically detect vulnerable computers and apply the urgent mitigation (`LoginGraceTime 0` in `sshd_config`).
+- **Objective**: Following the publication of a critical vulnerability with an active exploit (*Zero-Day*) in OpenSSH ([RegreSSHion](https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt), CVE-2024-6387, affecting versions **8.5p1 to 9.7p1**), automatically detect vulnerable computers and apply the urgent mitigation (`LoginGraceTime 0` in `sshd_config`).
 
 - **Implementation with migasfree**:
   1. **Packaging the mitigation**: As a temporary workaround while the distribution releases the patched version, we create the package `acme-cve-2024-6387_1.0_all.deb`. It simply includes the file `/etc/ssh/sshd_config.d/00-cve-2024-6387.conf` in the package. Its contents will be:
@@ -1098,7 +1152,7 @@ Common production configurations for external sources:
      - **Available packages**: `acme-cve-2024-6387_1.0_all.deb` (to release the package).
      - **Packages to install**: `acme-cve-2024-6387` (to enforce its installation).
   4. **Synchronization**: We trigger the synchronization command from the web management console to the entire fleet. Only vulnerable workstations will apply the vaccine and restart `sshd` in real time.
-  5. **Disabling**: Once the base distribution publishes the new package with the vulnerability fixed, the **Deployment** and **Formula** can be disabled to prevent unnecessary resource usage on both clients and server.
+  5. **Disable**: Once the base distribution publishes the package with the bug fixed, disable the **Deployment** and the **Formula** to save unnecessary work on both clients and server.
 
   > **NOTE:** By combining version detection formulas with the attribute assignment engine, you avoid modifying immune machines while maintaining precise control and traceability.
 
@@ -1106,7 +1160,7 @@ Common production configurations for external sources:
 
 - **Objective**: Obtain accurate fleet information by identifying which computers have solid-state drives (SSD) and which still retain rotational mechanical drives (HDD) to plan hardware renewal campaigns.
 - **Implementation with migasfree**:
-  1. **Inspection formula**: In **Configuration > Formulas**, we create a **List Class** formula named `Store` with prefix `STR` that inspects the computer’s disks and returns detected components separated by commas:
+  1. **Inspection formula**: In **Configuration > Formulas**, we create a **List Class** formula named `Store` with prefix `STR` that inspects the disks and returns the components separated by commas:
 
      ```python
      import glob
@@ -1130,7 +1184,7 @@ Common production configurations for external sources:
 
   2. **Automatic inventory**: On the next synchronization, migasfree will automatically assign the corresponding attributes to the computer (e.g., if a machine has an SSD for the system and a secondary HDD for data, it will receive both attributes simultaneously).
   3. **List export**: Getting the exact list of computers still running mechanical drives is as simple as navigating to **Data > Attributes**, editing the `STR-HDD` attribute, opening its **Related Computers**, and exporting the result to a CSV file to work with it in a spreadsheet.
-  4. **Completion and cleanup**: Once the SSD replacement campaign is completed, the **Formula** can be disabled on the server to prevent unnecessary resource consumption during client synchronizations.
+  4. **Completion and cleanup**: Once the SSD upgrade is complete, turn off the **Formula** on the server so clients stop evaluating it on every synchronization.
 
   > **NOTE:** By configuring the formula as **List Class**, the migasfree backend splits the comma-separated string returned by the script and increments/assigns each attribute independently. This allows recording hybrid configurations (SSD + HDD) cleanly and declaratively, facilitating quick list exports for decision making.
   > **TIP:** **Alternative with Artificial Intelligence and MCP**: Since the hardware inventory already resides in the migasfree database, a quick alternative is to ask an AI agent equipped with the migasfree MCP server directly. The assistant will generate and execute the appropriate SQL query in real time, returning the list to you without needing to create formulas.
@@ -1143,7 +1197,6 @@ Common production configurations for external sources:
 
      ```python
      import glob
-     import os
      import subprocess
 
      # Comprobación S.M.A.R.T. en todos los discos físicos SATA/SAS/NVMe
@@ -1155,13 +1208,17 @@ Common production configurations for external sources:
                  capture_output=True,
                  text=True
              )
-             output = res.stdout + res.stderr
-             if 'FAILED!' in output or 'CRITICAL' in output:
+             output = (res.stdout + res.stderr).upper()
+             if res.returncode != 0 or 'FAILED!' in output:
                  print(
                      f"ALERTA CRÍTICA: El disco {dev} reporta fallos S.M.A.R.T. inminentes. "
                      "Acción: Programar sustitución física de la unidad de inmediato."
                  )
          except FileNotFoundError:
+             print(
+                 "AVISO: smartmontools no está instalado; inclúyelo en un despliegue base "
+                 "para habilitar la auditoría S.M.A.R.T."
+             )
              break
      ```
 
@@ -1171,12 +1228,13 @@ Common production configurations for external sources:
      - If an anomaly is detected, the script’s printed output is transmitted to the server, where it is logged under **Data > Faults** and increments the web console alert counter in real time.
 
   > **NOTE:** Unlike formulas (which classify computers by assigning them attributes), **Fault definitions** are designed to notify anomalies proactively. If the test passes, they generate no noise; if it fails, they immediately alert technicians indicating the root cause and suggested corrective action.
+  > **TIP:** **Windows equivalence**: to audit storage health on Windows workstations (filtering by `PLT-Windows`), replace `smartctl` with WMI/PowerShell queries such as `Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus` and raise an alert whenever `HealthStatus` is anything other than `Healthy`.
 
 ### CPU Power Classification
 
 - **Goal**: Measure each computer’s real CPU power in a fraction of a second (using all its cores) and automatically classify it into four tiers (obsolete, low, medium, or high). That way you can spot which machines urgently need replacing and assign lightweight desktops (such as XFCE or LXDE) only to hardware with tighter specs.
 - **Implementation with migasfree**:
-  1. **Formula Script**: In **Configuration > Formulas**, create a new formula named `CPU Power (Tier)`. Assign the attribute prefix `CPU` and select the Python type or interpreter. In the code field, enter the following script:
+  1. **Formula script**: In **Configuration > Formulas**, we create a new formula named `CPU Power (Tier)`. We assign the attribute prefix `CPU` and select the Python interpreter. In the code field, we enter the following script:
 
      ```python
      import multiprocessing
@@ -1216,11 +1274,12 @@ Common production configurations for external sources:
          else:
              return 'HIGH'
 
-     tier = calculate_cpu_tier()
-     print(tier)
+     if __name__ == "__main__":
+         tier = calculate_cpu_tier()
+         print(tier)
      ```
 
-  2. **Evaluation and Result**: During the next synchronization, each client will measure the aggregate power of all its cores in an imperceptible fraction of a second and return the resulting value. migasfree will transparently assign one of the following mutually exclusive attributes:
+  2. **Evaluation and result**: On the next synchronization, each client will measure the aggregate power of all its cores in an imperceptible fraction of a second and return the resulting value. Migasfree will then assign one of these mutually exclusive attributes:
      - `CPU-OBSOLETE`: Workstations with very old processors or insufficient performance, prioritized for replacement in hardware renewal plans (easy to spot on TDA maps).
      - `CPU-LOW`: Entry-level tier (light office work, kiosks, or thin clients with lightweight desktops such as LXDE or XFCE).
      - `CPU-MEDIUM`: Standard corporate tier capable of running modern desktop environments and productivity suites smoothly.
@@ -1271,7 +1330,10 @@ Common production configurations for external sources:
        image: registry.acme.com:5000/azlinux22:dev
        stage: upload
        script:
-         - MIGASFREE_PACKAGER_PROJECT=AZL-22 migasfree upload -f *.deb
+         - |
+           for pkg in ./*.deb; do
+             MIGASFREE_PACKAGER_PROJECT=AZL-22 migasfree upload -f "$pkg"
+           done
        needs:
          - build-job-azlinux22
        rules:
@@ -1285,7 +1347,10 @@ Common production configurations for external sources:
        image: registry.acme.com:5000/azlinux24:dev
        stage: upload
        script:
-         - MIGASFREE_PACKAGER_PROJECT=AZL-24 migasfree upload -f *.deb
+         - |
+           for pkg in ./*.deb; do
+             MIGASFREE_PACKAGER_PROJECT=AZL-24 migasfree upload -f "$pkg"
+           done
        needs:
          - build-job-azlinux24
        rules:
@@ -1310,6 +1375,7 @@ Common production configurations for external sources:
      ```
 
   > **NOTE:** Configure `MIGASFREE_CLIENT_SERVER`, `MIGASFREE_PACKAGER_USER`, and `MIGASFREE_PACKAGER_PASSWORD` as protected and masked variables under **Settings > CI/CD > Variables** in GitLab (and remember to update the corporate CA in the image if your server uses custom certificates).
+  > **TIP:** **Equivalence in RPM (Fedora/RHEL/SUSE) and Windows (WPT) fleets**: the same CI/CD workflow works without changing the upload stage. On RPM distributions, replace `debuild` with `rpmbuild -bb my-package.spec` and upload `~/rpmbuild/RPMS/*/*.rpm` with `migasfree upload -f`; on Windows, package with `wpt build .\my-package\` (Chapter 17) and upload the resulting `.tar.gz` archive to the Windows project’s store.
 
 ---
 
@@ -1318,7 +1384,7 @@ Common production configurations for external sources:
 > The beginning of wisdom is to call things by their proper name.
 > — Chinese proverb
 
-This glossary brings together the essential technical terminology of migasfree and Software Configuration Management (SCM) used throughout the book, serving as a quick reference to unify concepts across administration, development, and operations.
+This glossary gathers the essential technical terminology for migasfree and Software Configuration Management (SCM) used throughout the book; it serves as a quick reference to align concepts across administration, development, and operations.
 
 Alert
 : Visual notice or notification log generated by the migasfree server for the administrator to give priority attention to a relevant event, technical fault, or operational drift on one or more fleet computers.
@@ -1348,7 +1414,7 @@ APT
 : Advanced Package Tool. Standard high-level package manager in Debian and Ubuntu-based GNU/Linux distributions that resolves dependencies and interacts with deb repositories.
 
 Apt-cacher-ng
-: Specialized HTTP software package caching proxy server deployed in remote branch offices to drastically reduce WAN bandwidth consumption.
+: Specialized HTTP software package caching proxy server deployed in remote branch offices to save WAN bandwidth.
 
 Attribute
 : Specific piece of data or tag (such as `NET-192.168.1.0/24` or `STR-SSD`) generated by a formula when inspecting a computer during synchronization. It is used to classify the fleet and decide which machines receive each deployment or printer.
@@ -1357,7 +1423,7 @@ Audit
 : Systematic inspection, traceability, and continuous evaluation procedure regarding software changes, hardware status, and configurations applied across the fleet.
 
 Auto-failover
-: Automatic failover mechanism in which a replica node takes over the primary role after a failure. In migasfree v5, it is intentionally disabled in Pgpool-II to avoid *split-brain* scenarios, promoting the primary in a controlled manner via `POSTGRES_PRIMARY_NODE`.
+: Automatic failover mechanism in which a replica node takes over the primary role after an outage. In migasfree v5 it is deliberately disabled in Pgpool-II to prevent *split-brain* scenarios, and the primary is promoted in a controlled way via `POSTGRES_PRIMARY_NODE`.
 
 AZLinux
 : Corporate GNU/Linux distribution of the Zaragoza City Council based on Debian/Ubuntu and entirely managed with migasfree to support municipal workstations.
@@ -1369,13 +1435,13 @@ Transactional Backup
 : Consistent backup that preserves the exact state of relational databases (PostgreSQL) and in-memory structures (Redis) at a given point in time.
 
 Bootstrap
-: Initialization and autonomous initial installation process whereby the base management tool (such as `windows-package-tool`) is deployed onto a clean system to enable it to download and configure the rest of the suite.
+: Autonomous startup and initial installation process through which the base management tool (such as `windows-package-tool`) is deployed on a clean system so it can download and configure the rest of the suite.
 
 Brownfield
 : An existing IT environment or production fleet (machines installed manually or via previous tools) that must be progressively onboarded to migasfree without wiping or disrupting legacy software and configurations, as opposed to a from-scratch (*greenfield*) deployment.
 
 Closed-Loop Control
-: Governance principle (*closed-loop governance*) according to which the actual state of client workstations is continuously and automatically inspected, reported, and remediated against the target state defined in server policies.
+: Governance principle (*closed-loop governance*) under which the actual state of client workstations is continuously and automatically inspected, reported, and corrected against the target state defined in the server’s policies.
 
 CA
 : Certificate Authority. Internal migasfree cryptographic entity responsible for issuing, signing, and revoking X.509 certificates for machines and services.
@@ -1390,7 +1456,7 @@ Tag Category
 : Taxonomic grouping used to classify and organize administrative tags (e.g., Sites, Departments, Classrooms, or User Profiles).
 
 CCS
-: Change Control System. Set of procedures and tools responsible for tracking, governing, validating, and auditing modifications made to systems and packages over time.
+: Change Control System. Set of procedures and tools responsible for tracking, managing, validating, and auditing modifications made to systems and packages over time.
 
 Celery
 : Asynchronous task queue framework based on message passing used by migasfree to delegate heavy processing and concurrent synchronization to background workers.
@@ -1447,7 +1513,7 @@ Permanent Deployment
 : Continuous deployment without an expiration date, ensuring assigned software and configurations remain active indefinitely across the fleet.
 
 Temporary Deployment
-: Deployment subject to a temporal schedule that automatically expires upon reaching its deadline, ideal for transient migration campaigns or one-off installations.
+: Deployment bound to a schedule that automatically expires when its window ends, ideal for temporary migration campaigns or one-off installations.
 
 File Diverts
 : Packaging mechanism (*diverts*) allowing a corporate package to override an original OS configuration file without conflicting with the upstream maintainer’s package.
@@ -1460,6 +1526,9 @@ Logical Device
 
 Jaccard Distance
 : Formula for measuring how similar two computers’ packages or attributes are by looking only at what they **do** have, ignoring what both are missing. It prevents two distinct machines from looking identical simply because neither has the thousands of other packages available in the repository.
+
+DNF
+: Dandified YUM. Standard high-level package manager in modern Red Hat-family GNU/Linux distributions (Fedora, RHEL, Rocky Linux, AlmaLinux) for `.rpm` packages.
 
 Domain
 : Logical partition of the migasfree database isolating computer management and visibility according to delegated organizational or departmental scopes.
@@ -1567,7 +1636,7 @@ migasfree-swarm
 : Command-line orchestration tool to deploy, scale, back up, and manage the migasfree microservice cluster on Docker Swarm.
 
 Device Model
-: Technical spec sheet in migasfree defining a specific peripheral along with its PPD drivers and supported configuration options.
+: Technical record in migasfree that defines a specific peripheral along with its PPD drivers and supported configuration options.
 
 mTLS
 : Mutual Transport Layer Security (*Mutual TLS*). Cryptographic protocol where both client and server authenticate each other using X.509 certificates.
@@ -1582,7 +1651,7 @@ Deployment Level
 : Package assignment mode in a deployment determining whether installation is mandatory (Admin Level) or on-demand (User Level in migasfree-play).
 
 NSSM
-: Non-Sucking Service Manager. Windows service wrapper used to run `migasfree-agent` as a native, resilient operating system service.
+: Non-Sucking Service Manager. Wrapper utility for Windows that runs `migasfree-agent` as a native, resilient operating system service.
 
 Observability
 : Ability to monitor in real time both the health of the migasfree server (containers, databases, and queues at `/status`) and the health of the computer fleet (synchronizations, errors, and faults).
@@ -1593,8 +1662,11 @@ OpenAPI
 Overlay
 : Customization and script layer merged on top of the base system during MCS ISO image creation.
 
+Pacman
+: Package Manager. Native package manager for Arch Linux and derived distributions (such as Manjaro) that combines dependency resolution and binary package handling for `.pkg.tar.zst` packages.
+
 Package
-: Standardized archive file (such as .deb, .rpm, .apk, or .wpt) encapsulating files, control scripts, and metadata ready for package manager processing.
+: Standardized archive file (such as `.deb`, `.rpm`, `.pkg.tar.zst`, `.apk`, or `.tar.gz` in WPT) that encapsulates files, control scripts, and metadata ready to be processed by a package manager.
 
 Configuration Package
 : Software package (*config package*) specifically intended not to compile binaries, but to apply and version configuration directives, themes, or file diverts.
@@ -1624,7 +1696,7 @@ Platform
 : Definition of client operating system distribution and architecture (Debian, Ubuntu, Red Hat, Alpine, Windows) managed by a project.
 
 PMS
-: Package Management System. Native OS program (APT, DNF, Pacman, APK, WPT) responsible for resolving dependencies and installing software.
+: Package Management System. Native OS program (APT, DNF, ZYpper, Pacman, APK, WPT) responsible for resolving dependencies and installing software.
 
 Portainer
 : Container management web UI integrated into migasfree operational consoles to monitor resources and inspect live logs.
@@ -1654,7 +1726,7 @@ RBAC
 : Role-Based Access Control. Profile-based permission system (such as `Reader`, `Packager`, `Domain Admin`, or `Configurator`) so that each technician can only perform the tasks corresponding to their role.
 
 RDP
-: Remote Desktop Protocol. Microsoft remote desktop protocol natively supported through secure `migasfree-agent` tunnels on Windows workstations.
+: Remote Desktop Protocol. Microsoft’s remote desktop protocol, natively supported over `migasfree-agent` secure tunnels on Windows workstations.
 
 Redis
 : In-memory data structure store used in the stack as a transactional caching datastore and messaging queue for Celery workers.
@@ -1684,10 +1756,10 @@ SCI
 : Software Configuration Item. Software entity (source code, configuration file, binary, or documentation) subject to SCM control, versioning, and tracking disciplines.
 
 Singularity
-: Combined logical expression or boolean formula enabling surgical segmentation and identification of computer groups.
+: Combined logical expression or boolean formula used to segment and identify groups of computers with high precision.
 
 SMS
-: Systems Management System. Comprehensive solution for managing, inventorying, configuring, and delivering software across computer fleets.
+: Systems Management System. Platform for managing, inventorying, configuring, and delivering software across a fleet of computers.
 
 SRE
 : Site Reliability Engineering. Discipline focused on keeping production services stable, monitored, and highly available.
@@ -1714,7 +1786,7 @@ Triad
 : Coordinated suite of the three migasfree client components (`migasfree-client`, `migasfree-agent`, and `migasfree-play`), covering configuration convergence, secure remote access, and the user self-service catalog, respectively.
 
 Reverse Tunnel
-: Secure communication channel initiated from the client towards port 443 of the server, allowing administrators remote access to the computer without opening local inbound ports.
+: Secure communication channel initiated from the client toward port 443 on the server so administrators can access the computer remotely without opening local ports.
 
 Turbo Clone
 : High-speed cloning technique in MCS based on direct network streaming of raw disk images through pipeline streams (`wget | dd`).
@@ -1726,15 +1798,21 @@ Virtualenv
 : Isolated Python virtual environment (`venv`) encapsulating dependencies and interpreters independently of the host operating system.
 
 Vitalinux
-: Educational operating system of the Autonomous Community of Aragon based on Ubuntu and centrally governed via migasfree to support educational centers.
+: Educational operating system of the Autonomous Community of Aragon based on Ubuntu and centrally managed via migasfree to support educational centers.
 
 Wheel
-: Standard binary packaging format for Python libraries (`.whl`), used by WPT to deploy dependencies in isolated virtual environments without compiling on the client machine.
+: Standard binary packaging format for Python libraries (`.whl`), used by WPT to deploy dependencies in isolated virtual environments without compiling on the client workstation.
 
 WMI
 : Windows Management Instrumentation. Microsoft Windows COM-based management and instrumentation infrastructure allowing inspection of hardware, devices, and OS state, used by `lshw-windows-emulator`.
 
 WPT
 : Windows Package Tool. Modular package manager for Microsoft Windows implementing isolated Python virtual environments (`venv`) and `App Paths` registry entries.
+
+YUM
+: Yellowdog Updater, Modified. Classic package manager of the Red Hat family for `.rpm` packages, predecessor of DNF and still present in legacy versions of RHEL and CentOS.
+
+ZYpper
+: Command-line package manager for SUSE and openSUSE distributions for `.rpm` packages, based on the `libzypp` library and supported in migasfree via `pms-yum`.
 
 ---
