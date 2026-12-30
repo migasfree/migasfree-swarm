@@ -1,5 +1,17 @@
 # fun with migasfree
 
+**fun with migasfree** walks you from the foundations of Software Configuration Management (SCM) to operating **migasfree v5** in production: declarative fleet modeling, gradual deployments across GNU/Linux and Windows, unattended cloning (MCS), high availability, and automation through REST API, CLI, and MCP.
+
+For system administrators, SRE/DevOps engineers, and IT leads moving from reactive scripting to a reliable, auditable platform.
+
+By **Alberto Gacías** · migasfree.org · License GFDL 1.3 · © 2013–2026
+
+> A citizen’s duty is not to believe in any prophecy of the future, but to act to achieve the best possible future.
+> — Richard Stallman.
+> Too high, too far, too soon
+> You saw the whole of the moon
+> — Michael Scott, The Waterboys, “The Whole of the Moon”, 1985
+
 ## Preface
 
 ### Acknowledgments
@@ -18,13 +30,13 @@ To the entire User Support group of the Zaragoza City Council, and especially th
 
 I would also like to thank Arturo Martín and Ignacio Sancho, from the [Vitalinux](https://docs.vitalinux.educa.aragon.es/) project, for their constant willingness to support any idea I propose, however unusual it may be, and for being the greatest enthusiasts of migasfree. Their dedication and trust make them very special people to me.
 
-To [Thoti](https://thotigacias.blogspot.com/), for all his support and ingenuity. He’ll just as easily take a photo for this book as he will print the migasfree logo on a t-shirt, or surprise you with a unique and original wood-burned beer mug to be given as a prize at the [migascon 2022](https://migasfree.org/migascon-2022.html). Thank you for always being attentive to needs.
+To [Thoti](https://thotigacias.blogspot.com/), for all his support and ingenuity. One moment he’s taking a photo for this book, the next he’s printing the migasfree logo on a T-shirt, or surprising you with a one-of-a-kind pyrographed beer mug to hand out as a prize at [migascon 2022](https://migasfree.org/migascon-2022.html). Thank you for always being attentive to what’s needed.
 
 To Iker Ibarguren from [Pasaiako Udala](https://www.pasaia.eus/eu/), Rafael Gaioso from [Concello de Santiago de Compostela](https://santiagodecompostela.gal/es), Carlos González and Jordi Román from the [Universitat Autònoma de Barcelona](https://www.uab.cat/) for their translations into Basque, Galician, and Catalan. Eskerrik asko, grazas & gràcies.
 
 To Gorka González for allowing me to write the [Success case of migration to GNU/Linux of the Pasaia City Council](https://migasfree.org/blog/2019/2019-03-11-zorionak-pasaia.html).
 
-And finally, I want to express my gratitude to the entire Free Software community in general, for the valuable knowledge they have provided me and for their wonderful products that I use daily.
+And finally, I want to express my gratitude to the entire Free Software community, for the valuable knowledge they have shared with me and for the wonderful products I use every day.
 
 We always receive more than we give. Thank you from the bottom of my heart!
 
@@ -38,17 +50,17 @@ I worked as an electronics technician in my early career, and shortly after, wit
 
 I have worked as an employee, as an entrepreneur, as a freelancer, and finally as a civil servant in local administration, although in the meantime, I also learned how difficult it is to face the lack of employment.
 
-I was part of the Free Software team of the Zaragoza City Council, where I developed and maintained AZLinux, the free desktop now used by 80% of municipal workers. This project, which gave rise to migasfree, has established itself as a benchmark for migration to Free Software in Spanish public administration, thanks to the tenacity of those of us who were part of this team.
+I was part of the Free Software team at the Zaragoza City Council, where I developed and maintained AZLinux, the free desktop already used by 80% of municipal employees. This project, which gave birth to migasfree, has established itself as a benchmark in the migration to Free Software within the Spanish public administration, thanks to the tenacity of everyone who was part of this team.
 
 Currently, my work at the Zaragoza City Council focuses on the automation of all kinds of processes, ranging from server and user management to working with containers, protocols, certificates, APIs, services, communication devices…
 
-I continue to dedicate part of my free time to ensuring that migasfree keeps evolving, not just as software, but as a methodology that allows systems to “breathe” and adapt on their own.
+I still dedicate part of my free time to helping migasfree evolve, not just as software, but as a methodology that lets systems “breathe” and adapt on their own.
 
 I also enjoy listening to music, the smell of wet earth, and being made to laugh at any silly thing.
 
 I also enjoy contemplating the sky on summer nights, silently repeating the names of the stars and constellations that my father taught me to recognize and locate in the firmament when I was a teenager: Vega, Altair, Deneb, Cassiopeia, the Big Dipper, the Little Dipper, Polaris… Doing so, I feel his presence still accompanies me, as in those days when, from the long and narrow balcony of the house, he would extend his arm to point with his index finger at a tiny point of light, barely visible through the haze of light pollution. “Altair, another of [the three beauties](https://en.wikipedia.org/wiki/Summer_Triangle)!” he would say, and then remain motionless, pointing, patient, while I struggled to locate that elusive flash with narrowed eyes.
 
-In the same way my father did with me, I loved sharing with Jesús the little I remembered from my electronics studies when he was a small child: A LED!… A diode!… [A 555 integrated circuit](https://en.wikipedia.org/wiki/555_timer_IC), the electronic pill!, I would tell him while placing it in his little hand. Later, he would strive to plug the [arduino nano](https://en.wikipedia.org/wiki/Arduino_Nano) into a breadboard for the burgundy red papier-mâché star that would decorate the Christmas tree that year. While he tried, I waited patiently for him to get it right.
+In the same way my father did with me, I loved sharing with Jesús the little I remembered from my electronics studies when he was a small child: A LED!… A diode!… [A 555 integrated circuit](https://en.wikipedia.org/wiki/555_timer_IC), the electronic pill! I would tell him while placing it in his little hand. Later, he would strive to plug the [arduino nano](https://en.wikipedia.org/wiki/Arduino_Nano) into a breadboard for the burgundy red papier-mâché star that would decorate the Christmas tree that year. While he tried, I waited patiently for him to get it right.
 
 We name the stars and teach them to our children; we leave a little pile of silicon ash in their small hands, themselves made of ashes resulting from [stellar nucleosynthesis](https://en.wikipedia.org/wiki/Stellar_nucleosynthesis). We kindly spend our time… to clumsily, and with four hands, perch a papier-mâché red giant at the very top of the Christmas tree.
 
@@ -67,9 +79,9 @@ I cannot agree. First of all, because [free software](https://www.gnu.org/philos
 
 I believe that obsolete business models must adapt and evolve into new ways of generating wealth, creating new relationships between producer and consumer. Business models based on free software often point us in the right direction, as they establish these new relationships and gain the trust and recognition of consumers, not precisely for economic reasons. Don’t companies want this for themselves?
 
-Regarding the idea that producing something that others obtain for free does not generate jobs, I believe it is false. One only needs to look at how interconnection technologies, protocols, and accessibility services of the Internet have generated, and will continue to generate, countless jobs. I am convinced that the Internet would not even be a shadow of what it is today if these technologies had been patented, closed, and/or economically exploited.
+As for the idea that producing something others get for free doesn’t create jobs, I think that’s false. Just look at how Internet interconnection technologies, protocols, and accessibility services have generated—and will continue to generate—countless jobs. I’m convinced that the Internet wouldn’t be a shadow of what it is today if those technologies had been patented, closed off, or commercially exploited.
 
-I believe that the free software movement, together with others like [devolutionism](https://lasindias.net/indianopedia/Devolucionismo), represents a hope for Knowledge to be produced again by society and for society, in contrast to the Knowledge created, marketed, and controlled by certain organizations, which sometimes harms society.
+I believe the free software movement, alongside others like [devolutionism](https://lasindias.net/indianopedia/Devolucionismo), represents a hope that Knowledge will once again be produced by and for society, in contrast to Knowledge created, commercialized, and controlled by certain organizations, which sometimes harms it.
 
 ### Structure
 
@@ -89,7 +101,7 @@ III. Administration:
 
 IV. Production:
 
-> It covers fleet analysis and the operational principles for real-world environments: data, inventory and topological analytics (visual fleet maps), high availability, sizing, backups, disaster recovery, and observability.
+> Shows you fleet analysis and operational principles for real-world environments: data, inventory, and topological analytics (visual maps of the fleet), high availability, sizing, backups, disaster recovery, and observability.
 
 Epilogue
 
@@ -97,7 +109,7 @@ Epilogue
 
 V. Reference and Annexes:
 
-> Gathers all quick technical reference material into a single block: advanced server and client settings, a cookbook of real-world solutions, the automation guide using the REST API, integration with artificial intelligence assistants (MCP), a CLI command cheat sheet, and the glossary of key terms.
+> Brings together in one unified block all the quick-reference material you’ll need every day: advanced server and client settings, a cookbook of real-world solutions, the automation guide using the REST API, integration with AI assistants (MCP), a quick CLI command reference, the technical reference for package management systems (PMS), the ecosystem Repositories and links, and the glossary of key terms.
 
 ### How to Read This Book
 
@@ -106,12 +118,12 @@ You do not have to read this book strictly linearly from the first page to the l
 - **Quick start (hands on keyboard)**: read Chapter 1 to get oriented and jump straight to Part II (Getting Started) to spin up the lab and see migasfree in action; come back later to Chapters 2, 3, and 4 to ground the SCM theory.
 - **Architectural view and technical evaluation**: walk through Part I (Fundamentals), review the server architecture in Chapters 9 and 10, and jump to Part IV (Production).
 - **Operations and moving to production**: if you already know the basics of migasfree, head straight to Part III (Administration) and Part IV (Production), keeping V. Reference and Annexes close at hand.
-- **Daily desk reference in the trenches**: use V. Reference and Annexes (Server Settings, Client Settings, Cookbook, REST API, AI Integration, CLI Reference, and Glossary) as your everyday manual.
+- **Daily desk reference in the trenches**: use V. Reference and Annexes (Server Settings, Client Settings, Cookbook, REST API, AI Integration, CLI Reference, PMS Reference, Repositories and links, and Glossary) as your everyday manual.
 
 ### License and Copyright
 
 > Fun with migasfree
-> Copyright (C) 2013 - 2026 Alberto Gacías and contributors.
+> Copyright (C) 2013 - 2027 Alberto Gacías and contributors.
 > Permission is granted to copy, distribute and/or modify this document
 > under the terms of the GNU Free Documentation License, Version 1.3
 > or any later version published by the Free Software Foundation;
@@ -121,42 +133,31 @@ You do not have to read this book strictly linearly from the first page to the l
 
 ### Links
 
-#### Source Code
+To keep them handy from the start, here are the project’s main links:
 
+- [Website](https://migasfree.org/): official migasfree portal with documentation, news, and downloads.
+- [GitHub](https://github.com/migasfree/): official organization with all repositories.
 - [fun with migasfree](https://github.com/migasfree/fun-with-migasfree-v5/): source code of this book.
 - [fun with migasfree examples](https://github.com/migasfree/fun-with-migasfree-examples/): packages, recipes, and hands-on examples used throughout the book.
-- [migasfree-swarm](https://github.com/migasfree/migasfree-swarm/): production-grade container orchestration framework. It defines the Docker Swarm services, stacks, secrets, network layout, HAProxy configuration, and automated migration scripts to deploy migasfree v5 in high-availability environments.
-- [migasfree-backend](https://github.com/migasfree/migasfree-backend/): the backend brain of migasfree v5. It provides the secure REST API responsible for client inventory ingestion, software repository construction, deployment scheduling, and device management.
-- [migasfree-frontend](https://github.com/migasfree/migasfree-frontend/): flagship web administration console. It offers fleet operators a modern, responsive interface to manage servers, monitor synchronizations, register peripherals, and audit deployments.
-- [project-templates](https://github.com/migasfree/project-templates/): official catalog of project templates for golden images (MGI). It lets you bootstrap complete operating system platforms (such as Debian or Ubuntu) with pre-defined deployments, stores, applications, and disk partitioning.
-- [migasfree-client](https://github.com/migasfree/migasfree-client/tree/REST-API): standard client running on managed computers. It runs periodically (or on demand) to synchronize local system attributes, package selections, peripheral drivers, and security updates with the server.
-- [migasfree-agent](https://github.com/migasfree/migasfree-agent/): endpoint remote-support agent. It maintains persistent, secure WebSocket tunnels to the relay server, enabling authorized administrators to open remote sessions (SSH, VNC, RDP) without complex firewall configuration.
-- [migasfree-connect](https://github.com/migasfree/migasfree-connect/): administrator’s local tool for launching remote tunnels. It connects to the migasfree manager to query active computers and open SSH, VNC, RDP, or direct command sessions over mTLS tunnels (encrypted with certificates at both ends).
-- [migasfree-play](https://github.com/migasfree/migasfree-play/): desktop graphical frontend for the client. Running in the end user’s desktop session, it lets users install catalog applications, manage printers, and inspect system update logs from a simple visual interface.
-- [migasfree-clone-system](https://github.com/migasfree/migasfree-clone-system): lightweight Alpine Linux-based utility (MCS) designed for rapid operating system image cloning and deployment. It includes a Text User Interface (TUI) to download and clone golden images over the network or from USB in BIOS and UEFI environments.
-- [lshw-windows-emulator](https://github.com/migasfree/lshw-windows-emulator/): hardware inventory utility for Windows. It emulates the behavior of the GNU/Linux `lshw` tool using the Windows Management Instrumentation (WMI) interface to send detailed hardware profiles to `migasfree-client`.
-- [windows-package-tool](https://github.com/migasfree/windows-package-tool): package management system (PMS) built specifically for Windows. It provides a command-line package manager similar to APT or DNF that facilitates verified application installations, updates, and removals.
-
-#### Web and Community
-
-- [Website](https://migasfree.org/): official portal of the migasfree project with documentation, news, and downloads.
 - X (formerly Twitter): [@migasfree](https://x.com/migasfree), [@albertogacias](https://x.com/albertogacias).
+
+The full list of all 13 ecosystem repositories with their descriptions is collected at the end of the book in Annex Repositories and links.
 
 ## I. Fundamentals
 
-In systems administration, challenges are constant. From configuration management and security patch deployment to resource optimization, incident resolution, or auditing, administrators must adapt to an insecure and complex environment, full of incompatibilities and continuous changes.
+If you administer systems, you already know there’s never a quiet day. One moment you’re deploying security patches or tweaking configurations, and the next you’re putting out a fire, optimizing resources, or getting through an audit, always in an environment full of changes and incompatibilities.
 
-Mastering **Software Configuration Management** (SCM), a fundamental process in Software Engineering, is crucial for both developers and systems administrators. This process ensures that software is developed, maintained, and delivered in a controlled, precise, and organized manner, reducing errors and guaranteeing the traceability of all changes. Furthermore, it allows for the systematic management of versions, configurations, and modifications of software items throughout their entire lifecycle.
+Mastering **Software Configuration Management** (SCM) helps both developers and systems administrators. Thanks to it, you develop, maintain, and deliver software with order and precision: you reduce errors, maintain traceability for every change, and control versions and configurations throughout their entire lifecycle.
 
 The history of SCM dates back to the 1950s when it was initially applied to hardware development. As software complexity grew, so did configuration management techniques and tools. Thus, SCCS appeared in 1972. Later came CVS in 1986 and Subversion in 2000, both tools largely replaced today by distributed systems. Starting in the 2000s, tools such as [Git](https://git-scm.com/) emerged in 2005, which is currently the de facto standard.
 
-We currently cannot conceive of software development without Continuous Integration (CI) and Continuous Deployment (CD), processes that emerged in the late 1990s, but it was not until the early 2010s that they became popular. Since then, tools have evolved significantly, integrating seamlessly with code repositories such as [GitHub](https://github.com/) and [GitLab](https://about.gitlab.com/).
+We currently cannot conceive of software development without Continuous Integration (CI) and Continuous Deployment (CD), processes that arose in the late 1990s, but it was not until the early 2010s that they became popular. Since then, tools have evolved significantly, integrating seamlessly with code repositories such as [GitHub](https://github.com/) and [GitLab](https://about.gitlab.com/).
 
-**migasfree** emerged influenced by these ideas and trends. It is a solution that simplifies software deployment and configuration management in large and complex environments, delivering and controlling software along with its configurations so that it deploys them automatically right where they are needed.
+**migasfree** was born under the influence of these ideas. It simplifies the management of large, complex fleets by delivering every package—applications and configurations—right where it’s needed, automatically.
 
-In this first part, we will talk about SCM and explore the history behind migasfree, its most relevant features, and the components that have made migasfree a sort of “rara avis” in the systems management field. And I say “rara avis” because in contrast to other “birds”, migasfree invents nothing, but simply makes use of the greatest contribution that Free Software has made to the Software Industry: package management systems.
+In this first part, we’ll talk about SCM and the history behind it: its most notable features, the components that have turned migasfree into a kind of *rara avis* in systems management, and honest criteria to decide when it fits your fleet. And I say *rara avis* because, unlike all the other “birds,” it doesn’t invent anything: it simply takes advantage of Free Software’s greatest contribution to the Software Industry—package management systems.
 
-I want to offer you not only a technical guide, but also inspiration to generate and embrace change in your day-to-day work.
+I want to give you a practical guide and, along the way, encourage you to try another approach to your day-to-day work.
 
 Shall we start?
 
@@ -170,17 +171,19 @@ Hi. I’m Alberto Gacías. Welcome to the first chapter of “Alberto Gacías pr
 
 If you administer workstations or servers and are tired of repeating changes by hand, losing track of what is installed on each machine, or fighting scripts that fail halfway through, this book is for you.
 
-Here we walk through migasfree from start to finish: from the core concepts to running a real fleet in production. Because the documentation evolves alongside the software, if you downloaded this copy some time ago, it is always worth checking the latest version so you don’t miss recent improvements. Whether you manage thirty computers or ten thousand, the method works the same way.
+Here we walk through migasfree from start to finish: from the core concepts to running a real fleet in production. Whether you manage thirty computers or ten thousand, the method works the same way.
 
 ### What is migasfree?
 
 In a few words: **a deployment manager**.
 
-[migasfree](https://migasfree.org) specializes in the automated and centralized deployment of applications and configurations across a fleet of computers, optimizing the process and eliminating the complexity of managing them manually.
+[migasfree](https://migasfree.org) specializes in the automated, centralized deployment of applications and configurations across a fleet of computers, optimizing the process and sparing you the complexity of managing them by hand.
 
 To understand it better, imagine that migasfree acts like a **smart logistics and delivery system** that transports your **packages** (applications and configurations) right to the door of each of your **computers**. Like an automated delivery fleet, it does not just ship boxes in bulk: it inspects the profile of each recipient, selects exactly what each workstation needs, and plans the ideal delivery time to guarantee an efficient, orderly supply without saturating the network.
 
-The secret to such **delivery precision** lies in the **attributes**, the authentic **DNA of each computer**. These attributes are obtained through **formulas**—small programmable code snippets that run on the client—allowing each computer to communicate its specific profile and automatically receive the exact configurations it needs.
+The key to this **delivery precision** lies in the **attributes** that describe each computer. They come from **formulas** (small snippets of code that run on the client) so each machine reports its profile and automatically receives the configuration it needs.
+
+That way, from a single server you can maintain a **common baseline** for the entire organization (for example, the corporate certificate, network configuration, or security policies) and, at the same time, adapt each group of computers to its role: office workstations with productivity tools, classrooms with teaching software, technical labs, or headless servers. Instead of maintaining separate fleets, each group converges toward its target state.
 
 This is the philosophy we applied in [AZLinux](http://zaragozaciudad.net/azlinux/), the free desktop migration project at the [Zaragoza City Council](http://zaragoza.es), where migasfree became indispensable. After years of experience, I am convinced it is a very solid and pragmatic solution for managing GNU/Linux and hybrid fleets with elegance and efficiency.
 
@@ -192,16 +195,26 @@ Migasfree uses native packaging systems to apply every change on computers in a 
 - **Scheduled and segmented deployments**: Decide what reaches each workstation according to its attributes and in which time window or stagger it gets installed, without saturating the network.
 - **Hardware and software inventory**: Automatically collect the physical components and the catalog of installed packages across the entire fleet.
 - **Printer management**: Automate printer installation, replacement, and assignment based on the location or profile of each computer.
-- **Errors versus programmable faults**: Centralize the **errors** returned by the package manager during synchronization and also let you program **faults**—small checks executed on the client to detect anomalous conditions (such as a nearly full disk or a stopped service) before the user calls support.
+- **Errors versus programmable faults**: Centralize the **errors** returned by the package manager during synchronization and also let you program **faults** (small checks executed on the client to detect a nearly full disk or a stopped service before the user calls support).
 - **Self-service catalog**: Give end users a graphical storefront (`migasfree-play`) to install or uninstall applications authorized by the organization without needing administrator privileges.
 
 Migasfree automates repetitive work on your endpoints so you gain visibility, control, and integrity across your entire fleet.
+
+### Is it necessary? When is it worth it?
+
+Not always. If you manage fifteen identical computers and nobody has time to package changes, something simpler will probably do. That said, migasfree starts to pay off the initial effort as soon as you recognize these symptoms:
+
+- You do not know for sure which software or which configuration version each computer has.
+- Two computers that should be identical behave differently because someone tweaked something by hand.
+- Every urgent change turns into a gamble—or into chasing down laptops that were turned off.
+
+The underlying reason is simple: manual administration doesn’t scale proportionally, because exceptions (profiles, classrooms, printers, different hardware) multiply with every machine. With migasfree, the effort goes into **packaging the change once**; rolling it out to fifty computers or five thousand takes virtually the same work.
 
 ### How does it work?
 
 The idea that makes migasfree a powerful tool is simple.
 
-In a standard GNU/Linux system, such as one you might install at home, the configuration of the repositories accessed by the package manager is **static**—that is, it does not usually change once configured.
+On a standard GNU/Linux system, like the one you might install at home, the configuration of the repositories accessed by the package manager is **static**—that is, it rarely changes once defined.
 
 For example, in a distribution like Debian, repositories are configured in files like `/etc/apt/sources.list`. In a standard environment, this repository definition remains practically unchanged over time.
 
@@ -220,48 +233,46 @@ The client immediately reconfigures its software sources by combining two levels
 - **External repositories**: Official sources of the distribution or external providers, with traffic optimized through the **cache** provided by migasfree.
 - **Internal repositories**: Generated by the migasfree server from the software we upload to the platform (both our own packages and third-party ones that lack an online repository).
 
-Finally, the client performs the appropriate upgrades, installations, or uninstallations relying on the operating system’s own native package manager. And although the example above starts from Debian, this same dynamic repository model also extends to other GNU/Linux distributions (RPM, Pacman, APK) and to Microsoft Windows workstations via `WPT` (Chapter 17).
+Finally, the client applies the necessary updates, installations, or removals by relying on the operating system’s own native package manager. And although the previous example starts from Debian, this same dynamic repository model also extends to other GNU/Linux distributions (RPM, Pacman, APK) and to Microsoft Windows workstations via WPT (*Windows Package Tool*), which we’ll cover in Chapter 17.
 
 This approach allows the infrastructure to stop being a rigid set of machines and instead adapt continuously and automatically to the characteristics and changes of each workstation.
 
-Such a simple idea completely changes your day-to-day work: you stop chasing machines by hand and focus on just two things—preparing the change cleanly inside a package and deciding which machines should get it. The server handles the rest on every synchronization.
+Such a simple idea completely changes your day-to-day work: you stop chasing machines by hand and focus on just two things: preparing the change cleanly inside a package and deciding which machines should get it. The server handles the rest on every synchronization.
 
 #### A real-world example: the “devil’s card”
 
-To show you how it changes the way administrators work, let me tell you about an experience from the early days of the migration from Windows to AZLinux, when migasfree did not yet exist.
+To show you how it changes the way we work, let me tell you an anecdote from the early days migrating from Windows to AZLinux, when migasfree didn’t exist yet.
 
-One of the problems we faced was with a very old graphics card model. To avoid failures, we had to place a special configuration file in a specific path. Every time we found a computer with that card, the situation was usually as follows:
+We ran into a very old graphics card model that, to keep from crashing, needed a specific configuration file in an exact path. Every time a computer with that card showed up, the same scene played out:
 
 > - “Hey, what did we need to do with the strange graphics card?”
 > - “I don’t remember. It’s documented somewhere. Look it up.”
 
 Does that sound familiar? I’m sure it does.
 
-One of our first packages was, precisely, the configuration for that graphics card. Simply installing it solved the issue. Although the question had changed, the underlying problem was still there:
+One of our very first packages solved just that: installing it was enough to get the machine ready. It was a huge leap forward, because we were no longer copying the file by hand or risking messing it up. Still, even though the question changed, the underlying problem stayed the same:
 
 > - “Hey, what was the package for the strange graphics card called? I need to install it.”
 > - “I don’t remember. Look it up.”
 
-Although we had made significant progress by avoiding manual file creation, which is error-prone, there was still work to be done on this matter.
+When we started using migasfree, we told it to automatically deploy that package to any machine carrying the “devil’s card.” That cut the problem off at the root: there was no longer any need to search or remember anything.
 
-When we started using migasfree, we configured it so that any computer with that “devil’s card” would automatically have our package deployed. In this way, we eliminated the problem at its source: there was no longer any need to search or remember anything.
+Since then, we focus on **packaging the change** once. Then we **automate its deployment** so that it reaches the computers that need it, both now and in the future. We forget about the rest: migasfree takes care of it.
 
-Since then, we focus on **solving** the issue raised by **packaging the software change** and **automating its deployment**. We forget about the rest, because we know migasfree will do it.
-
-Every time I tell it, it reminds me of this phrase commonly attributed to Einstein: “An intelligent person solves the problem; a wise person avoids it.”
+Every time I tell this story, that quote attributed to Einstein comes to mind: “A clever person solves a problem. A wise person avoids it.”
 
 ### Summary
 
-migasfree does not reinvent the wheel: once the change is packaged, it **automates its deployment**, allowing operating systems to adapt on their own.
+In this first chapter, you have seen what the platform offers. The trick is simple: rely on native package managers and each computer’s attributes so you do not have to solve the same problem over and over again.
 
-I invite you to join this journey through the theory and practice of migasfree, from the fundamentals to operating a production fleet: we will start in Chapter 2 (Software Management) by laying down the foundations of SCM and seeing why the native package is the key to governing thousands of computers without losing control. Are you in?
+Now it is time to see what all of this rests on. In Chapter 2 (Software Management), we will lay the foundations of SCM and see why the native package is the key to managing thousands of computers without losing control. Are you in?
 
 ## Software Management
 
-> > Nothing is permanent except change.
-> > — Heraclitus of Ephesus.
+> Nothing is permanent except change.
+> — Heraclitus of Ephesus.
 
-We are used to periodically updating our applications: systems quickly become obsolete, new technologies appear, bugs are resolved, and new needs emerge. No matter what stage of the system’s lifecycle we are in, the system will change, and the desire to change it will persist throughout its entire lifecycle.
+We’re used to updating our applications periodically: systems become obsolete quickly, new technologies emerge, bugs get fixed, and new needs arise. No matter what point in the lifecycle we’re in, your system will change, and the desire to change it will persist throughout that entire lifecycle.
 
 -  First Law of Systems Engineering, Software Configuration Management, Bersoff, Henderson & Siegel, Prentice-Hall, 1980.
 
@@ -286,7 +297,7 @@ Now, here is a key nuance for you as a systems administrator: **SCM does not end
 
 In practice, taking that leap means leaving behind the **imperative** approach (firing off step-by-step scripts while crossing your fingers that nothing fails halfway) and embracing a **declarative** model. In that model, you define the “desired state” of your computers, and SCM—backed by tools like migasfree—makes reality converge on that definition.
 
-Think about a very everyday example. Imagine you manage thirty computers in a classroom and decide to edit `/etc/hosts` by hand or add a network setting by connecting via SSH one by one. On day one everything works great. Three months later, four machines have been reinstalled, two have a different tweak applied in a hurry by a colleague, and nobody remembers which file version belongs on each workstation. That silent configuration drift is what you avoid with a declarative approach: the PMS ensures which packages and versions converge across the fleet, and if someone alters a file by hand outside a package, you can catch it with a proactive *Fault* or fix it by deploying a new revision.
+Think about a very everyday example. Imagine you manage thirty computers in a classroom and decide to edit `/etc/hosts` by hand or add a network setting by connecting via SSH one by one. On day one everything works great. Three months later, four machines have been reinstalled, two have a different tweak applied in a hurry by a colleague, and nobody remembers which file version belongs on each workstation. That silent configuration drift is what you avoid with a declarative approach: the package management system (PMS, which we’ll cover later in this chapter) ensures which packages and versions converge across the fleet, and any subsequent change is applied by deploying a new package revision so everything stays uniform and auditable again.
 
 ### Integrity
 
@@ -307,7 +318,7 @@ If you want your SCM process to scale from ten computers to ten thousand without
 
 ### Change Control
 
-In software engineering (standards such as IEEE 828 or SWEBOK), SCM spans four classic areas: **configuration identification** (repositories, packages, and baselines), **change control**, **status accounting** (knowing which version is installed everywhere), and auditing. In this book we use the practical label **Change Control System** (CCS) specifically for the second area: the operational workflow that decides **how you handle each concrete change**, from the moment someone opens a ticket until you confirm it has been applied without breaking anything.
+In software engineering (standards such as [IEEE 828](https://ieeexplore.ieee.org/document/6170935) or [SWEBOK](https://www.computer.org/education/bodies-of-knowledge/software-engineering)), SCM spans four classic areas: **configuration identification** (repositories, packages, and baselines), **change control**, **status accounting** (knowing which version is installed everywhere), and auditing. In this book we use the practical label **Change Control System** (CCS) specifically for the second area: the operational workflow that decides **how you handle each concrete change**, from the moment someone opens a ticket until you confirm it has been applied without breaking anything.
 
 Put differently: they are not rival disciplines. **SCM** defines your workshop rules and where every part is stored; **CCS** (which lives inside SCM) sets the protocol you follow whenever someone requests a change, so nobody rushes an untested patch into production.
 
@@ -327,18 +338,18 @@ In practice, you will combine four types of tools depending on the stage of the 
 
 - **Version Control (VCS):** Git (the current standard), or classic tools such as Subversion and Mercurial, to record and revert changes in source code and your packaging recipes.
 - **CI/CD:** GitLab CI, Jenkins, or CircleCI to build and validate changes automatically.
-- **Project and Issue Trackers:** Redmine, Jira, Azure DevOps, or Trello to receive and document change requests.
+- **Ticketing Systems:** Redmine, Jira, Azure DevOps, or Trello to receive and document change requests.
 - **Configuration Management and Deployment:** Ansible, Chef, Puppet, or **migasfree**, which builds directly on the operating system’s Package Management Systems to carry every change out to the very last machine with full traceability.
 
 ### SCI
 
-Before walking through the change control phases, we need to establish one key piece: the SCI (*Software Configuration Item*). That is what we call any unit of work placed under control throughout its lifecycle. To qualify as an SCI, an item must be **identifiable** by a unique name, **controlled** across versions, **traceable** in origin and evolution, and **versionable** over time.
+Before walking through the change control phases, let’s define the SCI (*Software Configuration Item*). That is what we call any unit of work placed under control throughout its lifecycle. To qualify as an SCI, an item must be **identifiable** by a unique name, **controlled** across versions, **traceable** in origin and evolution, and **versionable** over time.
 
 Look at how Free Software projects work on the Internet: they build programs by managing hundreds of SCIs of every kind (`.c`, `.py`, `.png`, `.txt`…) inside a Git repository like the [Firefox source code](https://searchfox.org/firefox-esr128/source/).
 
 Now compare that with what maintainers of a GNU/Linux distribution (Debian, Ubuntu, Fedora, Red Hat) do. They take that source code, compile it, and adapt it to the system, yet **they work with a single type of SCI: the package**, as you can see in the [packages released by Debian](https://ftp.debian.org/debian/pool/main/f/firefox/) for Firefox.
 
-When you talk to administrators who still deploy by firing off loose *scripts*, almost all of them hit the same wall sooner or later: a command works on the test box, then fails halfway across forty computers in Building B because a dependency was missing or a library version drifted. Reducing software and its configuration to **a single type of SCI—the package**—cuts that problem off at the root through Package Management Systems (PMS).
+When you talk to administrators who still deploy with a loose *script* here and there, almost all of them run into the same problem sooner or later: a command works on the test machine, yet fails halfway on forty computers in building B because a dependency was missing or a library version no longer matched. Reducing software and its configuration to **a single type of SCI—the package**—cuts that problem off at the root using Package Management Systems (PMS).
 
 Architecturally, this turns the package repository into your **Single Source of Truth** (**SSoT**). Any file or configuration you drop onto disk by hand outside that repository is, for SCM purposes, invisible or a direct breach of system integrity. If a colleague edits a setting directly on disk without going through a package, it will remain outside the inventory, will not replicate across the rest of the fleet, and will be lost when the package is updated or the machine is reinstalled.
 
@@ -365,13 +376,13 @@ Once the request is approved, you modify the SCI in Git or in your packaging rec
 **Release** consists of publishing the **new version of the SCI** in an accessible store or repository so machines can download and install it. It is worth separating two steps that are often conflated:
 
 - **Release:** making the new version available and verified in a repository (*putting the package on the shelf*).
-- **Deployment:** actually installing and activating it on target machines (*delivering it to the customer’s door*).
+- **Deployment:** installing and activating it on the target machines (*delivering it to the customer’s door*).
 
 To see how this plays out in your day-to-day work, imagine security asks you to install a new corporate root certificate and adjust the proxy on all office computers:
 
 1. **Change request:** someone opens a ticket stating which computers need the certificate, why (access to a new internal portal), and the target deadline.
 2. **Change:** you update the corporate certificates package in Git, add the line to your packaging recipe, build a new revision, and verify on your test machine that browsers trust the new certificate without breaking the old ones.
-3. **Release and deployment:** you upload the package to the corporate repository and assign it to the office group; your pilot group converges first and, once you confirm no one loses access, you roll it out to the rest of the fleet (relying on prior baselines, access control, and periodic audits).
+3. **Release and deployment:** you upload the package to the corporate repository and assign it to the office group; your pilot group converges first and, once you confirm no one loses access, you roll it out to the rest of the fleet.
 
 Six months later, if someone asks why that certificate is sitting on machine 42, you have the exact answer in seconds: package version, deployment date, who approved the change, and which ticket originated it.
 
@@ -390,21 +401,24 @@ Every PMS rests on three pieces working together:
 The three most representative examples in GNU/Linux environments are:
 
 - APT (*Advanced Package Tool*): the standard across the Debian family (Debian, Ubuntu, Zorin OS, Linux Mint…) for `.deb` packages.
-- **DNF / YUM**: common across the Red Hat family (Red Hat, Fedora, Rocky Linux, AlmaLinux) for `.rpm` packages.
-- **Pacman**: native to Arch Linux and its derivatives for `.pkg.tar.zst` packages.
+- DNF / YUM: common in the Red Hat family (Red Hat, Fedora, Rocky Linux, AlmaLinux) for `.rpm` packages.
+- Pacman: native to Arch Linux and derivatives for `.pkg.tar.zst` packages.
 
 If you ever compiled software by hand before systems like [Debian](https://www.debian.org/) and its [Advanced Package Tool](https://salsa.debian.org/apt-team/apt) (APT) existed, you will remember the ordeal of hunting down missing libraries one by one. PMS changed the rules of the game: they centralized repositories, automated dependency resolution, brought security updates down to a single command, and added digital signatures to verify the authenticity of every package.
 
-However, as we hinted at the start, distributions stop at your organization’s front door: they release packages into their repositories, but they do not govern what gets deployed to your classrooms, offices, or servers, nor do they audit the real state of your fleet. That is where **migasfree** steps in, extending that exact same guarantee of integrity and traceability all the way to every endpoint.
+However, as we hinted at the start, distributions stop at your organization’s front door: they release packages into their repositories, but they do not manage what gets deployed to your classrooms, offices, or servers, nor do they audit the real state of your fleet. That is where **migasfree** steps in, extending that exact same guarantee of integrity and traceability all the way to every endpoint.
 
-[Ian Murdock](https://en.wikipedia.org/wiki/Ian_Murdock), Debian’s founder, famously pointed out that Free Software’s greatest gift to the industry was the packaging system (package, repository, and manager). And rightly so: the manager enforces dependencies while the backend database gives you an exact audit of what lives on every machine.
+[Ian Murdock](https://en.wikipedia.org/wiki/Ian_Murdock), founder of Debian, pointed out that free software’s greatest contribution to the industry was the package management system.
 
-> **IMPORTANT:** **migasfree does not reinvent the wheel**: on GNU/Linux it leverages the operating system’s native PMS and coordinates them from a central point without inventing proprietary formats; on Windows, where no comprehensive OS package manager exists, it provides `WPT` as a pragmatic adapter.
->
+Think of it like the **standardized shipping container** revolution in maritime transport: putting any cargo into the same standard box transformed ports, cranes, ships, and warehouses around the world. In an operating system, that standard box is **the package**; the warehouses are the repositories, `apt` or `dnf` handle the logistics, and `dpkg` or `rpm` is the final delivery driver.
+
+And this is not just theory: it is literally how distributions configure millions of computers across the planet (an idea I explore in more detail in the blog post [Why don’t you use Puppet?](https://migasfree.org/blog/2022/2022-05-21-por-que-no-puppet.html)). If you doubt whether configuration should also be packaged, try running `dpkg -S /etc/pam.conf` on any Debian or Ubuntu system: you will see that even a key `/etc` file lives inside a package (`libpam-runtime`), traceable and auditable from end to end.
+
+> **IMPORTANT:** **migasfree does not reinvent the wheel**: on GNU/Linux it leverages the operating system’s native PMS and coordinates them from a central point without inventing proprietary formats; on Windows, where no comprehensive OS package manager exists, it provides WPT as a pragmatic adapter.
 
 #### Package manager
 
-Whenever you run a command to install or update something, the package manager fetches metadata from the configured repositories, stores it in a local cache, and computes the exact graph of changes before touching the disk.
+Whenever you run a command to install or update something, the package manager fetches metadata from the configured repositories, stores it in a local cache, resolves dependencies, and computes the exact list of changes before touching the disk.
 
 ##### What it does for you every day
 
@@ -416,7 +430,7 @@ Instead of moving files around blindly, the manager handles five critical operat
 - **Local install and rollback (\*downgrade\*):** it lets you install a standalone `.deb` or `.rpm` when it is not yet on the network, or roll back to an earlier version if an update breaks something.
 - **Cryptographic verification:** it checks the repository’s digital signatures before executing a single installation script.
 
-Think about what this saves you in a real crisis. Imagine you update a graphics library on your office laptops and, the next morning, the digital signature application stops launching. If you had copied libraries by hand, you would be hunting for which file you overwrote yesterday; with a PMS, by contrast, you see the exact history of what was updated, pin the conflicting version, or perform a clean rollback (*downgrade*) to the previous revision without brutally forcing dependencies (like the dreaded `--force-all`). In the packaging lab of Chapter 7, you will see these *frontend* (`apt`, `dnf`) and *backend* (`dpkg`, `rpm`) commands in action on a real machine, and you have the per-family quick guide in the PMS Reference annex.
+Think about what this saves you in a real crisis. Imagine you update a graphics library on your office laptops and, the next morning, the digital signature application stops launching. If you had copied libraries by hand, you’d be hunting down which file you overwrote yesterday; with a PMS, on the other hand, you see the exact history of what was updated, hold back the conflicting version, or perform a clean rollback (*downgrade*) to the previous revision without brute-forcing dependencies (like the dreaded `--force-all`). In the packaging lab in Chapter 7, you’ll see these *frontend* (`apt`, `dnf`) and *backend* (`dpkg`, `rpm`) commands in action on a real machine, and you have the quick guide by family in the PMS Reference appendix.
 
 #### Repository
 
@@ -427,7 +441,7 @@ A repository is the **Single Source of Truth** from which your computers downloa
 Depending on who maintains them and for what purpose, you will work with three types of repositories:
 
 - **Official:** maintained by the distribution itself (Debian, Ubuntu, Fedora) with the highest guarantee of stability.
-- **Community:** maintained by the community (PPA, EPEL, AUR) for newer or specialized software.
+- **Community:** maintained by the community (PPA, EPEL) for newer or specialized software.
 - **Private or corporate:** your very own repositories, where you publish internal applications, configuration packages, and organization-specific policies.
 
 To serve them, clients normally use **HTTP / HTTPS** (the network standard, fast and encrypted with TLS) or the local `file:///` protocol over local folders or NFS/SMB shares—handy in labs or air-gapped networks without Internet access.
@@ -452,16 +466,15 @@ Every package combines three distinct building blocks:
 
 - **Essential files:** executable binaries, documentation, and configuration files.
 - **Detailed metadata:** name, version, architecture, author/packager, origin repository, description, and required or recommended dependencies.
-- **Lifecycle scripts:** small hooks (*preinst*, *postinst*, *prerm*, *postrm* in Debian, equivalent to `%pre`, `%post`, `%preun`, and `%postun` in RPM) that prepare the environment before or after installing, updating, or removing the package. For example, a well-crafted *postinst* script reloads a service after dropping its config into `/etc/`, refreshes certificate caches with `update-ca-certificates`, or rebuilds the system font index; and a *postrm* cleans up symlinks or temporary jobs on removal, leaving the machine just as clean as before.
+- **Lifecycle scripts:** small hooks (*preinst*, *postinst*, *prerm*, *postrm* in Debian, equivalent to `%pre`, `%post`, `%preun`, and `%postun` in RPM) that prepare the environment before or after installing, upgrading, or removing the package. For example, a *postinst* reloads a service after copying its file into `/etc/`, updates the certificate cache with `update-ca-certificates`, or regenerates the font index. A *postrm* cleans up symbolic links or temporary tasks when the package is removed, leaving the machine just as clean.
 
 ##### Release (Software Management)
 
 In a GNU/Linux distribution, the **maintainer** is the person who compiles the program, declares its dependencies, checks that it follows system standards, applies security patches, and publishes it to the repository so you can install it with a single command.
 
-That is the exact same role you will take on for your own corporate packages—even when they are as simple as wrapping a configuration file or a desktop shortcut. And there is one golden rule worth engraving in stone:
+That is the exact same role you will take on for your own corporate packages—even when they are as simple as wrapping a configuration file or a desktop shortcut.
 
-> #### NOTE
-> If you are used to installing programs with the classic “./configure, make, install”, be aware that you are breaking change integrity because the backend database is never updated by that procedure. When you compile and drop a binary straight into `/usr/local/bin`, your PMS has no idea it exists: it cannot patch it when a critical security flaw hits, cannot spot conflicts with system libraries, and cannot cleanly uninstall it months later. Anything that bypasses the package manager or backend falls outside your change control.
+> **NOTE:** If you’re used to installing programs with the classic “./configure, make, install”, keep in mind that doing so breaks integrity in the face of changes: the backend database doesn’t even know about it. When you compile and install a binary directly into `/usr/local/bin`, your PMS doesn’t know it exists: it won’t be able to update it when a critical security patch comes out, it won’t detect conflicts with system libraries, and it won’t know how to uninstall it cleanly months later. Anything that doesn’t go through the package manager or the backend falls outside your change control.
 
 #### Multiple package managers
 
@@ -473,7 +486,7 @@ If you want a predictable, auditable fleet, set clear usage policies and stick, 
 
 #### Windows
 
-It helps to distinguish between a full OS-level PMS (such as APT or DNF) and Windows tools like **Winget**, **Chocolatey**, or **Scoop**, created primarily to automate user-application installers. On Windows you also deal with disparate formats (MSI, EXE, MSIX, ZIP) with their own silent switches (`/qn`, `/S`, `/VERYSILENT`), UAC prompts, and private DLLs bundled inside each installer.
+It’s worth distinguishing between a full operating-system PMS (like APT or DNF) and Windows tools like **Winget**, **Chocolatey**, or **Scoop**, created mainly to automate user application installers. On Windows, you also live with disparate formats (MSI, EXE, MSIX, ZIP) with their own silent switches (`/qn`, `/S`, `/VERYSILENT`), UAC prompts, and private DLL libraries bundled inside each installer.
 
 That is why in hybrid fleets you need a layer that wraps those installers into versioned packages and audits what succeeded or failed using the same language as your Linux workstations. In Chapter 17 (Windows Environment), you will see how migasfree adapts this model to Windows realistically.
 
@@ -484,7 +497,7 @@ That is why in hybrid fleets you need a layer that wraps those installers into v
 - **Continuous Delivery**: the package is built, tested, and ready in the repository, while an administrator decides via manual approval when and to which group it moves to production.
 - **Continuous Deployment**: every release that passes automated tests goes straight to production automatically, with no human intervention.
 
-**CI/CD** fits inside the **DevOps infinity loop**, a full eight-phase cycle where **CI** covers *Code → Build → Test*, **CD** covers *Release → Deploy*, and planning, operations, and monitoring close the loop by feeding the next iteration with improvements or patches.
+**CI/CD** is part of the **DevOps infinite loop**, an eight-phase cycle in which **CI** covers *Code → Build → Test*, **CD** covers *Release → Deploy*, and the planning, operations, and monitoring phases close the loop and feed the next iteration with improvements or patches.
 
 #### Phases of the DevOps Cycle and CI/CD
 
@@ -507,77 +520,73 @@ With SCM and change control (CCS) theory in place, in Chapter 3 (Centralized Man
 
 ## Centralized Management
 
-> > In everything that surrounds us and in everything that moves us, we must observe that chance plays a part.
-> > — Anatole France.
+> In everything that surrounds us and in everything that moves us, we must observe that chance plays a part.
+> — Anatole France.
 
-In the previous chapter, we discussed SCM and how GNU/Linux distributions use the package management system to guarantee integrity against change.
+In the previous chapter we saw how SCM and package management systems keep an operating system intact. On a home computer, that formula is enough: you update when it is time and immediately receive the improvements and security patches from your distribution.
 
-If you have a home desktop computer, all the changes produced and released by various projects—and packaged and released by your GNU/Linux distribution—will be conveniently installed simply by commanding the package manager to update your system.
-
-However, in an organization where desktops need to be managed, this is not enough; let us see why.
+But as soon as you move from a home machine to the thousands of desktops and servers in an organization, the rules change. You need to apply your own configurations, deploy internal software, and respond to ongoing changes without losing control. Let’s see why the packages provided by GNU/Linux distributions alone are not enough and where centralized management comes in.
 
 ### Customization
 
-The first major challenge you will face is customization.
+Imagine you are migrating 1,000 computers to GNU/Linux and need them all to synchronize their time with your network’s NTP server. To achieve this, you will have to customize the NTP client on all your desktops.
 
-Imagine you have to migrate and manage 1,000 machines to GNU/Linux, and you have an NTP service on your network requiring all your desktops to keep their time synchronized with it.
+A very common, rudimentary method is to install the GNU/Linux distribution on a computer from a DVD, edit the NTP client’s configuration file with the IP (or DNS name) of your time server, and then create a hard disk image with a cloning tool like [Clonezilla](http://clonezilla.org/) to replicate it one by one across the remaining machines.
 
-You are going to have to customize the NTP client on all your desktops.
-
-A rudimentary method often used is to install a GNU/Linux distribution on a computer from a DVD, edit the NTP client configuration file, and configure the IP (or DNS name) of the server hosting the NTP service. Afterwards, you can create a hard drive image using a cloning system like [Clonezilla](http://clonezilla.org/) and clone the machines one by one using that image.
-
-With this method, the initial customization resides within that image, but let us keep imagining…
+With this method, the initial customization lives inside that image, but let’s keep imagining…
 
 One day, halfway through the migration, you receive an email reading:
 
 > Alberto: The NTP service will be decommissioned as of the 10th. In its place we will have a new service called QueHoraEs, which is much better because…
 
-At this point, you will already be thinking about the 400 machines you have migrated and putting your hands to your head, because it is obvious that this customization method is inadequate.
+At that moment, you will think about the 400 computers you have already migrated and throw your hands up in despair: it is clear that this customization method does not scale.
 
-> #### NOTE
-> Initial customization is very easy to perform, but a change in customization can happen at any time, and you must be prepared to handle it.
+> **NOTE:** The initial customization is very simple, but any subsequent change can arrive at any moment and you have to be ready to apply it.
 
 #### Systems Management Systems
 
 Fortunately, there are tools known as **Systems Management Systems** ([Systems Management Systems](https://en.wikipedia.org/wiki/List_of_systems_management_systems)) that can assist us in desktop administration.
 
-Some of these Systems Management Systems focus on querying the state of machines, such as [Nagios](https://www.nagios.org/), while others allow automating tasks by running code on machines centrally, such as [Zenworks](https://en.wikipedia.org/wiki/ZENworks), [Landscape](https://ubuntu.com/landscape), [Chef](https://www.chef.io/products/chef-infra), [Puppet](https://www.puppet.com/), [CFEngine](https://cfengine.com/), [Ansible](https://www.ansible.com/).
+Some of these Systems Management Systems focus on monitoring computer status, like [Nagios](https://www.nagios.org/), while others allow you to automate tasks by running code centrally, like [Zenworks](https://en.wikipedia.org/wiki/ZENworks), [Landscape](https://ubuntu.com/landscape), [Chef](https://www.chef.io/products/chef-infra), [Puppet](https://www.puppet.com/), [CFEngine](https://cfengine.com/), or [Ansible](https://www.ansible.com/).
 
 Classic network management manuals often refer to the ISO [FCAPS](https://en.wikipedia.org/wiki/FCAPS) model (*Fault, Configuration, Accounting, Performance, Security*). Translated into day-to-day systems work, migasfree covers three concrete fronts for you: detecting breakdowns, errors, and faults (**Faults**), keeping the hardware and software inventory up to date alongside packages and configurations (**Configuration**), and maintaining the historical log of synchronizations, usage, and change auditing (**Accounting**).
 
-A typical operating example of a Systems Management System incorporating *Configuration* tasks would use a language specifying what state machines should reach, rather than how to get to that state. In our case, it would look something like this:
+A Systems Management System with *Configuration* capabilities typically uses a declarative language to specify the state you want to bring the computers to, rather than detailing step by step how to get there. In our example, it would look something like this:
 
-- ensure package ntp-client is uninstalled,
-- ensure package quehoraes-client is installed,
-- ensure that the quehoraes-client configuration file is identical to the one on the server.
+- ensure that the `ntp-client` package is uninstalled,
+- ensure that the `quehoraes-client` package is installed,
+- make sure `quehoraes-client` is installed at the revision that includes the new configuration.
 
 Some classic *pull*-agent managers (such as Puppet, Chef, or CFEngine) follow a model where clients periodically connect to the server to download their desired state and execute it using their own interpreter. Other tools, like Ansible, operate by default in an agentless *push* mode over SSH (though they offer optional modes such as `ansible-pull`).
 
-In this context, **migasfree** takes a different approach built on the native package manager. Compared to tools based on standalone *playbooks* or recipes (which also offer Git control and auditing via platforms like PuppetDB, Foreman, or AWX), migasfree provides transactional atomicity, native dependency handling, a local database auditable with `dpkg` or `rpm`, and natural tolerance for laptops with intermittent connectivity. The trade-off is requiring upfront discipline to package every persistent change instead of running ad-hoc tasks over SSH. In Chapter 4 you will also find an honest comparison of when to choose migasfree—and when not to—versus Ansible, Puppet, Salt, MDMs, and immutable operating systems.
+In this context, **migasfree** takes a different approach backed by the native package manager. Compared to tools based on standalone playbooks or recipes (which also offer Git control and auditing via platforms like PuppetDB, Foreman, or AWX), migasfree provides transactional atomicity, native dependency management, an auditable local database (with `dpkg`, `rpm`, or your system’s PMS), and natural tolerance for laptops with intermittent connectivity. Its trade-off is requiring upfront discipline to package every persistent change rather than pushing ad-hoc tasks over SSH. In Chapter 4, you will also find an honest comparison of when to choose migasfree (and when not to) over Ansible, Puppet, Salt, MDMs, and immutable operating systems.
 
-> #### NOTE
-> **The Declarative Convergence Model**
-> Unlike traditional scripts that execute commands sequentially, migasfree operates under a **declarative model**. You do not have to define *how* to change the system, but simply *what* its **Desired State** should be.
-> `migasfree-client` handles convergence: it downloads metadata from the server, compares it against the machine’s **Current State**, calculates the difference (the **Delta**), and converges the graph of **packages, versions, repositories, and printers**. Unlike agents such as Puppet or CFEngine, the PMS does not rewrite an `/etc` file on every run if someone edits it by hand after installing the package; if someone breaks a local setting, in migasfree you detect it with a *Fault* or fix it by publishing a new package revision. This guarantees idempotency at the package level: no matter how many times a machine synchronizes, the outcome remains predictable.
+> **NOTE:** **The Declarative Convergence Model**
+
+`migasfree-client` runs convergence on every sync: it downloads metadata from the server, compares it against the machine’s **Current State**, computes the difference (the **Delta**), and converges **packages, versions, repositories, and printers** toward the **Desired State**.
+
+Unlike agents such as Puppet or CFEngine, the PMS does not overwrite a manually edited file in `/etc` on every run after the package is installed; any subsequent adjustment is applied by publishing a new package revision. This guarantees idempotency at the package level: no matter how many times a computer syncs, the outcome stays predictable.
 
 #### Packaging Customization
 
-In AZLinux we use another approach: we always package customization.
+At AZLinux (the corporate GNU/Linux distribution of the Zaragoza City Council, whose story we will cover in Chapter 4) we use another method: we always package our customizations.
 
 To apply these adjustments, you can include your own configuration files or idempotent scripts (in Bash, Python, or **Ansible** *playbooks*) inside a package. Putting them in a package brings versioning, digital signatures, controlled distribution, and central tracking in the backend, though it remains your responsibility to write internal scripts (`postinst`, `prerm`) so they can run repeatedly without side effects.
 
-In the case of the “QueHoraEs” client, we would create the package `azl-quehoraes-client`  with the following information:
+For the “QueHoraEs” client case, we would create the `azl-quehoraes-client`  package with the following information:
 
 - Dependencies: `quehoraes-client`
 - Obsoletes / Conflicts: `ntp-client`
-- Dedicated *drop-in* file included in the package: `/etc/quehoraes.d/10-azl-server.conf` containing the corporate server address, avoiding forcibly editing in `postinst` the configuration file owned by the official `quehoraes-client` package.
-- In `postinst`, we simply reload the service so it picks up the new configuration (and if an older application only supports a single monolithic file without `.d` support, the clean way to replace it without conflicts is via `dpkg-divert`, as you will see in Chapter 8).
+- Custom *drop-in* file (a standalone file inside a `.d` directory that extends or overrides the base configuration without touching the main file): `/etc/quehoraes.d/10-azl-server.conf` containing the corporate server address, avoiding forcing changes in `postinst` to the file belonging to the official `quehoraes-client` package.
+- In `postinst`, we simply reload the service so it reads the new configuration.
 
 -  In AZLinux we use the “azl-” prefix followed by the name of the package we want to customize, facilitating searches and allowing us to filter between our organization’s packages and the rest.
 
+> **NOTE:** If an older application only supports a single monolithic configuration file without `.d` support, the clean way to replace it without conflicts is via `dpkg-divert`, as you will see in Chapter 8.
+
 Done! This guarantees truly clean installation and removal by leveraging your GNU/Linux distribution’s package management system: when you uninstall `azl-quehoraes-client`, `/etc/quehoraes.d/10-azl-server.conf` disappears and the base package cleanly regains its original behavior.
 
-Once our customization is packaged, making any subsequent change to it becomes relatively straightforward. However, creating a package from scratch to customize a GNU/Linux distribution is not so simple—not so much because of package creation itself, but because customization requires sufficient knowledge of the GNU/Linux system and of the application being customized.
+Once our customization is packaged, applying any subsequent change becomes straightforward. However, creating a package from scratch for GNU/Linux is tricky: not so much because of the packaging technique itself, but because it requires a solid understanding of both the system and the application you want to adapt.
 
 If you run a loose *script* over SSH, the system keeps no record of which files it touched, and a few months later nobody knows what is left on each machine. By putting that exact tweak inside a package (`.deb` or `.rpm`), you gain three immediate advantages:
 
@@ -585,9 +594,9 @@ If you run a loose *script* over SSH, the system keeps no record of which files 
 2. **Signed and versioned packages:** Every version carries a digital signature and integrity check, so you know the file has not been corrupted or tampered with.
 3. **Instant inventory right on the machine:** With a single `dpkg` or `rpm` command, you can check in seconds which exact version of your configuration is applied on that computer.
 
-   > **NOTE:** Packaging customization ensures system integrity against change.
+> **NOTE:** Packaging customization ensures system integrity against change.
 
-   Notice that no Systems Management System is required to install this customization. You only need the Package Manager, and that is always available on any GNU/Linux distribution.
+Notice that you don’t need any Systems Manager to install that customization. You only need the Package Manager, and you always have that available on any GNU/Linux distribution.
 
 #### Customization Levels
 
@@ -596,260 +605,300 @@ Applications usually provide two levels of customization:
 > * **User level**: individual settings that each person stores in their own home directory.
 > * **Operating system level**: global settings that apply to every user on the machine.
 
-Normally, user settings override system settings unless you lock the system ones as mandatory. Before packaging anything, always check whether the application supports system-level configuration: if it only allows per-user settings, you will have to apply the adjustment to each profile.
+By default, user settings override system settings unless you lock them. That is why it is worth checking first whether the application supports global settings: if it only allows per-user configuration, you will have to apply that configuration to each profile.
 
 Beyond those two, any company or public institution introduces a third level:
 
-> * **Organization-level configuration**: These are the corporate settings you apply to an entire department or the whole organization (proxy, certificates, LibreOffice template, corporate wallpaper) and, when needed, lock down so the user cannot change them—much like Group Policy Objects (GPO) on Windows.
+> * **Organization-level configuration**: corporate settings applied to an entire department or the whole organization (proxy, certificates, LibreOffice templates, corporate wallpaper) that, when necessary, you lock so users cannot change them (much like Group Policy Objects (GPO) in Windows).
 
 Defining these rules in a common package keeps every computer from becoming a snowflake and makes life much easier for the support team when handling a ticket. With migasfree, you maintain them in one place and deliver them automatically to every workstation that needs them.
 
-An example of organizational configuration would be a package setting LibreOffice identity details according to a **defined corporate policy**, preventing users from modifying this information.
+For example, you can deploy a package that automatically populates LibreOffice’s identity data (pulling name and email from **LDAP**, along with the company’s official address) and locks those fields. That way you ensure every document, comment, or tracked change goes out with consistent corporate authorship, without relying on each person to configure or alter it on their own.
 
 ### Release Management
 
-This is the second major challenge you will have to deal with.
+Once you have figured out how to package your configurations, you need to control **when and to whom** changes roll out. To start, you must break free from public repositories: control over what gets installed on your machines must lie with your organization, not with the distribution.
 
-On one hand, you must decouple from your GNU/Linux distribution’s public repositories, for the simple reason that you cannot allow your GNU/Linux distribution to control the changes installed on your machines instead of your organization.
+Can you imagine what would have happened at AZLinux if, when openSUSE replaced OpenOffice with LibreOffice, all machines had still been connected to public repositories? At 8:00 in the morning, as computers were switched on, the update would have kicked off simultaneously across the entire network, risking a massive outage. Would everything work on the first try? Isn’t it far more sensible to test it first on a small group and leave room to roll back if anything breaks?
 
-Can you imagine what would have happened in AZLinux when openSUSE replaced OpenOffice with LibreOffice? When users turned on their computers at 8:00 AM, the upgrade to LibreOffice would start automatically, potentially causing many incidents. Would everything work? Is it not better to test LibreOffice in your organization before deploying it to all your machines?
+You are the one who should decide what software reaches your users. To achieve that, package managers must point to your own repositories—but having your own repositories is not enough: you also need to plan **to whom** and **when** you release each change.
 
-Having the ability to roll back a change deemed undesirable is important.
+In that same migration from OpenOffice to LibreOffice, we are talking about roughly 500 MB per computer; multiplied across the entire fleet at once, that traffic would saturate the network in minutes. Planning the release lets you roll out in waves: you protect your bandwidth and, if a bug shows up, it only affects a handful of machines so you can fix it calmly.
 
-You must decide for yourself what software your users should have and, therefore, you must configure package managers against your own package repositories and manage them somehow.
-
-Additionally, it is advisable to be able to schedule who receives these changes and when.
-
-Imagine again the example of replacing OpenOffice with LibreOffice. We would be talking about an upgrade of nearly 500 MB per computer, which, multiplied by all machines across an organization, could generate substantial network traffic.
-
-An advantage of planned releases is that it allows distributing changes gradually, so that if bugs arise, only a few machines are initially affected, giving you more breathing room to resolve any incident.
-
-For all these reasons, and because standard distribution repositories lack release scheduling mechanisms, we decided to develop migasfree, extending the concept of a package repository into a deployment: a dynamic, schedulable package repository.
+Since standard repositories don’t include any scheduling mechanism, we decided to develop migasfree and expand the concept of a package repository into a **deployment**: a dynamic, schedulable repository.
 
 ### migasfree Deployment
 
-A migasfree deployment is simply a standard repository combined with the ability to centrally specify who accesses that repository and when.
+A migasfree deployment is a standard repository with central rules that decide **who** accesses it and **when**. Here is how a deployment works step by step:
 
-Let us see how migasfree behaves regarding repositories:
+1. You package the software or configuration you want to release and upload them to the server.
+2. You create a deployment with those packages and define who it applies to via attributes and/or a schedule.
+3. The server builds the repository with each platform’s native tools.
+4. When syncing, the client computer sends its attributes to the server.
+5. The server evaluates which deployments match those attributes and returns the list of repositories.
+6. The client registers those repositories in the system’s package manager.
+7. The package manager installs, upgrades, or removes the packages specified in each deployment.
+8. When finished, the client sends the result of the operation back to the server for auditing.
 
-> 1. The changes to be released are packaged and uploaded to a migasfree server.
-> 2. A deployment is created with the uploaded packages, specifying to whom (user + computer attributes) and when those changes should be applied.
-> 3. The migasfree server creates a physical repository (identical to that of any GNU/Linux distribution) containing those packages, using standard repository creation tools (createrepo for RPM packaging or apt-ftparchive for Debian packaging).
-> 4. When a migasfree client connects to the server, it sends its attributes.
-> 5. The server queries deployments to determine, based on those sent attributes, the list of physical repositories available to the client, and returns them.
-> 6. The migasfree client configures the list of physical repositories received from the server in the Package Manager.
-> 7. Next, the migasfree client instructs the Package Manager to remove, install, and update packages from the physical repositories.
+### Attributes
 
-### Organic Scalability: The Attribute as DNA
+In migasfree, an attribute is not just an inventory data point: it is a property of the computer (its network or VLAN, department, hardware, or logged-in user) that decides what software and configuration it receives. This means you stop sorting machines manually into static lists or folders, because each computer reports its actual context on every sync.
 
-In migasfree, an attribute is not just a piece of inventory data: it is the condition that decides which software and configuration each computer receives. That way you stop sorting machines by hand into fixed lists or folders, because each computer reports its real situation (network or VLAN, department, hardware model, user) and the server acts accordingly:
+In day-to-day operations, working with dynamic attributes gives you advantages such as these:
 
 - **Relocation without manual work**: If you move a computer from one building or VLAN to another, on the next synchronization its attributes change and migasfree adjusts its printers, proxy, or applications without you lifting a finger.
 - **Automatic adaptation to hardware changes**: If you swap out a graphics card or plug in a different peripheral, the computer reports the new component, removes the old driver, and installs the matching one.
-- **Rules instead of endless lists**: You define rules like “for the entire Accounting network, install this package.” Tomorrow you add fifty new computers to that network and they get everything on their own, without adding them one by one.
+- **Rules instead of endless lists**: You define criteria such as “every computer on the Accounting network receives this software.” If tomorrow you connect fifty new computers to that network, they configure themselves automatically without you having to add them to any list.
 
-### CCS in Your Organization
+### Your CCS
 
-In the previous chapter, we saw the CCS process across open-source projects as well as GNU/Linux distributions.
+With configuration packaging and attribute-based deployments, you already have the technical pieces. Let’s see how they fit into your organization’s full change workflow, following the same control model we saw in the previous chapter for GNU/Linux distributions:
 
-This process should also be adopted in your organization, as illustrated in: *Closed-Loop Governance with migasfree*.
+1. A user opens a change **request**.
+2. A developer or administrator packages the requested **change** and uploads it to the migasfree server (usually via **CI**, which automates building and storage).
+3. You create a **migasfree deployment** to **release** that change to target computers—using a schedule if a phased rollout is needed—or automate it with **CD** via the server’s API.
 
-1. A user submits a change **request**.
-2. A developer implements the requested software configuration **change** inside a **package**, building it and storing it on a migasfree server. To do this, they typically use **CI to automate** and simplify package **building** and **storage** tasks.
-3. The **release** is performed by creating a **migasfree deployment** specifying which computers should receive the change and, if needed, a rollout schedule (using schedules). **CD can be used to automate** the **release** via the migasfree server API.
+   Production rollout takes place as soon as the migasfree client syncs.
 
-   Going live—or **deploying the change**—takes place automatically when the migasfree client performs its synchronization.
+> **NOTE:** **Verification and tracking** complete the cycle: publishing the package is not the end of the job. It is worth checking in the migasfree console how many machines installed it properly, which ones returned an error, and which ones are still on the previous version—so you know the actual state of the fleet instead of relying solely on what the ticket says.
 
-4. **Verification and tracking** close the loop. Publishing the package is not the end of the job: you need to see in the migasfree console how many computers installed it properly, which ones returned an error, and which ones are still on the previous version (with no *drift*). That way you know for sure what is actually installed across the fleet instead of relying solely on what the ticket says.
+At AZLinux we combine two common workflows to deliver software to the fleet (shown as **A** and **B** in the following figure):
 
->
+- **Application updates and additions (A)**: distribution packages continuously receive their security patches from the official repositories through **external deployments** (as flow **A** illustrates with Mozilla Firefox), without having to open changes in our CCS.
 
-In AZLinux, we can distinguish between these two types of change requests:
+  When an application not available in the official repositories—or a newer version than the published one—is needed, our CCS does come into play: we validate the package in the lab and release it via an *ad hoc* **internal deployment**.
 
-- **Application updates**. If we receive a request to update Mozilla Firefox, for example, we download the desired version from the distribution repositories. We test it in the lab, recording any relevant information in the change request. Finally, if everything is sound, packages are released through a migasfree deployment, scheduling their distribution (see A in: *Software Configuration Management Processes*).
-- **Application customization**. This occurs when a change request arrives to add a synonym search engine to Mozilla Firefox, for instance. We then add the code to install that search engine into our own AZLinux package (azl-firefox) and release it in a migasfree deployment, scheduling its distribution (see B in: *Change Control System Processes*).
+- **Customization or in-house software (B)**: when a request requires adapting a program to the organization (for instance, adding a thesaurus search plugin to the browser in `azl-firefox`) or developing an internal tool, we package the solution and distribute it via an **internal deployment** as well.
 
-The image *AZLinux 22 Package Structure* illustrates how packages developed in AZLinux are organized. Although extensive at first glance, this structure is the result of years of gradual evolution: in 2008 we started with a single package in AZLinux 1, and since then we have expanded and reorganized it to improve decoupling and optimize dependencies among our packages.
+The *AZLinux 22 Package Structure* figure shows how we organize our custom catalog today. Although it looks impressive at first glance, it did not start out that way: back in 2008 we began with a single package in AZLinux 1 and gradually split and reorganized the tree to keep components decoupled and dependencies under control.
+
+This reflects migasfree’s **organic scalability**: you don’t need to design the final attribute taxonomy or the entire package tree on day one. You start with the bare minimum to solve your first use cases, and the architecture evolves at the actual pace of your operating system project.
 
 #### CI/CD
 
-In Chapter 2 (Software Management) we saw the full DevOps loop and the difference between **Continuous Delivery** and **Continuous Deployment**; here we focus on implementing CI/CD in migasfree by automating three steps: a clean **build** in an isolated environment, **uploading** the package (`migasfree-upload`), and **deploying** it to the target projects. When you maintain multiple distributions and dozens of packages, a pipeline prevents manual mistakes and ensures traceability for every release.
+In Chapter 2 (Software Management), we covered the full DevOps loop and the difference between **Continuous Delivery** and **Continuous Deployment**. Here we get practical about applying CI/CD in migasfree by automating three steps: **building** the package in a clean, isolated environment, **uploading** it to the server (`migasfree upload`), and **deploying** it to target projects. When you maintain multiple distributions and dozens of packages, a pipeline prevents manual mistakes and leaves full traceability for every delivery.
 
-> #### NOTE
-> On AZLinux desktops we apply **Continuous Delivery**: the pipeline builds and uploads the package to the repository, while we create the migasfree deployment manually due to the wide variety of edge cases across the desktop fleet.
-> For servers, by contrast, we apply **Continuous Deployment**: we keep one migasfree deployment per package and project that CI/CD itself updates automatically through the migasfree API.
+> **NOTE:** On AZLinux desktops, we apply **Continuous Delivery**: the pipeline builds and uploads the package to the repository, but we create the migasfree deployment manually because user workstations have a wide variety of edge cases.
 
-In AZLinux, every package is maintained centrally through a [GitLab](https://github.com/gitlabhq/gitlabhq) project. Each of these projects contains the `.gitlab-ci.yml` file where we **automate** change activities.
+In contrast, for the City Council’s servers we apply **Continuous Deployment**: each package and project has its own migasfree deployment, and the pipeline updates it automatically via the API.
 
-A single GitLab project typically serves multiple migasfree projects (such as `AZL-22`, `AZL-24`…) by defining a two-stage workflow in `.gitlab-ci.yml` triggered only when tagging a new release:
+At AZLinux, we maintain each package in its own [GitLab](https://about.gitlab.com/) project, and inside each repository a `.gitlab-ci.yml` file **automates** the entire build and upload process.
+
+A single GitLab project often serves multiple versions or migasfree projects (for example, `AZL-22` or `AZL-24`) through a two-stage flow in `.gitlab-ci.yml` that triggers only when tagging a new version:
 
 - **`build`**: compiles the package inside a clean Docker container based on the target distribution (with `debuild` and packaging dependencies) and exports the `.deb` files as temporary artifacts.
 - **`upload`**: takes those artifacts and uploads them to the corresponding project on the migasfree server via `migasfree upload` (for example, setting `MIGASFREE_PACKAGER_PROJECT`).
 
-  > **NOTE:** In GitLab’s Settings > CI/CD > Variables, the variables MIGASFREE_CLIENT_SERVER, MIGASFREE_PACKAGER_USER, and MIGASFREE_PACKAGER_PASSWORD must be configured at the group or project level. You have the complete `.gitlab-ci.yml` and `Dockerfile` recipe updated for migasfree v5 in the Recipes.
+> **NOTE:** Under **Settings > CI/CD > Variables** in GitLab, you must configure the `MIGASFREE_CLIENT_SERVER`, `MIGASFREE_PACKAGER_USER`, and `MIGASFREE_PACKAGER_PASSWORD` variables at the group or project level. You can find the complete `.gitlab-ci.yml` and `Dockerfile` recipe updated for migasfree v5 in the Recipes annex.
 
-In summary, with CI/CD properly configured, the developer handling the change can focus solely on modifying package files and tagging them with a new version. The rest of the process runs completely automatically.
+In short, with CI/CD properly configured, the developer can focus on editing the package files and tagging the new version. Everything else happens automatically.
 
 #### Tools
 
-While in Chapter 2 (Software Management) we categorized SCM tools according to their conceptual families (VCS, CI/CD, project managers, and configuration management), in AZLinux practice we assemble these components into a cohesive operational *stack* spanning the entire governance cycle:
+In Chapter 2 (Software Management), we grouped SCM tools by category (VCS, CI/CD, project managers, and configuration managers). At AZLinux, we combine them into a practical stack that covers the entire workflow from end to end:
 
 ##### SCM Operational Stack in AZLinux
 
-| CCS Activity   | Tools                                                                                                                | Category                                                      | Role in Workflow                                                                       |
-|----------------|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| **Request**    | [Redmine](http://www.redmine.org/)                                                                                   | Project manager                                               | Issue tracking, change prioritization, and formal traceability.                        |
-| **Change**     | [VSCodium](https://vscodium.com/), [GitLab](https://github.com/gitlabhq/gitlabhq), [Docker](https://www.docker.com/) | IDE, VCS, and containers                                      | Package code editing, version control, and clean compilation in isolated environments. |
-| **Release**    | [migasfree](http://migasfree.org)                                                                                    | Systems management system                                     | Attribute-based distribution, dynamic repositories, and deployment schedules.          |
-| **Audit**      | [migasfree](http://migasfree.org), [Redmine](http://www.redmine.org/)                                                | Telemetry and projects | Verification of software convergence and formal sign-off on change requests.           |
-> #### NOTE
-> migasfree centrally provides real-time visibility into the state not only of the server, but also of every registered computer. This makes it an ideal platform for auditing both hardware inventory and convergence towards the software state prescribed by the organization.
+| CCS Activity   | Tools                                                                                                     | Category                                                      | Role in Workflow                                                                       |
+|----------------|-----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| **Request**    | [Redmine](http://www.redmine.org/)                                                                        | Project manager                                               | Issue tracking, change prioritization, and formal traceability.                        |
+| **Change**     | [VSCodium](https://vscodium.com/), [GitLab](https://about.gitlab.com/), [Docker](https://www.docker.com/) | IDE, VCS, and containers                                      | Package code editing, version control, and clean compilation in isolated environments. |
+| **Release**    | [migasfree](http://migasfree.org)                                                                         | Systems management system                                     | Attribute-based distribution, dynamic repositories, and deployment schedules.          |
+| **Audit**      | [migasfree](http://migasfree.org), [Redmine](http://www.redmine.org/)                                     | Telemetry and projects | Verification of software convergence and formal sign-off on change requests.           |
 
-### Technical Specialization
+> **NOTE:** Migasfree centralizes in real time the status of both the server and every registered machine. This makes it an ideal tool for auditing hardware inventory and the convergence of the software prescribed by the organization.
 
-When we rolled out SCM at the Zaragoza City Council’s User Support Center (CAU), the team naturally organized itself around what each person did best.
+### Specialization
 
-On one side, the people preparing changes ended up mastering the operating system, packaging, and clean testing. On the other, the rest of the team focused on talking with users, diagnosing incidents, and writing clear change requests. We didn’t design it on an org chart: it happened organically once we saw that splitting roles cut down errors and sped up response times.
+When we adopted this work philosophy at the Zaragoza City Council’s User Support Center (CAU), the team’s roles fell into place almost on their own. By separating incident support from package building and releasing, everyone could focus on what they did best.
 
-In day-to-day operations, bringing SCM to the desktop with migasfree gave us exactly what we wanted: knowing who changed what, rolling back without panic, avoiding configuration clashes, and fixing production outages with far less stress.
+Some ended up mastering the operating system, packaging, and lab testing; others specialized in supporting users, diagnosing issues, and writing change requests.
+
+We did not draw it on an org chart: it emerged naturally in day-to-day work.
+
+The contrast between before and after was huge. With this approach, backed by migasfree, we moved past the days when everyone touched everything without a safety net. Every modification was logged with its author, nobody stepped on a teammate’s work, and if something broke in production, we knew how to roll back calmly and without panic.
+
+Dependence on “heroes” with tribal knowledge also disappeared: every change was stored under version control so anyone could maintain or understand it upon joining the team, and it was deployed once across the entire fleet instead of being repeated workstation by workstation.
 
 ### Summary (Centralized Management)
 
 Packaging configurations in layers, classifying computers by attributes, and closing every change request by checking the result in the console turns daily administration into repeatable, surprise-free work—whether you work solo or on a team.
 
-In Chapter 4 (Features) you will see where migasfree came from, how it evolved into version 5, and when it is the right tool—and when it is not.
+In Chapter 4 (Features), you will see where migasfree came from, how it has evolved to version 5, and when it is the right choice—and when it is not.
 
 ## Features
 
 > Things aren’t said, they’re done—because in doing them, they speak for themselves.
 > — Woody Allen.
 
-To understand migasfree, it helps to know what real problem it was born to solve and how far it has evolved. In this chapter we walk through its origin in AZLinux, the architectural leap to version 5, its current capabilities, the open-source pillars it builds on, and an honest guide to decide when it fits your fleet and when another tool is a better match.
+To understand migasfree, it helps to know what real problem it was born from and how far it has evolved. In this chapter we walk through its origins in AZLinux, the architectural leap to version 5, its main capabilities, the open-source pillars it is built on, and an honest guide to deciding when it fits your fleet—and when another tool makes more sense.
 
-### The birth of migasfree
+### Origins
 
-In 2005, all political groups in the Zaragoza City Council unanimously agreed, in a municipal government plenary session, to support policies for the use of Free Software, and specifically, to promote Free Software programs in the municipal employee’s desktop environment. The Directorate-General for Science and Technology assumed, initiated, and promoted this important challenge.
+In 2005, all political groups in the Zaragoza City Council unanimously voted, in a municipal plenary session, to support free software usage policies and, specifically, the promotion of FS programs on municipal employees’ desktops. The Directorate General of Science and Technology took on, launched, and championed this important challenge.
 
 -  Eduardo Romero Moreno, [Free Software Desktop Migration](http://www.zaragoza.es/contenidos/azlinux/migracionescritoriosl.pdf), 2011
 
 This project was planned in three phases:
 
-- **First phase**: Migrate to applications that had a low impact on users and technicians in the current Operating System (at that time, Microsoft Windows XP).
-- **Second phase**: Replace the Microsoft Office 97 suite with the free software suite OpenOffice.
-- **Third phase**: Replace the Windows XP OS with a Linux-based operating system. This phase began in 2008.
+- **First phase**: Replace low-impact applications for users and technicians on the operating system of the time (Microsoft Windows XP).
+- **Second phase**: Replace Microsoft Office 97 with the free office suite OpenOffice.
+- **Third phase**: Replace Windows XP with a GNU/Linux-based operating system (this stage began in 2008).
 
-To start the third phase, the first prototypes of what would become the first version of **AZLinux**  had to be built. In these prototypes, customization was performed manually on a machine whose hard drive image served to clone it onto other machines and perform the relevant tests.
+To kick off the third stage, we built the first prototypes of **AZLinux** . At first, we customized a machine by hand and cloned its hard drive onto other computers for testing.
 
 -  Pronounced “ah-theta-linux” (from Spanish *Ayuntamiento de Zaragoza Linux*, Zaragoza City Council Linux).
 
-At that time, we learned to package and began introducing our customizations into our own packages. The advantage over manual customization was very significant.
+Shortly after, we learned how to package our own tweaks, and the leap compared to manual customization was huge.
 
-With the first real migrations, the need to update our packages arose. After testing *Zenworks for Linux* without success, we decided to create our own package repositories. We wanted to emulate what we were already doing with XP desktops. That is, distributing software based on the Organizational Unit to which a user belonged in our LDAP. With a bit of *Bash scripting*, in May 2009, we implemented what would be dynamic repositories configured on the client depending on the context.
+With the first real migrations came the need to update those packages. After trying *Zenworks for Linux* without success, we decided to set up our own repositories to emulate what we were already doing on Windows XP: distributing software based on each user’s Organizational Unit in LDAP. In May 2009, with a bit of *Bash scripting*, we launched dynamic repositories that configured themselves on the client based on its context.
 
-This was undoubtedly a great idea, but the management of these dynamic repositories was manual and very error-prone.
+This was undoubtedly a great idea, but maintaining them by hand was very error-prone.
 
-Managing these dynamic repositories fell to me, so I decided to simplify the process and immediately build the first *migasfree prototype*. In just two weeks of coding, during my off-work hours, I developed a basic prototype, showed it to my colleagues, and put it into production in June 2009.
+Since it fell to me to maintain those repositories, I decided to simplify the process by building the first *migasfree prototype*. In barely two weeks of work outside my regular hours, I put together a first version, showed it to my teammates, and it went into production in June 2009.
 
-> #### NOTE
-> Today, 80% of the roughly 5,000 desktops used by municipal employees at Zaragoza City Council run GNU/Linux. Mission accomplished!
+> **NOTE:** Today, 80% of the roughly 5,000 desktops used by municipal employees at Zaragoza City Council run GNU/Linux. Mission accomplished!
 
 ### Versions
 
-The first prototype was only compatible with RPM packaging and the YUM package manager, and the bash code executed on the client was generated on the server.
+The first prototype was only compatible with `RPM` packages and the `YUM` package manager, and the server directly generated the Bash code executed by the client.
 
-After using migasfree in production for a while, we realized it could be a useful system for other organizations. My colleagues gave me the necessary push to make the code public. Thus, during the summer of 2009, I organized the menus, optimized the code, and adapted migasfree to be compatible with different operating system versions and package managers. The project was [published](https://github.com/migasfree/migasfree) on [GitHub](https://github.com/) in April 2010 and named “migasfree with fried eggs”, because according to my colleagues, the logo looked like a fried egg. What do they know about art?
+After running migasfree in production for a while, we saw it could be useful for other organizations, and my colleagues encouraged me to release it. During the summer of 2009, I organized the menus, optimized the code, and adapted migasfree to support different operating systems and package managers. In April 2010, I [published the project](https://github.com/migasfree/migasfree) on [GitHub](https://github.com/) under the name  *“migasfree with fried eggs”*, because, as they said, the logo looked like a fried egg. What do they know about art!
 
-In November 2011, José Antonio Chavarría, developer of AZLinux, rewrote and published the [migasfree client](https://github.com/migasfree/migasfree-client). He also made major changes to the server structure, which led us to define an API to establish communication between the client and the server. To strengthen system security, we introduced the use of asymmetric keys. This new version was nicknamed “migasfree no trans”, alluding to cleaner, more refined code—something I take with humor and as a way of acknowledging my own limitations.
+In November 2011, José Antonio Chavarría, an AZLinux developer, rewrote and published the [migasfree client](https://github.com/migasfree/migasfree-client). He also restructured the server, which led us to define an API and add asymmetric keys to strengthen security. We named that version  *“migasfree no trans”*, a nod to cleaner, leaner code (a joke I always take with humor and a dose of humility).
 
-Little by little, we added new features to the system, and by early 2013, José Antonio Chavarría redesigned the navigation and look of the server. This new version was called “migasfree with chocolate”.
+Little by little we added new features, and by early 2013 José Antonio overhauled the server’s navigation and appearance. That release was called  *“migasfree with chocolate”*.
 
-In February 2014, we released version 4 of the server (*migasfree grape edition*). This version uses [bootstrap](http://getbootstrap.com/) to provide the application with a web design adaptable to different devices. In addition, it incorporates various improvements of all kinds.
+In February 2014, we launched version 4 of the server (*migasfree grape edition*), which introduced numerous improvements and adopted [Bootstrap](http://getbootstrap.com/) to provide a responsive web design across any device.
 
-In 2015, we joined a disruptive wave: [docker](https://es.wikipedia.org/wiki/Docker_(software)). This freed us from having to fight with dependencies of the components we used on the server and from having to publish the packages we generated for different GNU/Linux distributions (we used component versions that had not yet been released, which created real headaches).
+In 2015 we jumped onto an unstoppable wave: [Docker](https://es.wikipedia.org/wiki/Docker_(software)). That freed us from wrestling with server dependencies and maintaining packages for different GNU/Linux distributions—something especially painful because we used bleeding-edge components that had not yet reached stable releases.
 
-With *docker*, we managed to place the server and its dependencies in a virtual container (a Debian one) that could run on any GNU/Linux server. This gave us the flexibility and portability to run the server very easily, both on physical hardware and in the cloud.
+With Docker, we packaged the application and all its dependencies into a Debian-based container capable of running on any GNU/Linux machine. This gave us flexibility and portability to deploy both on bare metal and in the cloud.
 
-Version 4 has been active for the longest time, but while it was running, José Antonio Chavarría and I were imagining and working on what would become [suite version 5](https://migasfree.org/blog/2015/2015-04-10-nullius-in-verba.html).
+Version 4 remained active the longest, though in parallel José Antonio Chavarría and I were already shaping what would become the [version 5 suite](https://migasfree.org/blog/2015/2015-04-10-nullius-in-verba.html).
 
-For version 5, José Antonio focused on separating the migasfree administration console from the backend services, expanding and improving the REST API, which was functional in v4 but merely experimental. He made a first attempt at an [administration console](https://www.youtube.com/watch?v=3C4axcxuLXg) with Nuxt, but soon discovered Quasar, a framework for Vue, so he started over once he saw how much work it would save. With what he learned, it was [migasfree-play](https://youtu.be/uon6ScXdbPM)’s turn, also built with Vue and Quasar. He also rewrote the [client](https://www.youtube.com/watch?v=v35cWLoEKII), breaking server API calls down into atomic operations, which makes it easy to develop specialized clients for specific tasks in the future.
+For version 5, José Antonio separated the administration console from the *backend* services and thoroughly expanded the REST API, which in v4 had been barely experimental. He made an initial draft of [that console](https://www.youtube.com/watch?v=3C4axcxuLXg) using Nuxt, but soon discovered Quasar (a Vue *framework*) and started from scratch once he saw how much work it would save him. With what he learned, he also rewrote [migasfree-play](https://youtu.be/uon6ScXdbPM) in Vue and Quasar, and rebuilt the [client](https://www.youtube.com/watch?v=v35cWLoEKII) to split communication into small, independent API calls, opening the door to future specialized clients for specific tasks.
 
-On the server side, the change has been just as deep. Besides improving the database (where packages are now first-class entities), we separated functions that previously all lived together. Compared to v4’s two containers (`database` and `server`), v5 splits the workload into specialized containers by role: web ingress and certificates, database and cache, repository publishing for each operating system (APT, RPM, Pacman, APK, or Windows), background tasks, and optional extras such as remote support or the AI assistant. That way you can upgrade or scale only the piece you need without touching the rest—in Chapter 10, we will walk through each service in detail.
+On the server side, in addition to improving the data model, we decoupled the architecture, moving from two containers in v4 to around twenty specialized microservices. That way you can update or scale each piece without touching the rest (we will cover them in detail in Chapter 10).
 
-While José Antonio dedicated himself to coding, I focused on configuring and optimizing all these containers using Swarm. Our goal was for an administrator, even with basic knowledge of Docker and Swarm, to be able to deploy and maintain a migasfree server easily. Furthermore, we sought to ensure easy scalability, leveraging Swarm to deploy multiple instances of components across different nodes in the cluster.
+While José Antonio focused on the *backend* and the administration console, I took care of the remaining components and orchestrating the whole setup with Docker Swarm. The goal was that any administrator, even with basic Docker knowledge, could deploy and maintain migasfree without hassle, as well as scale the service by distributing replicas across cluster nodes.
 
-During this period, another technological hurricane hit us all: **generative artificial intelligence**.
+During this period, another technological hurricane hit us: that’s right, **generative artificial intelligence**.
 
-At first we tried building our own AI assistant for migasfree, but we quickly dropped the idea when we discovered **MCP** (*Model Context Protocol*), an open standard that connects any modern AI assistant to your tools. That is how our MCP server was born: it lets an assistant query the real-time state of your computers, the API, and the documentation in read-only mode. In practice, you can ask it in plain language things like  *“which computers have gone more than a week without syncing?”* or  *“which machines failed on the latest Firefox package?”* without writing SQL queries by hand.
+So, in 2025, I dove into building a custom AI assistant for migasfree, but soon scrapped it after discovering **MCP** (*Model Context Protocol*), an open standard for connecting AI models to external data and services. That led to our MCP server, which lets the model query the migasfree database, the API schema, and this very book (*fun with migasfree*) in read-only mode.
 
-This integration completely changed our pace of work: it let us thoroughly polish the existing codebase and build new projects such as **migasfree-agent**, which would have been out of reach for such a small team without AI assistance.
+Using AI completely changed our development pace: it allowed us to thoroughly polish the existing codebase and bring new projects to life, such as **migasfree-agent**, which would have been impossible to build with such a small team.
 
-After this intense cycle of innovation and redesign, the first beta versions of **migasfree 5.0** saw the light of day in 2025, consolidating with the release of stable versions throughout 2026.
+After this intense cycle of innovation and redesign, the first beta releases of **migasfree 5.0** saw the light in 2025, with the consolidation of the stable releases in 2027.
 
-I look back and catch myself smiling as I remember that old white laptop where I wrote the first prototype of migasfree. Seeing how far the project has come by version 5, I cannot help feeling moved by how far we have traveled. Yet beyond lines of code and new features, this journey has been one long continuous lesson for me—and realizing that makes me smile.
+I look back and catch myself remembering that old white laptop where I coded the first migasfree prototype. Seeing how it has evolved up to version 5 moves me, because the hard part is not launching a project, but sustaining it over time. Beyond the lines of code and new features, this journey has been a continuous learning experience for me. And you know what? I find myself smiling just thinking about it.
 
 > **NOTE:** If your organization comes from a legacy migasfree v4 installation, in Chapter 21 you will find a comparative summary of what is new in v5 and the automated procedure using `migasfree-swarm` (`migration/` directory) to convert your database and package store.
+
+### What it offers
+
+Before diving into the technologies behind migasfree, it helps to have a quick overview of what the v5 suite offers as a whole:
+
+- **Dynamic, multi-platform repositories:** dynamically configures each client’s software sources from its assigned deployments (signed internal repositories and cached external ones), using native package managers on GNU/Linux (APT, DNF/RPM, Pacman, APK) and on Windows via WPT.
+- **Attribute-based convergence and staged deployments:** classifies computers using **formulas** and **attributes** (each machine’s profile) and rolls out applications or configurations by group, day-based schedules, and pilot phases.
+- **Inventory, errors, and preventive faults:** automatically collects installed hardware and software, centralizes package errors, and runs **faults** (programmable checks) to catch problems before they turn into support tickets.
+- **Printer management:** automatically assigns, installs, and replaces printers based on each workstation’s location or profile.
+- **Self-service catalog** (`migasfree-play`): provides a graphical store so users can install or remove approved applications without needing administrator rights.
+- **Remote support without opening ports** (`migasfree-agent`): lets you assist computers behind NAT or firewalls over encrypted outbound connections, without relying on complex VPNs.
+- **Master images and cloning** (`MGI` / `MCS`): builds automated base images (MGI) and clones them over the network at scale (MCS), without maintaining hand-crafted master disks.
+- **Visual fleet analysis** (TDA): groups computers in an interactive visual map by hardware, packages, or errors so you can spot patterns and shared failures at a glance.
+- **REST API and AI integration** (`MCP`): exposes a full REST API for automation and a read-only MCP server that lets AI assistants query fleet status and documentation.
+- **Modular Docker Swarm deployment:** separates the web console, API, repositories, database, and background workers into independent containers you can update or scale separately.
 
 ### Software used
 
 > We are like dwarfs standing on the shoulders of giants, so that we can see more than they, and see further, not because our vision is sharper or our stature greater, but because we can raise ourselves higher thanks to their giant stature.
 > — Bernard of Chartres.
 
-Listing every last library migasfree relies on would be endless, but its core free-software pillars are worth knowing. At the application and web layer it builds on [Python](http://www.python.org/), [Bash](https://tiswww.case.edu/php/chet/bash/bashtop.html), and [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript), alongside [Django](https://www.djangoproject.com/) for the business core, [Uvicorn](https://uvicorn.dev/) at the ASGI layer, and [Vue](https://vuejs.org/) / [Quasar](https://quasar.dev/) for the administration console and `migasfree-play`.
+Listing every last library used by migasfree would be endless, but it is well worth introducing the free software “giants” that hold it up. Development relies on [Python](http://www.python.org/), [Bash](https://tiswww.case.edu/php/chet/bash/bashtop.html), and [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript), with [Django](https://www.djangoproject.com/) on the *backend*, [Uvicorn](https://uvicorn.dev/) as the ASGI server, and [Vue](https://vuejs.org/) alongside [Quasar](https://quasar.dev/) for the administration console and `migasfree-play`.
 
-For infrastructure, persistence, and load distribution, the *stack* combines [Docker](https://www.docker.com/) and [Swarm](https://docs.docker.com/engine/swarm/), [HAProxy](https://www.haproxy.com/) as reverse proxy, [Nginx](https://nginx.org/) to serve repositories, [Celery](https://docs.celeryq.dev/en/stable/) for asynchronous queues, [PostgreSQL](http://www.postgresql.org/) as relational database, and [Redis](https://redis.io/) in memory, all running on [Debian](https://www.debian.org) and [Alpine Linux](https://alpinelinux.org/) (for lightweight images and MCS). In Chapter 10 (Stack), you will see how each of these pieces fits together.
+On the infrastructure side, deployment rests on [Docker](https://www.docker.com/) and [Swarm](https://docs.docker.com/engine/swarm/): [HAProxy](https://www.haproxy.com/) acts as a reverse proxy, [Nginx](https://nginx.org/) serves the repositories, and [Celery](https://docs.celeryq.dev/en/stable/) handles background tasks. Data lives in [PostgreSQL](http://www.postgresql.org/) backed by [Redis](https://redis.io/) as an in-memory cache, all running on [Debian](https://www.debian.org) and [Alpine Linux](https://alpinelinux.org/) (for lightweight images and MCS). In Chapter 10 (Stack), you will see how each of these pieces fits together.
 
-> #### NOTE
-> One of the advantages of working with free software is the ease with which you can create projects, as you can mix different components without worrying too much about licensing issues. A wonderful example of this was adding hardware inventory capture on client machines thanks to the [lshw](http://ezix.org/project/wiki/HardwareLiSter) command. With a few lines of code, I integrated it with the migasfree database from the very first versions.
+> **NOTE:** One of the great advantages of free software is how easily you can combine pieces from different projects without fighting over licenses. A great example was hardware inventory capture using [lshw](http://ezix.org/project/wiki/HardwareLiSter): with just a few lines of code, I integrated it into the migasfree database from the earliest versions.
 
-### When to Choose migasfree (and When Not To)
+### When to choose it
 
-No single systems-engineering tool fits every job. Knowing honestly where migasfree excels—and in which scenarios another family of tools is the better pick—will save you months of architectural friction and mismatched expectations.
+No single systems-engineering tool fits every job. Knowing honestly where migasfree fits (and in which scenarios another family of tools is the better pick) will save you months of friction and mismatched expectations.
 
-The following comparison positions migasfree alongside the three tool families it is most often compared with (or mistaken for) inside an IT department:
+#### Comparison with other families
+
+The following comparison positions migasfree alongside the four tool families it is most often compared with (or mistaken for) inside an IT department:
 
 | Family                                                                                             | Where It Fits Best                                                                                                                          | Fit Relative to migasfree                                                                                                                                                                                                                                                                                                                                                                                       | Coexist?                                                                                                                                                                                                                                  |
 |----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Configuration managers** (*Ansible, Puppet, Salt*)                                               | Server orchestration, cloud infrastructure, clusters, and provisioning over SSH or an agent.                                                | Migasfree specializes in user workstations and intermittently connected fleets: pull-based convergence at boot, dynamically signed repositories, the `migasfree-play` catalog, printers, MGI/MCS cloning, and TDA.                                                                                                                                                              | **Yes**: Ansible can deploy `migasfree-client` on machines already in production (brownfield, Chapter 21) or run inside packages. |
-| **Corporate MDMs** (*Intune, Jamf, FleetDM*)                                                       | Mobile fleets (iOS, Android), zero-touch Apple provisioning (macOS/DEP, FileVault), and Entra ID compliance.                                | Migasfree v5 delivers mature GNU/Linux support and structured Windows management via `WPT` (Chapter 17), **but it is not an MDM and has no native macOS or mobile support**: although the database records `Darwin`, there is no macOS PMS service or Apple MDM protocol support.                                                                                               | **Yes**: migasfree governs the Linux and hybrid estate while Jamf, FleetDM, or Intune handle macOS and mobile devices.                                                                                                                    |
+| **Configuration managers** (*Ansible, Puppet, Salt*)                                               | Server orchestration, cloud infrastructure, clusters, and provisioning over SSH or an agent.                                                | Migasfree specializes in user workstations and intermittently connected fleets: pull-based convergence at boot, dynamically signed repositories, the `migasfree-play` catalog, printers, MGI/MCS cloning, and TDA (visual maps to group computers by faults or hardware).                                                                                                       | **Yes**: Ansible can deploy `migasfree-client` on machines already in production (brownfield, Chapter 21) or run inside packages. |
+| **Corporate MDMs** (*Intune, Jamf, FleetDM*)                                                       | Mobile fleets (iOS, Android), zero-touch Apple provisioning (macOS/DEP, FileVault), and Entra ID compliance.                                | Migasfree v5 delivers mature GNU/Linux support and structured Windows management via `WPT` (Chapter 17), **but it is not an MDM and has no native macOS or mobile support**: although the database records `Darwin`, there is no macOS PMS service or Apple MDM protocol support.                                                                                               | **Yes**: migasfree manages the Linux and hybrid estate while Jamf, FleetDM, or Intune handle macOS and mobile devices.                                                                                                                    |
 | **Package-based fleet and repository managers** (*Foreman/Katello, Uyuni, Ubuntu Landscape, WAPT*) | Corporate repository lifecycle management and mass patching on RHEL/SUSE/Ubuntu servers, or cross-platform package-based deployment (WAPT). | These are the closest competitors in philosophy. Compared to heavy data-center platforms (Foreman/Uyuni) or single-vendor tools (Landscape), migasfree is lighter for desktops and adds attribute/formula-driven dynamic repositories, printers, MGI/MCS, `migasfree-play`, and TDA; compared to WAPT, it prioritizes native Linux PMS without per-module commercial licensing. | **Rarely**: they cover the same operational ground (unless you use Foreman/Uyuni for servers and migasfree for desktops).                                                                                                                 |
 | **Immutable systems** (`rpm-ostree`, `bootc`, NixOS)                                               | Updates where the entire system image is replaced at once and you can roll back immediately at boot.                                        | migasfree builds on classic package managers (APT, DNF, Pacman, APK, WPT) and file diversions using `dpkg-divert` or `.d` directories (Chapter 8). Forcing traditional repositories onto a read-only system goes against its design.                                                                                                                                                  | **Partial**: MGI generates base images for classic distros; `bootc` or NixOS fleets use their own image builders.                                                                                                                         |
 
-#### Five Clear Signs of When NOT to Choose migasfree
+#### When NOT to choose it
 
-If you recognize yourself in any of these five scenarios, you are better off picking another tool outright or limiting migasfree to the rest of your fleet:
+If you recognize yourself in any of these six scenarios, you are better off going straight with another solution or limiting migasfree to the rest of your fleet:
 
 1. **Predominantly macOS or mobile fleet (iOS / Android)**: choose a dedicated MDM such as Jamf, FleetDM, or Intune. Managing Apple devices without native MDM APIs (MDM profiles, FileVault escrow, remote wipe) leaves you blind on compliance and corporate encryption.
 2. **100% Windows shop already licensed for Microsoft 365 + Entra ID + Intune**: if your organization already pays for Intune and depends on Conditional Access, Autopilot, and native MDM policies, leveraging that built-in stack is usually more direct than adding `WPT`; conversely, migasfree shines most in GNU/Linux estates and open-sovereignty hybrid Linux + Windows environments.
 3. **Disposable cloud servers or ephemeral containers**: if your virtual machines or containers are spun up and destroyed automatically every few minutes (for example, with Kubernetes or Terraform), it makes no sense to manage them with migasfree, which is designed for long-lived machines that evolve over time. By contrast, migasfree fits well on stable servers (bare metal, classic VMs, or the container hosts themselves).
 4. **Workstations based on read-only (immutable) operating systems** (`bootc`, `rpm-ostree`, NixOS): on these systems you do not install individual packages with `apt` or `dnf`; instead, the entire operating system image is replaced at once. Because migasfree relies on traditional package managers, it adds no value in that kind of fleet.
-5. **Very small teams with no capacity to package changes**: migasfree requires SCM discipline (packaging and versioning configurations instead of firing ad-hoc SSH commands). For 15 or 20 machines with nobody maintaining packages, a handful of Ansible playbooks is lighter.
+5. **Very small organizations without packaging capacity**: migasfree requires SCM discipline (packaging and versioning configurations instead of running ad hoc commands over SSH). For 15 or 20 machines with no one maintaining packages, a handful of Ansible playbooks is lighter.
+6. **Teams with no room for the initial learning curve or worried about handover risk**: migasfree is not “install and forget in an afternoon.” The first few weeks require a real habit shift to leave ad hoc SSH scripts behind (the big time savings arrive months later). In addition, its community is smaller than Ansible’s or Intune’s, so plan for onboarding a replacement to take time; relying on standards every sysadmin already knows (APT/RPM, Docker, PostgreSQL) and documenting your fleet’s own packages greatly reduces that risk.
 
-> **NOTE:** **Architect’s note: where migasfree truly shines**
+> **NOTE:** **Continuity risk and hidden cost (no sugarcoating)**
 
-Migasfree’s sweet spot is medium and large fleets (from a few dozen to tens of thousands of machines) running **GNU/Linux or hybrid Linux + Windows** that seek open-source technological sovereignty, tolerance for intermittent connectivity, attribute-driven convergence, unprivileged self-service (`migasfree-play`), integrated MGI/MCS cloning, and zero per-seat licensing costs.
+Before committing a fleet for the long term, it helps to look straight at three realities that are not always said out loud:
+
+- **If the maintainers disappeared tomorrow:** the central server would become something to plan around (replacing it or maintaining it internally on Docker, PostgreSQL, and Python), but **you do not lose the work done on your machines**. Your customizations live in native packages (`.deb`, `.rpm`, or WPT packages in `.tar.gz`), standard repositories, and build scripts that keep working and can be migrated to any other tool (Ansible, Foreman, classic APT/DNF) without starting from scratch.
+- **Why AI and MCP don’t replace the maintainer:** AI speeds up repetitive code, documentation, and prototypes, and MCP eases day-to-day support, but **they don’t replace design judgment, technical review, or ongoing maintenance**. The project’s sustainability still depends on real people and a realistic scope.
+- **The real toll of packaging:** there is no such thing as “zero maintenance” magic. In a typical fleet you have to maintain a living catalog of custom packages (and review them on every major distribution upgrade). At first, that means setting aside a fixed weekly block of time to package and test changes; in return, it greatly reduces the time lost putting out the same fires machine by machine.
+
+#### Where it shines
+
+Migasfree’s ideal terrain is medium and large fleets (from a few dozen to tens of thousands of machines) with **GNU/Linux or hybrid Linux + Windows environments** looking for technological sovereignty in free software, tolerance for intermittent connections, attribute-based convergence, permissionless self-service (`migasfree-play`), integrated MGI/MCS cloning, and zero per-seat licensing costs.
+
+In the medium term, that commitment translates into two clear advantages: **technological independence** (your customizations stay in standard packages that can be reused with the operating system’s own tools) and **operational return** (once packaging becomes a habit, every deployment becomes predictable, recurring incidents drop, and you keep real visibility across your entire fleet).
+
+On the other hand, with the MCP server (see MCP Annex), you gain **support self-sufficiency**: you can resolve most usage questions, fleet queries, and initial diagnostics on your own without depending on the migasfree developers or waiting for a reply from the community.
+
+#### Before moving to production
+
+Technically, standing up the server is enough, but in practice there is one rule worth agreeing on with the team first: **what happens to manual fixes**. If support keeps logging into workstations to fix failures by hand without rolling that change into a package or a policy, the team ends up undoing its own work.
+
+#### In 1 minute: how to explain it to management
+
+If you have to present it outside the technical team, acronyms only get in the way:
+
+- **What it brings:** order and centralized control over workstations and long-lived servers, without loose scripts or manual fixes.
+- **When you need it:** as soon as you lose track of what’s installed, two identical machines behave differently, or updating the fleet turns into a gamble.
+- **Why it works:** you package each change once; applying it to one machine or five thousand takes the same packaging effort.
+- **How it adapts:** from a single server you maintain a common baseline and segment the fleet by any criterion to deliver exactly what each group of computers needs.
+- **Why it matters:** standards-based free software (no licenses or vendor lock-in), full traceability, and lower risk on every change.
 
 ### Summary (Features)
 
-You now know where migasfree comes from, which open-source building blocks power version 5, where it shines—GNU/Linux or hybrid Linux + Windows fleets with intermittent connectivity—and when another tool is a better fit (Apple MDMs or immutable operating systems).
+You now know where migasfree comes from, which free software building blocks it relies on in version 5, where it shines, and when it is better to choose another tool.
 
-That wraps up **Part I**. In Part II (Getting Started) we move to hands-on practice: you will set up your lab, clone a computer from scratch, and package your first configuration.
+Enough theory! In Part II (Getting Started), it’s time to get your hands dirty: you will set up your lab, clone a computer from scratch, and package your first configuration.
 
 ## II. Getting Started
 
-Changing the way you administer your computers is never comfortable at first: it means letting go of ingrained habits (one-off scripts, manual clones, quick fixes over SSH) and trusting a different method. The best way to lose your hesitation is to see it work with your own eyes.
+Changing how you administer computers is never comfortable at first: it means letting go of ingrained habits (one-off scripts, manual clones, quick fixes over SSH) and trying a different method. And the best way to lose your fear of it is to see it work with your own eyes.
 
 In this second part of *fun with migasfree*, you will set up a server and a client in a **test lab** so you can experiment right away without risking anything in production.
 
-Please note that the configurations and simplifications we make in this section are designed exclusively for this testing and learning environment. In a real environment, infrastructure deployment requires the use of valid DNS domain names (FQDN) and corporate certificates (which we will cover in Part III), as well as rigorous planning for high availability, sizing, and business continuity (which we will see in Part IV).
+Keep in mind that the configurations and simplifications in this block are designed only for learning in a test environment. In production, you will need valid DNS names (FQDN) and corporate certificates (which we will cover in Part III), as well as planning for high availability, sizing, and business continuity (Part IV).
 
 If in the first part of this book we saw the theory, now it is time to put it into practice and explore the comprehensive process of Software Configuration Management (SCM).
 
 You will learn how to:
 
-- **Chapter 5 (First contact)**: deploy your complete lab with the server in Docker Swarm and your first client workstation.
-- **Chapter 6 (Provisioning)**: build a Golden Image (MGI) and clone machines from scratch with MCS.
-- **Chapter 7 (Packaging)**: create your own packages and distribute software in a controlled, auditable way following SCM best practices.
-- **Chapter 8 (Evolution)**: customize and protect corporate configurations using diversions (`dpkg-divert`) and consolidate the evolution of the base image.
+- Chapter 5 (First contact): deploy your complete lab with the server in Docker Swarm and your first client workstation.
+- Chapter 6 (Provisioning): build a Golden Image (MGI) and clone machines from scratch with MCS.
+- Chapter 7 (Packaging): create your own packages and distribute software in a controlled, auditable way following SCM best practices.
+- Chapter 8 (Evolution): customize and protect corporate configurations using diversions (`dpkg-divert`) and consolidate the evolution of the base image.
 
 Let’s get to it!
 
@@ -858,31 +907,33 @@ Let’s get to it!
 > Unity is variety, and variety in unity is the supreme law of the universe.
 > — Isaac Newton.
 
-In this chapter, I will guide you step by step through setting up a **hands-on lab** with a migasfree server and client. The goal of this first contact is to introduce the core concepts in an accessible way, saving the more complex technical details for later chapters.
+In migasfree, managing different computers from a single server starts with seeing how each client communicates with it. Here, you will build the smallest piece step by step (a **hands-on lab** with one server and a first client), leaving the finer technical details for later chapters.
 
-In this exercise, you will install the migasfree client on an existing operating system. This approach makes it easier to understand the internal workings of the system and teaches how to integrate existing organization computers. To address bare-metal deployments or mass provisioning, migasfree provides MCS (*migasfree Clone System*) and MGI (*migasfree Golden Image*), tools we will cover in Chapter 6 (Provisioning) to fully automate onboarding new computers.
+You will install the client on an already running operating system: this way, you will see how migasfree works under the hood and learn to integrate the machines you already have in your organization.
+
+> **NOTE:** If you are looking for from-scratch deployments or mass provisioning, in Chapter 6 (Provisioning) we will cover MCS (*migasfree Clone System*) and MGI (*migasfree Golden Image*) to fully automate onboarding new computers.
 
 ### Preparation
 
-This lab consists of two virtual machines running on [VirtualBox](https://www.virtualbox.org/): on the first one we will install a migasfree server, and on the second one we will install the migasfree client.
+This lab consists of two virtual machines in [VirtualBox](https://www.virtualbox.org/): on one you will set up the migasfree server, and on the other, the client.
 
-If you have physical computers available, you can also set up the lab that way. However, the instructions I will give you here are based on using VirtualBox.
+If you have physical machines available, you can also set up the lab on them, though the instructions in this chapter walk you step by step through VirtualBox.
 
-To build the lab for this book, **VirtualBox 7.2.14** was used. Install this version or higher on a physical host computer with at least 16 GB of RAM and 4 CPUs. Naturally, if you have more resources available, the experience will be even smoother.
+For this lab, we used **VirtualBox 7.2.14** on a GNU/Linux distribution. You will need a physical machine with at least 16 GB of RAM and 4 CPUs (more resources are even better). You can download this version or a newer one from the [official VirtualBox Linux downloads page](https://www.virtualbox.org/wiki/Linux_Downloads).
 
-To ensure your user has the right permissions to manage virtual machines and access storage devices, add your user to the `vboxusers` and `disk` groups once VirtualBox is installed:
+After installing VirtualBox, add your user to the `vboxusers` and `disk` groups so you can manage virtual machines and access storage without permission issues:
 
 ```bash
 sudo usermod -aG vboxusers,disk $USER
 ```
 
-> **NOTE:** Remember that you must log out and log back in (or reboot the system) for the new group memberships to take effect.
+> **NOTE:** Remember to log out and log back in (or reboot the computer) for the group changes to take effect.
 
 #### FQDN
 
-It is essential to choose a suitable FQDN (Fully Qualified Domain Name) for the server and other domains up front. For this lab, we will use **migasfree.acme.com** as the FQDN.
+Before getting started, it is worth choosing the FQDN (*Fully Qualified Domain Name*) for the server and its subdomains. In this lab, we will use **migasfree.acme.com** as the primary name.
 
-Main Name:
+Primary name:
 
 > * **migasfree.acme.com**
 
@@ -893,11 +944,11 @@ Other domains that will be used:
 > * **database-migasfree.acme.com**
 > * **datashare-migasfree.acme.com**
 > * **worker-migasfree.acme.com**
-> **NOTE:** To keep this lab setup simple and avoid extra infrastructure, we will resolve these FQDNs by adding the corresponding entries to the `/etc/hosts` file on the machines involved. In a production environment, these names must be registered on a DNS server (corporate/internal if on a private network, or via public **A**/**CNAME** DNS records if the server is deployed on the Internet).
+> **NOTE:** To avoid complicating the lab with extra infrastructure, we will resolve these names by adding them to the `/etc/hosts` file on each machine. In production, you should register them on a DNS server (internal if you are on a private network, or via public **A**/**CNAME** records if the server is exposed to the Internet).
 
 #### Manager virtual machine
 
-We will install the migasfree server on [Debian Trixie](https://www.debian.org/); download its [debian-13.x-amd64-netinst.iso ISO image](https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/).
+We will install the migasfree server on [Debian Trixie](https://www.debian.org/). Download its [debian-13.x-amd64-netinst.iso ISO image](https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/).
 
 Create a new virtual machine in VirtualBox named `manager`.
 
@@ -906,44 +957,45 @@ Create a new virtual machine in VirtualBox named `manager`.
 > * Domain name: **acme.com**
 > * Install Guest Additions: **Yes**
 > * RAM Memory: **8192 MB** (minimum)
-> * Processors: **2 CPUs** (minimum).
+> * Processors: **2 CPUs** (minimum)
 > * Disk size: **60GB** (minimum)
 
 Click **Finish** to start the unattended Debian installation (this process will take a few minutes, so it is a good time to grab a coffee).
 
-Once the installation completes, enable bidirectional shared *clipboard* between the host machine and the VM.
+Once the installation finishes, enable the shared *clipboard* in bidirectional mode between your host computer and the virtual machine.
 
-Shut down the manager virtual machine.
+Shut down the `manager` virtual machine.
 
-Increase the video memory of the manager virtual machine for a better graphical experience by opening **Settings > Display**:
+To improve graphical responsiveness, increase the video memory of `manager` under **Settings > Display**:
 
-To optimize network performance, switch the adapter to a more efficient one under **Settings > Network**:
+Next, improve network performance by changing the adapter under **Settings > Network**:
 
 - Adapter Type: **Paravirtualized Network (virtio-net)**
 
-Using the *virtio-net* driver replaces traditional hardware emulation with a much lighter, more efficient paravirtualization protocol, preventing potential network stalls after long periods of operation.
+The *virtio-net* driver replaces traditional hardware emulation with paravirtualization, which is far lighter and more stable, preventing network stalls during long sessions.
 
-Now clone the manager virtual machine to create another VM named VM-001.
+Now **clone** `manager` to create the second virtual machine, which we will name `VM-001`:
 
 > * Name: **VM-001**
+> * MAC Address Policy: **Generate new MAC addresses for all network adapters** (avoids network conflicts if both machines share the same segment)
 
 Click **Finish**.
 
 ##### Configuring the Manager virtual machine
 
-In the settings of the manager virtual machine, change the network adapter to **Bridged Adapter** and select your active network interface (Ethernet or Wi-Fi).
+In the settings for `manager`, switch the network adapter to **Bridged Adapter** under **Settings > Network**.
 
 Start the `manager` virtual machine.
 
-Once the virtual machine has booted and you have logged in as user `vboxuser`, we will configure its static IP address and disable the `NetworkManager` service.
+Once logged in as `vboxuser`, we will assign a static IP address and disable `NetworkManager`.
 
-Open a terminal and log in as the privileged user (*root*):
+Open a terminal and switch to `root`:
 
 ```bash
 sudo su
 ```
 
-To prevent `NetworkManager` from interfering with static network management, disable it if present:
+Stop and disable `NetworkManager` so it does not interfere with the static network configuration:
 
 ```bash
 systemctl stop NetworkManager
@@ -956,7 +1008,7 @@ Edit the `/etc/network/interfaces` file:
 nano /etc/network/interfaces
 ```
 
-Add the static configuration to the end of the file, replacing values according to your local subnet:
+Add the static configuration to the end of the file, replacing the values according to your local network (first check the exact name of your interface with `ip -br link`, as it may differ from `enp0s3`):
 
 ```text
 auto enp0s3
@@ -966,7 +1018,7 @@ iface enp0s3 inet static
     gateway 192.168.1.1
 ```
 
-In our lab, the static IP address we will use is `192.168.1.220` and the gateway is `192.168.1.1`, though you can adjust these values to match your own network.
+In this lab, we will use the IP address `192.168.1.220` and gateway `192.168.1.1`; adjust them to your own network if needed.
 
 Configure the DNS server in `/etc/resolv.conf`:
 
@@ -974,7 +1026,7 @@ Configure the DNS server in `/etc/resolv.conf`:
 echo "nameserver 8.8.8.8" > /etc/resolv.conf
 ```
 
-Next, add the migasfree server resolution lines to the `/etc/hosts` file:
+Now add the server resolution entries at the end of `/etc/hosts` (adjusting the IP if you used a different one):
 
 ```bash
 cat <<EOF >> /etc/hosts
@@ -987,14 +1039,14 @@ cat <<EOF >> /etc/hosts
 EOF
 ```
 
-Flush the IP address previously assigned via DHCP and restart the networking service:
+Flush any IP address assigned by DHCP and restart the networking service to apply the changes:
 
 ```bash
 ip addr flush dev enp0s3
 systemctl restart networking
 ```
 
-Verify that the FQDN resolves correctly by testing network connectivity:
+Verify that the FQDN resolves and responds properly:
 
 ```bash
 ping migasfree.acme.com
@@ -1023,7 +1075,7 @@ apt-get update
 apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-Verify that Docker is installed:
+Verify that Docker is properly installed:
 
 ```bash
 docker version
@@ -1031,13 +1083,15 @@ docker version
 
 ##### migasfree-swarm
 
-Now we will install the migasfree cluster. To do this, we will retrieve the latest version of migasfree-swarm:
+Now let’s install the migasfree cluster. Start by downloading the latest version of the `migasfree-swarm` tool with this command:
 
 ```bash
-wget -O - http://migasfree.org/pub/install-swarm | bash
+wget -O - https://migasfree.org/pub/install-swarm | bash
 ```
 
 > **NOTE:** This script automatically downloads the latest released version of the deployment tool and configures it in your environment.
+
+**Security notice (lab only)**: direct pipes like `wget ... | bash` are a convenient shortcut in this isolated lab, but **they should never be run like this in production**. In a real environment, always download and inspect the script before running it as `root`.
 
 Initialize the configuration:
 
@@ -1051,7 +1105,7 @@ Set `DATASHARE_FS` to **local** (shared storage inside the node itself for the l
 DATASHARE_FS (local | nfs): local
 ```
 
-Download the Docker images.
+Pull the Docker images:
 
 ```bash
 migasfree-swarm pull
@@ -1075,15 +1129,15 @@ Do you want to create a manager node? (Y/n): Y
 
 > **NOTE:** The **STACK** is the service stack identifier in Docker Swarm. If you run a single instance, you can use `migasfree` as the default name.
 
-Wait for the base services to initialize. When “migasfree we are ready” appears, you can access the web console:
+Wait for the core services to start. As soon as “migasfree we love change” appears in the terminal, open Firefox inside the virtual machine and go to [<https://migasfree.acme.com/status>](https://migasfree.acme.com/status).
 
-> **NOTE:** Because a self-signed certificate was generated, a security warning will appear in your browser. Accept the certificate to proceed.
+> **NOTE:** Because the server uses a self-signed certificate, Firefox will display a security warning. Click **Advanced** and accept the risk to continue.
 
-Wait for the remaining services to start (everything should show up in green):
+Wait a few moments until the remaining services finish starting and all indicators turn green.
 
 #### A First Look at the Server
 
-To log in to the web console, first retrieve the administrative credentials:
+To log in to the web console, you first need the credentials generated by the deployment. Run as `root` on the server:
 
 ```bash
 migasfree-swarm secret
@@ -1109,13 +1163,13 @@ root@migasfree-server:/home/vboxuser# migasfree-swarm secret
         HMnjPZIBUA9p X2RO7fA6qumPJCSyLfeSKgBjwlmKRroL
 ```
 
-Notice that three pairs of credentials (username and password) are displayed:
+Notice that three pairs of credentials (username and password separated by a space) are displayed:
 
 - **portainer**: for Docker container management access.
 - **database_console**: for connecting to the database console.
 - **Others**: for authenticating to the migasfree web console and all remaining services.
 
-> **NOTE:** These credentials constitute the root or *bootstrap* account generated during initial cluster deployment. Store them securely.
+> **NOTE:** These credentials belong to the root (*bootstrap*) account generated during installation. In production, they belong exclusively to the superadministrator and **must not be shared**. For the technical team’s daily work, the superadministrator should create individual user accounts from the web console (*Configuration > User Profiles*) with the appropriate roles and permissions.
 
 Click on the migasfree console icon.
 
@@ -1123,21 +1177,21 @@ Log in by entering the credentials from the **Others** section.
 
 As expected, there are no registered computers yet.
 
-At this point, we will shut down the `manager` virtual machine to take a snapshot in VirtualBox, allowing us to restore this clean initial state at any time.
+This is a good moment to shut down `manager` and take a *snapshot*. That way, you can always roll back to this clean state whenever you want.
 
 ```bash
 systemctl poweroff
 ```
 
-> **NOTE:** Always perform a clean shutdown of the virtual machine (by running `systemctl poweroff` as root or using VirtualBox’s ACPI shutdown option) before taking a snapshot.
+> **NOTE:** Always perform a graceful shutdown of the virtual machine (by running `systemctl poweroff` or selecting **Send the shutdown signal** in VirtualBox) and avoid **Power off the machine** (hard power-off). Otherwise, Docker Swarm services might be left in an inconsistent state after rebooting and require manual intervention. If that ever happens and services fail to start, run `migasfree-swarm redeploy-all` to recover them.
 
-Finally, boot the `manager` virtual machine and verify that the services are active:
+Start `manager` again, verify at [<https://migasfree.acme.com/status>](https://migasfree.acme.com/status) that everything is still green, and leave it running.
 
 Congratulations! Your migasfree server is now fully operational. We made it quick and easy, didn’t we?
 
 #### Configuring the VM-001 virtual machine
 
-Now boot the `VM-001` machine and open its terminal. Because you cloned it before switching `manager` to bridged mode, `VM-001` stays on a **NAT** network and can reach the server bridged IP without changes.
+Now start `VM-001` and open its terminal. Since you cloned it before switching `manager` to bridged mode, `VM-001` is still on a **NAT** network and will reach the server’s IP without any changes.
 
 ##### Network and Identity Configuration
 
@@ -1154,7 +1208,7 @@ hostnamectl set-hostname VM-001.acme.com
 sed -i 's/127.0.1.1.*/127.0.1.1       VM-001.acme.com VM-001/' /etc/hosts
 ```
 
-Next, add the migasfree server resolution lines to the `/etc/hosts` file:
+Add the server resolution entries here as well at the end of `/etc/hosts` (adjusting the IP if you used a different one):
 
 ```bash
 cat <<EOF >> /etc/hosts
@@ -1167,7 +1221,7 @@ cat <<EOF >> /etc/hosts
 EOF
 ```
 
-Verify that domain names (FQDN) resolve correctly:
+Verify that the domain names (FQDN) resolve correctly:
 
 ```bash
 ping migasfree.acme.com
@@ -1180,7 +1234,7 @@ PING migasfree.acme.com (192.168.1.220) 56(84) bytes of data.
 
 ##### Installing the Self-Signed CA Certificate
 
-Add the CA certificate used to self-sign the server to the operating system’s trust store:
+Install the CA certificate used to self-sign the server into the operating system:
 
 ```bash
 wget --no-check-certificate \
@@ -1190,17 +1244,19 @@ wget --no-check-certificate \
 /usr/sbin/update-ca-certificates --fresh --verbose
 ```
 
+> **NOTE:** **About this CA certificate:** The `ca-migasfree.acme.com.crt` file is the cluster’s **internal CA**. In this lab (self-signed mode), it signs both the server’s HTTPS certificate and the machines’ mTLS certificates. In production, you can replace the server’s web certificate with Let’s Encrypt, a commercial certificate, or a corporate CA without affecting the mTLS CA (we will cover this in detail in Certificates).
+
 ##### Installing migasfree-play, migasfree-client, and migasfree-agent
 
-In the same terminal, as user `root`:
+In the same terminal, as `root`, run the quick installation script (a shortcut valid only for this isolated lab; in production, avoid `wget | bash` and install the packages from a signed migasfree repository):
 
 ```bash
-wget -O - http://migasfree.org/pub/install-client-v5-fwm | bash
+wget -O - https://migasfree.org/pub/install-client-v5-fwm | bash
 ```
 
 This will install the packages `migasfree-play`, `migasfree-client`, and `migasfree-agent` on the client system.
 
-Next, configure migasfree-client to tell it which server to connect to:
+Next, configure migasfree-client to tell it which server to use:
 
 ```bash
 migasfree conf --server migasfree.acme.com
@@ -1213,14 +1269,14 @@ This command updates `/etc/migasfree.conf`, setting the server URL to `https://m
 Server = migasfree.acme.com
 ```
 
-Although we just modified the client configuration with this command, remember the Golden Rule of systems management:
+This command works as a quick shortcut for the lab, but in production you will not manage client configuration this way: later on, you will see how to automate and keep it under control.
 
 > #### NOTE
-> All application and operating system configuration changes must be packaged and managed centrally through migasfree, avoiding manual changes to client files.
+> Any configuration change (both for applications and for the operating system itself) can be managed centrally without breaking system integrity, as long as it is delivered as a package.
 
 ### Synchronization
 
-Synchronization is the process by which the client contacts the server, sends its hardware and software inventory (attributes), and applies the assigned deployments.
+During synchronization, the client contacts the server to send its state (hardware, software, and faults) and receives back the repositories and instructions needed to apply its changes.
 
 Run the synchronization command as user `root`:
 
@@ -1276,11 +1332,11 @@ Running options:
 
 ### Verification
 
-Verify the data gathered by the server by accessing the migasfree web console at `https://migasfree.local`.
+Open the migasfree web console in your browser to see the data the server has just collected:
 
-- Look at the alerts section (you can see 3 initial alerts as shown in the image):
+- Look at the alerts section (you can see 3 initial alerts, as shown in the *Notifications* figure). Click on them and go to `Unchecked Notifications`. System events will appear here, and you can mark them as reviewed whenever appropriate.
 - Navigate to the computers section by clicking the `Computer` icon and then `Computers`:
-  > * Click on `CID-1` to inspect the full details of the registered computer.
+  > * Click on `CID-1` to view the complete record of the registered computer. Take a moment to explore each section and get familiar with its information.
   > * Check the date and time of the last synchronization.
   > * Review the *hardware* inventory by clicking on the `product` field.
   > **NOTE:** The **CID** identifier stands for *Computer IDentificator*, a unique numeric identifier assigned sequentially to each computer upon its first registration with the server.
@@ -1289,15 +1345,15 @@ Congratulations again! You have registered your first computer in migasfree.
 
 ### migasfree Agent
 
-Earlier we installed the `migasfree-agent` package on VM-001. This service runs in the background, maintaining a permanent encrypted connection that the machine itself opens toward the server (over HTTPS, authenticated with certificates on both ends). Because the client initiates the outbound connection, you can manage it remotely even when it sits behind a firewall or a NAT network.
+Earlier we installed the `migasfree-agent` package on `VM-001`. This service runs in the background maintaining a permanent encrypted connection initiated by the computer itself toward the server (over HTTPS, with mutual certificate authentication). Because it is an outbound connection, you can manage the computer remotely even if it is behind a firewall or a NAT network.
 
-However, it is necessary to restart this service because it was started before configuring the server address in `/etc/migasfree.conf`:
+That said, you should restart it now because it started before the computer was registered on the server:
 
 ```bash
 systemctl restart migasfree-agent
 ```
 
-From the computer’s detail page in the migasfree web console, you can perform immediate actions:
+From the computer’s page in the web console, you can now trigger real-time actions:
 
 - **Immediate synchronization**: Force the computer to execute `migasfree-client` on demand.
 - **Remote control**: Launch **SSH** (command-line console), **VNC** (graphical desktop sharing), or terminal sessions directly from your browser.
@@ -1306,17 +1362,19 @@ From the computer’s detail page in the migasfree web console, you can perform 
 
 We also installed the `migasfree-play` package on the `VM-001` virtual machine.
 
-This is a graphical software center designed for end users, allowing them to install, update, and remove organizational software with a single click, without requiring administrative privileges (*root*).
+This is a graphical software center designed for end users. It lets them browse the authorized catalog and install or uninstall programs with a single click without administrator privileges. In addition, it runs the computer synchronization (`migasfree sync`) in the background every time they start a graphical session.
 
 We can launch `migasfree-play` from the VM-001 applications menu or by executing `migasfree-play` in a terminal.
 
-> **NOTE:** Do not worry if we have only touched upon these tools briefly. In upcoming chapters, we will explore each of them in depth.
+> **NOTE:** At this point in the lab (`debian-gnu-linux-13` project), the `migasfree-play` catalog will appear empty until applications are published, as you will see in Chapter 6 (Provisioning).
+
+Do not worry if we have only touched upon these tools briefly. In upcoming chapters, we will explore each of them in depth.
 
 ### Deployment
 
-To conclude this hands-on lab introduction, we will perform a first practical deployment exercise.
+To wrap up this first hands-on contact, we will run a real deployment test: installing and uninstalling software centrally.
 
-Imagine a common administrative scenario: you want to replace the nano editor with vim across all client computers in your organization.
+Imagine a classic day-to-day scenario: you want to replace the `nano` editor with `vim` across all managed computers.
 
 Navigate to the **Deployments** section in the migasfree web console, click **New**, and fill in the fields:
 
@@ -1330,10 +1388,10 @@ Navigate to the **Deployments** section in the migasfree web console, click **Ne
 Save the deployment. Next, in the client machine’s terminal, force a synchronization:
 
 ```bash
-migasfree sync
+sudo migasfree sync
 ```
 
-In the terminal output, you will observe the client downloading metadata from the new deployment, uninstalling nano, and installing vim automatically.
+In the terminal output, you will see how the client downloads the metadata for the new repository generated by the server (`sustituir-nano-por-vim`) and calculates the *software delta* (the difference between the current and desired state) to install `vim` and uninstall `nano`:
 
 ```text
 -> Getting repositories metadata...
@@ -1351,109 +1409,105 @@ InRelease [2.059 B]
 'uninstalled': ['-nano_8.4-1+deb13u1_amd64.deb']}
 ```
 
-By assigning the `SET-ALL SYSTEMS` attribute, this policy applies universally to all computers registered in the project.
+By assigning the `SET-ALL SYSTEMS` attribute, the rule applies to all registered computers. However, you could have narrowed the scope using specific attributes (such as the computer ID `CID-1` or a subnet like `NET-10.0.2.0/24`). In migasfree, the server evaluates included attributes first and subtracts any defined exclusions to compute the exact set of target computers.
 
-In this first exercise, we limited ourselves to managing packages already available in Debian’s official repositories (which migasfree orchestrates). In subsequent chapters, you will learn how to package and deploy your own custom software and configurations.
+In this first test, we only worked with packages already available in the distribution’s official repositories, served through a dynamic repository. Later on, you will learn to package your own software and upload it directly to migasfree.
 
 If you wanted to modify this policy in the future (for instance, to add emacs as well), you would simply edit the deployment in the console:
 
 - **Packages to install**: vim emacs
 - **Packages to uninstall**:  *(blank)*
 
-As machines across your network run their periodic synchronizations, they will converge automatically to the newly defined Desired State.
+As the computers on your network synchronize, they will automatically converge toward the new state. We will explore all deployment capabilities in detail in Chapter 14 (Release).
 
 ### Mission Accomplished
 
 Congratulations! In this first practical session, you have deployed a full migasfree server in Docker Swarm, configured a client workstation, synchronized inventories, and executed your first software deployment policy.
 
-In the next chapter, you will learn how to provision computers from bare metal using MCS (migasfree Clone System), the automated network deployment and cloning system.
+In the next chapter, you will learn how to provision computers from scratch using migasfree’s network cloning system (**MCS**) and golden image management (**MGI**). But if you prefer to keep working with this lab without losing momentum, you can leave that for later and jump straight to Chapter 7 (Packaging) to learn how to manage operating system configuration in true migasfree style. Oh, yeah!
 
 ## Mass Provisioning
 
 > Uncontrolled variation is the enemy of quality.
 > — W. Edwards Deming.
 
-In the previous chapter we set up a hands-on lab by installing the migasfree server and client on an existing operating system. Although this approach is useful for integrating isolated machines already in production, it is not the ideal procedure for fleet-wide management. Installing over a pre-existing system can carry forward prior configurations, unnecessary software, and inconsistencies that are hard to audit. If you need to onboard computers that are already working in production (what is commonly called a brownfield environment) without having to wipe or clone them from scratch on day one, see the phased guide using Ansible, SSH, and GPO in Chapter 21.
+In the previous chapter we set up a lab by installing the migasfree server and client on an existing operating system. That works in a pinch for standalone machines that are already running, but it is not ideal for managing an entire fleet: starting from a pre-existing system often drags along old configurations, unnecessary software, and inconsistencies that are hard to audit. If you need to onboard machines that are already in production (a brownfield environment) without formatting or cloning them on day one, see the phased guide using Ansible, SSH, and GPO in Chapter 21.
 
-The fundamental goal of the migasfree architecture is to bring and maintain the entire fleet of computers in a single controlled, auditable state. To achieve this total convergence, the ecosystem combines two complementary pillars:
+The goal of migasfree is to bring the entire fleet to the same controlled, auditable state and keep it there. To do that, it combines two complementary pillars:
 
-- **Base system standardization (MGI + MCS)**: Ensures that the initial operating system installation starts from a clean, identical, and homogeneous base state through the publication and deployment of master image releases.
-- **Continuous maintenance and evolution (migasfree)**: Centrally manages package installations, software updates, and configuration changes throughout the entire workstation lifecycle.
+- **Base system standardization (MGI + MCS)**: ensures every computer starts from a clean, consistent initial state by deploying golden image releases.
+- **Ongoing maintenance and evolution (migasfree)**: centrally manages package installation, updates, and configuration changes throughout the entire lifecycle of each machine.
 
-This combination guarantees the principle of **state convergence**: regardless of which MGI version a computer was cloned with, the migasfree server is responsible for updating it and aligning it with the desired fleet version. Thus, a computer deployed with **Release 1.0** that subsequently synchronizes with migasfree will reach the exact same final state as a computer cloned with **Release 1.1** after its corresponding synchronization:
+This combination gives rise to the **state convergence** principle: no matter which MGI version a computer was cloned with, migasfree updates it and aligns it with the desired state of the fleet. So a computer deployed with **Release 1.0** that later syncs with migasfree ends up in the exact same state as one cloned with **Release 1.1** after its own sync:
 
-If both paths converge to the same result, what is the advantage of periodically publishing new releases? Primarily, **operational efficiency and network savings**. A computer freshly cloned with **Release 1.1** already packages into the master image all updates and software accumulated up to that date. This drastically minimizes the volume of data to download and installation time during the first synchronization with migasfree, which is critical in mass deployments or branch offices with limited bandwidth.
+If both paths lead to the same result, why publish new releases every so often? For **operational efficiency and network savings**. A computer cloned with **Release 1.1** already includes the software and updates accumulated up to that date inside the golden image. That greatly cuts down how much needs to be downloaded and how long the first sync with migasfree takes, which matters a lot in mass deployments or sites with limited bandwidth.
 
-When facing mass deployments from scratch, fleet renewals, or critical disaster recoveries, this dual approach ensures a solid preliminary foundation before handing over control to continuous migasfree management.
+In from-scratch deployments, fleet refreshes, or critical recoveries, this dual approach gives you a solid foundation before handing ongoing control over to migasfree.
 
-To address base system deployment, the ecosystem relies on two fundamental components:
+For deploying the base system, the ecosystem provides two tools:
 
-- **MCS** (*migasfree Clone System*): The lightweight tool based on a bootable USB drive responsible for deploying these images onto target computers (via HTTP network *streaming* or directly from the USB drive itself).
-- MGI (*migasfree Golden Image*): The infrastructure to define, customize, and build operating system Master Images from the web console.
+- **MCS** (*migasfree Clone System*): a lightweight bootable USB utility that writes those images onto target computers (over HTTP *streaming* or directly from the USB drive).
+- MGI (*migasfree Golden Image*): the infrastructure for defining, customizing, and building golden images from the web console.
 
-> **NOTE:** **Methodological note for the laboratory:** In this chapter, we are in the initiation phase (*Part II*). Our immediate goal is to have a freshly installed, clean client machine on which to practice packaging in the next chapter. Therefore, we will use the preconfigured `fwm` template and the MCS tool as a guided, rapid provisioning mechanism (*black box*).
+> **NOTE:** **Methodological note for the lab:** In *Part II*, we are mainly after a practical outcome: getting a clean client up and running quickly so we can practice packaging in the next chapter. That is why we will use the preconfigured `fwm` template and MCS as a guided provisioning shortcut.
 
-Do not worry if you have not yet mastered every inner gear of the process: the deep engineering, declarative recipe design, and advanced customization of MGI will be studied in Chapter 15 (Master Images), while the internal architecture of MCS will be addressed in Chapter 18 (MCS).
+Do not worry if you do not master every internal cog yet: we will cover declarative recipes and advanced MGI customization in Chapter 15 (Golden Images), and the internal architecture of MCS in Chapter 18 (MCS).
 
-**Separation of duties (inspired by CI/CD):** MGI and MCS bring the **CI/CD** cycle introduced in Chapter 2 (Software Management) into provisioning. Instead of installing a PC by hand and taking an image with Clonezilla or FOG every time something changes, with **MGI** you define in a recipe which base system and packages you want, and the server builds the image automatically (**CI**). Then **MCS** handles deploying that image onto new computers over the network or USB (**CD**). That way, whoever administers the server keeps the images centralized, and the field technician only needs to boot from the USB drive and pick what to clone.
+**Separation of duties (inspired by CI/CD):** MGI and MCS bring the **CI/CD** cycle from Chapter 2 (Software Management) to provisioning. Instead of installing a PC by hand and imaging it with Clonezilla or FOG every time something changes, with **MGI** you define the base system and packages in a recipe, and the server builds the image automatically (**CI**). Then **MCS** writes that image to new computers over the network or from USB (**CD**). The server administrator keeps the images centralized; the field technician just boots from the USB and picks what to clone.
 
 ### MGI Generation
 
-The process of creating a master image (*Golden Image*) is not performed through manual cloning on physical disks, but rather declaratively and centrally from the migasfree web interface (**Master Images** menu).
+Here you do not create the golden image by cloning a physical disk by hand: you define it declaratively and centrally from the migasfree web interface (**Imágenes Maestras** menu).
 
-The MGI architecture in the web console is structured across four levels:
+In the web console, MGI is organized into four levels:
 
-1. **Configurations**: Define the technical baseline of the operating system (distribution, architecture, partitions, and base scripts).
-2. **Flavours**: Allow creating variants on top of the same configuration without having to duplicate base definitions.
-3. **Releases**: Represent stable tagging and versioning of the image set.
-4. **Builds**: The automated compilation and image-generation process (**CI**). When you trigger a build from the web console, the server compiles the clean image in an isolated container, generates the compressed files, and automatically updates the remote catalog (catalog.json) located in the server’s public directory (/pool/mgi/catalog.json).
+1. **Configurations (Configs)**: Set the technical base of the operating system: partitioning layout, base repositories, initial packages, and post-installation scripts.
+2. **Flavours**: Create variants on top of the same base configuration for different profiles (for example, a lightweight desktop for older hardware, a training classroom, or an administrative workstation).
+3. **Releases**: Version and tag a stable state of a specific configuration and flavour (for example, v1.0-stable), freezing it for distribution across the fleet.
+4. **Builds**: Automate compiling the image (**CI**). When you trigger a *build* from the web console, the server builds the clean image in an isolated container, generates the compressed files, and updates the public catalog (/pool/mgi/catalog.json).
 
-> **NOTE:** Image availability for deployment is controlled via the **promoted** property. An image will not appear in the MCS deployment menu until it is marked as promoted, preventing the inadvertent deployment of versions still undergoing testing.
+> **NOTE:** The **promoted** property controls whether an image is ready for deployment. A *promoted* MGI becomes visible for network cloning with MCS; unpromoted ones stay hidden by default. You can toggle that visibility from **Settings** in MCS using the `promoted` filter.
 
 ### MCS Deployment
 
-Once the MGI image is published in the server catalog, **MCS** comes into play. It is a live environment distributed as a bootable ISO image that transforms any USB flash drive or network PXE boot into an unattended mass installation station.
+Once the MGI image is published in the catalog, **MCS** (*migasfree Clone System*) steps in. It is a *live* distribution based on Alpine Linux that boots from a USB drive, built for fast cloning on both BIOS and UEFI systems.
 
 #### Obtaining the Boot Media
 
-The MCS ISO image file (`mcs-<version>.iso`) comes preconfigured in the public path of your migasfree server (`https://migasfree.acme.com/pool/mcs/`). Because it is preconfigured, it requires no manual network adjustments when booting in a corporate environment with DNS.
+The MCS ISO image comes preconfigured to point to your server and is available at `https://migasfree.acme.com/pool/mcs/mcs-<version>.iso`. That way it boots ready to use without manual adjustments.
 
-You will need a USB drive of at least 4 GB (32 GB or more is recommended if you want to store images locally); in **Step 2** of this chapter’s hands-on lab you will see the specific options to write the ISO on Windows or GNU/Linux.
+You will need a USB drive of at least 4 GB (32 GB or more if you plan to store images locally). In **Step 2** of the lab you will see how to write it from Windows or GNU/Linux.
 
-> **NOTE:** On the first boot from the USB drive, MCS will automatically expand its storage partition to use the entire remaining capacity of the drive, creating space to store local MGI images and logs.
+> **NOTE:** On its first boot from the USB drive, MCS automatically expands its internal data partition (`MCS_DATA`) to use all free space on the flash drive and leave it ready to store local images.
 
 #### User Interface Operations (TUI)
 
-When booting the target machine from the boot media (selecting UEFI or Legacy boot according to the system), MCS presents a text-based interface (TUI) with the following main operations:
+When you boot the computer from the USB drive (choosing it in the boot menu), the MCS text interface (TUI) opens. In this lab, we will use these two main options:
 
-- **Network Clone**: Streams the MGI image directly from the migasfree server over HTTP or NFS, without saving the image locally. Ideal for environments with gigabit networks.
-- **Local Clone**: Clones an MGI image previously stored on the USB drive itself, allowing installations in places without network connectivity or with limited bandwidth.
-- **User Data Preservation (Preserve HOME)**: When selecting a project to clone, MCS analyzes the target disk partition layout. If it detects a compatible scheme, it offers the option to **preserve the `/home` partition**, upgrading the operating system while keeping existing personal files and user accounts intact.
+- **Network Clone**: Writes the MGI image from the migasfree server to the local disk over HTTP *streaming*. On Gigabit networks it is usually faster than USB 2.0 and ensures the computer always gets the latest version from the catalog.
+- **Settings**: Lets you change the migasfree server URL or IP address (handy if there is no DNS on the local network), adjust the keyboard layout, enable or disable SHA-256 verification for images, and toggle the `promoted: true/false` filter.
 
-  > **NOTE:** For security reasons, MCS verifies that the user with UID `1000` corresponds to the same username on both the old and new installations before preserving /home.
-
-- **Local Images**: Allows listing, downloading, updating, or deleting MGI images stored on the USB drive.
-- **Settings**: Allows customizing the URL or IP address of the migasfree server, the active project, and proxy parameters if necessary.
+In addition, the TUI includes **Local Clone** and **Local Images** (for offline cloning using images stored in `MCS_DATA`) and **Preserve HOME** (for reinstalling the system while keeping user data and accounts). You can find the full breakdown of every option in Chapter 18 (MCS).
 
 ### The Complete Lifecycle
 
-The integrated mass provisioning workflow is summarized in three synchronized phases:
+The complete mass-provisioning workflow comes down to three stages:
 
-1. **CI Phase (Web Console Build)**: The MGI is defined and built from the web console. Packages are downloaded, partitions are configured, and the .mgi image is compiled.
-2. **CD Phase (Technician Operation with MCS)**: The technician boots the target computer from the USB drive, selects the image, and deploys it in minutes.
-3. **Handover to migasfree**: Upon finishing image deployment, the computer boots into the new operating system, automatically runs `migasfree-client`, self-registers with the server, sends its hardware inventory, and applies assigned post-deployment policies.
+1. **CI phase (build in the web console)**: you define and build the MGI in the migasfree console, which publishes it to the server catalog (/pool/mgi/catalog.json).
+2. **CD phase (technician operation with MCS)**: the technician boots the computer from the MCS USB drive and starts the unattended clone (*Network Clone* or *Local Clone*).
+3. **Handoff to migasfree**: when it finishes, the computer reboots and migasfree-client takes over: it registers the machine with the server and keeps software and configuration up to date.
 
 ### Hands-on Practice
 
-To consolidate the concepts covered in this chapter, we will perform a complete hands-on exercise: from importing a preconfigured template to cloning a virtual machine using MCS.
+To see the whole cycle in action, we will walk through a complete hands-on lab: we will import the official **\`fwm\`** (*Fun with migasfree*) template, build its MGI image, and clone it onto a machine using MCS.
 
-The fwm template provides a base definition on Debian 13, designed specifically for the book’s exercises. It includes:
+The fwm template defines a Debian 13 base built for this book’s lab and includes:
 
-- **Partition layout** (`partition.yml`) optimized for desktop workstations.
-- **Default flavour** (`workstation` in `flavours.yml`), configured with a lightweight graphical environment (LXDE).
-- **Deployments and applications** (`deployments.yml` and `applications.yml`) ready to be tested.
+- **Partitioning layout** (`partition.yml`) tuned for desktops.
+- **Default flavour** (`workstation` in `flavours.yml`), with the `migasfree` user (password `migasfree`), Spanish keyboard layout (`es`), and `Europe/Madrid` time zone.
+- **Deployments and applications** (`deployments.yml` and `applications.yml`) ready to integrate with the migasfree server.
 
-Official migasfree templates are hosted in the public [project-templates](https://github.com/migasfree/project-templates) repository on GitHub. This repository gathers packaged and preconfigured projects for various distributions, allowing full projects to be easily imported directly from the web console.
+The official templates live in the public [project-templates](https://github.com/migasfree/project-templates) repository on GitHub, ready to import from the web console without hassle.
 
 #### Step 1: Import the fwm Template and Build the MGI
 
@@ -1465,11 +1519,11 @@ Official migasfree templates are hosted in the public [project-templates](https:
    - **Template**: fwm
    - **Project Name**: FWM
 
-   Upon saving, the `FWM` project will be created automatically, along with its configuration records, flavours, deployments, and predefined applications.
+   When you save, the `FWM` project is created with its configuration records, the default flavours (`server` and `workstation`), and the deployments and applications defined in the template.
 
    Navigate to the **Release > Deployments** menu and observe that the deployments defined in the template have been imported.
 
-   Click on the `FWM` line to access details. Take a moment to explore how each deployment is structured.
+   Click the `FWM` row to open its details and take a look at how each of the 7 deployments is defined by clicking their names. That way you will get comfortable with the migasfree interface.
 
 2. Build the Master Image
 
@@ -1489,17 +1543,19 @@ The server will begin building the Master Images (MGI). This process may take a 
 
 Navigate to the **Master Images > Releases > FWM 1.0** menu to observe the build status.
 
-Once builds complete successfully, you will observe that the MGI images have been generated for each defined flavour (e.g., `fwm-1.0-workstation.mgi`).
+When the builds finish, you will see two MGI images: one for the `server` flavor and another for `workstation`. The difference lies in the deployments associated with each one: while `workstation` includes the graphical environment and desktop applications, `server` offers an optimized, headless baseline for servers. Notice the size difference: roughly 850 MB versus 2.93 GB.
 
 Images are published at the URL path `https://migasfree.local/pool/mgi/` (or the corresponding FQDN in your environment).
 
-You may wonder at this point: how were these two flavours defined and the software assigned to each? It is actually very simple. Go to **Master Images > Flavours** and notice that the `FWM workstation` flavour has the `FLV-LXDE` tag associated with it. You can inspect the deployments linked to this tag under **Data > Tags**: click the three vertical dots to the right of `FLV-LXDE` and select `Deployments with included attributes 1`.
+You might be wondering how these two flavours are defined and what software each one includes. It is very simple: go to **Imágenes Maestras > Sabores** and you will see that `FWM workstation` has the `FLV-LXDE` tag associated with it. To check its deployments, go to **Datos > Etiquetas**, click the three vertical dots to the right of `FLV-LXDE`, and select `Despliegues atributos incluidos 1`.
 
-You will now see the `LXDE` deployment filtered. If you edit it to see how it is defined, you will notice that anyone assigned the `FLV-LXDE` attribute must have `firefox-esr`, `fonts-dejavu-core`, `fonts-freefont-ttf`, `lightdm`, `lxde-core`, and `migasfree-play` installed. This installs the desktop environment on top of the minimal base image defined in the [template](https://github.com/migasfree/project-templates/blob/main/fwm/dockerfile.j2) (which corresponds to the default flavour, `server`).
+Now you will see the `LXDE` deployment filtered in the list. If you edit it, you will see that any computer with the `FLV-LXDE` attribute gets `firefox-esr`, `fonts-dejavu-core`, `fonts-freefont-ttf`, `lightdm`, `lxde-core`, and `migasfree-play` installed. That adds the graphical environment on top of the minimal base image defined in the [template](https://github.com/migasfree/project-templates/blob/main/fwm/dockerfile.j2) (which corresponds to the default flavour, `server`).
 
 #### Step 2: Creating the Bootable USB with MCS
 
-1. Download the MCS ISO image (`mcs-x.x.iso`) published in the server directory or from the official releases repository.
+> **NOTE:** We use a physical USB drive linked via a `RawDisk` VMDK instead of mounting the ISO directly in VirtualBox because MCS needs its writable `MCS_DATA` partition to persist settings and local images—and this way, the exact same flash drive will also let you clone real physical computers.
+
+1. Download the MCS ISO image (`mcs-<version>.iso`; in the following commands we will use `mcs-1.2.iso` as an example) published in your migasfree server’s downloads directory (`https://migasfree.acme.com/pool/mcs/`).
 2. Plug a USB drive of at least 4 GB into your administration machine. To write the ISO image to the device, you can use graphical utilities such as [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/), or the `dd` command-line tool on GNU/Linux:
 
    ```bash
@@ -1524,21 +1580,23 @@ Now we will use the USB flash drive with MCS to boot and clone `FWM workstation`
 
 3. Attach the VMDK virtual disk to the `VM-001` virtual machine:
 
-   Navigate to **Settings > Storage** and add the `mcs-1.2.vmdk` file as a hard disk on the SATA controller.
+   Go to **Settings > Storage** and add the `mcs-1.2.vmdk` file as a second hard disk.
 
-1. Start the `VM-001` virtual machine, press F12 during boot to access the boot menu, and select the USB drive.
+1. Start the `VM-001` virtual machine, press `F12` to open the boot menu, and press `2` to boot from the USB drive.
 
-1. Select the **Network Clone** option. You will see a message indicating that no MGI images were found on the server. This happens because, as you will recall, an MGI only becomes visible for network cloning once it is **promoted** (the *promoted* property we saw when discussing MGI generation). No problem: click OK, go to the **Settings** menu in MCS, and set **Promoted: false** to see unpromoted images. Since our lab has no DNS server of its own, also check the server address in **Settings** and enter the IP of the `manager` machine directly if MCS does not resolve `migasfree.acme.com`.
+1. Select **Network Clone**. You will see a notice saying no MGI images were found on the server. That is normal: as we saw earlier, an MGI only shows up for network cloning when it is **promoted**. Press `OK`, go to **Settings**, and set **Promoted: false** to show unpromoted images as well. While you are there—and since the lab has no DNS server of its own—check the server address and enter the `manager` IP if MCS cannot resolve `migasfree.acme.com`.
 
 1. Now, select the **Network Clone** option again and the available images list will be displayed.
 
    Select the remote image **fwm 1.0-workstation**.
 
+   > **WARNING:** When you confirm cloning, MCS will completely format `VM-001`’s `sda` disk and wipe the Debian installation from Chapter 5. If you want to preserve that previous state, take a snapshot of `VM-001` in VirtualBox first.
+
    The target disk sda (60 GB) appears, which is disk 1 where `CID-1` is currently installed with the `debian-gnu-linux-13` project. Select it.
 
    Set hostname to: **VM-001**
 
-2. Finally, confirm the start of the cloning process. MCS will partition the disk, format filesystems, and download and extract the MGI image.
+2. Finally, confirm the start of the cloning process. MCS will partition the disk according to the MGI configuration and write the image completely unattended.
 
    Press `Yes` and do not leave—this takes less than a minute! Watch how MCS unpacks the system at high speed.
 
@@ -1546,25 +1604,25 @@ Now we will use the USB flash drive with MCS to boot and clone `FWM workstation`
 
 #### Step 4: Verification and First Boot
 
-Once cloning is complete, remove the USB drive from **Settings > Storage** in VirtualBox, and start `VM-001` normally.
+Once cloning is complete, remove the USB drive from **Settings > Storage** in the `VM-001` virtual machine and reboot the computer:
 
 1. The system will boot directly into the fresh installation of the `FWM` project with the LXDE graphical environment.
 2. Log in with username migasfree and password migasfree. These credentials were configured in the project template.
 
-   > **NOTE:** Because disk `sda` was formatted during cloning, in this lab without a DNS server you need to add the `<IP_MANAGER> migasfree.acme.com` entry back to `/etc/hosts` (if it was not injected by the template’s provisioning script) so that `VM-001` can resolve the server after its first boot.
+   > **NOTE:** **DNS resolution and self-signed CA after formatting**: because `sda` was formatted during cloning, in this DNS-less lab `migasfree-play` may fail on its first automatic attempt if `/etc/hosts` does not resolve the server yet. Open a terminal as `root` and add `<IP_MANAGER> migasfree.acme.com` (in this lab, `192.168.1.220 migasfree.acme.com`) to `/etc/hosts`. Then check whether the base image already includes your self-signed CA certificate in `/usr/local/share/ca-certificates/`; if it is missing, install it just as you did in Chapter 5 and run `update-ca-certificates`.
 
-3. Let migasfree-play synchronize the virtual machine.
+3. With resolution and TLS trust ready, force the first sync from the terminal (`sudo migasfree sync`) or relaunch `migasfree-play`.
 4. In the LXDE menu, open **System > migasfree-play**. Notice that you now have the software catalog available.
 
    Notice that you can install `gimp` without being root—try it!
 
    Do you know where applications are published? Very simple: in the migasfree web console under **Configuration > Applications**.
 
-1. Now inspect computer `CID-1` in the migasfree web console by going to **Events > Migrations** to see when the project change took place. Even though you wiped the entire disk and installed `FWM`, the server recognizes the machine as the same `CID-1` (recording a migration instead of creating a new computer) because `migasfree-client` identifies the computer using the **hardware UUID (SMBIOS/DMI)** of the virtual machine, which does not change when reformatting the disk:
+1. Now check `CID-1` in the web console (**Sucesos > Migraciones**) to see when the project change was recorded. Even though you wiped the entire disk and installed `FWM`, the server recognizes it as the same `CID-1` instead of creating a new computer. That happens because `migasfree-client` identifies each machine by the virtual machine’s **hardware UUID (SMBIOS/DMI)**, which does not change when you reformat the disk:
 
 ### Another success!
 
-Congratulations! You have successfully completed the entire mass provisioning lifecycle: from declaring and building a Golden Image in the cloud/server, to flashing it onto a machine in seconds with MCS and watching it self-configure on first boot.
+Congratulations! You have completed the entire mass provisioning cycle: from defining the Master Image with MGI templates in the web console to its unattended deployment with MCS. You deserve an ice cream!
 
 In this chapter, you have learned to:
 
@@ -1575,54 +1633,54 @@ In this chapter, you have learned to:
 - **Verify software self-service**: Confirm client self-registration and explore end-user application installation via `migasfree-play`.
 - **Track migration history**: Review how migasfree logs every reinstallation in the computer’s central lifecycle history.
 
-It has been an intense journey, but you made it! It is completely normal if many concepts feel new right now. In Part III of the book, we will break down each of these components in depth.
+It has been an intense hands-on session, but you nailed it! It is completely normal to have questions right now: we just walked through the entire flow without diving into the internal details of each piece yet. Don’t worry—we will unpack them step by step as we move forward in *fun with migasfree*.
 
-For now, in **Chapter 7** we will take the next logical step and address: how do we manage physical servers with migasfree?
+For now, in Chapter 7 (Packaging) we will take the next logical step into ongoing administration: you will learn to package and deploy configuration changes cleanly, repeatably, and auditably.
 
 ## Packaging
 
 > > Do not wait until the conditions are perfect to begin. Beginning makes the conditions perfect.
 > > — Alan Cohen.
 
-Having covered the **initial provisioning** phase in the previous chapter, we now face the ongoing challenge of systems administration: managing change throughout the lifecycle of workstations.
+In the previous chapter we handled **initial provisioning** with MCS and MGI to start from a clean, consistent base system. Now we shift gears: it is time to focus on **ongoing maintenance and evolution of the operating system**.
 
-The goal of this chapter is to learn how to manage system and application configuration through **custom software packaging**, following a structured methodology that ensures traceability, reproducibility, and total control over changes.
+The goal is to learn how to manage software configuration (SCM) using the package manager and migasfree, keeping integrity, traceability, and control over every change across the entire fleet.
 
-We enter fully into **Software Configuration Management as a whole**. To see this entire process in practice, we will deploy a package that will install sample files (PNG, GIF, MP4, etc.) to help User Support Center ([CAU](https://en.wikipedia.org/wiki/help_desk)) staff verify file and application associations.
+To see it in practice, we will deploy a package containing several sample files (`png`, `gif`, `mp4`, etc.) that will help the User Support Center ([CAU](https://en.wikipedia.org/wiki/help_desk)) staff check file and application associations.
 
 ### The Traditional Way
 
-Imagine receiving a change request to add sample files for multimedia extensions across all GNU/Linux desktops in your organization, so that support staff can test file associations.
+Imagine you receive a change request to copy several test files onto every desktop computer in the organization to make life easier for the support desk team.
 
-Since you have not yet established how to deploy software to GNU/Linux desktops, you decide to copy the files manually to a few machines or distribute them via an ad-hoc script.
+Since you have not yet decided how to deploy software to GNU/Linux desktops, you connect over SSH machine by machine and copy them by hand. It takes a few days, but you finish right before leaving for summer vacation (except for a few powered-off computers you could not reach).
 
-Now then, while you are on vacation, could a colleague easily answer the following questions?
+Now, while you are relaxing on the beach, could your coworker easily answer these questions?
 
 - What changes have been made to a specific machine since May 1st?
 - Who made the change?
 - When were all those changes deployed to the machines?
 - Which computers currently have a specific change applied?
 
-Your colleague will hardly be able to answer these questions quickly and reliably.
+They will hardly be able to answer reliably, no matter how carefully you wrote down what you did.
 
-And worse yet: what happens to computers that were turned off? They simply missed the script execution and remain in an inconsistent state.
+And there is something worse: the powered-off machines stay out of date. When their users come back and turn them on, the change will not apply itself, and the fleet’s consistency will start to crack.
 
-You could have saved yourself a lot of effort by using configuration management tools. But let us see how we do it properly.
+Tools like *cfengine*, *puppet*, or *chef* would have saved you much of the manual copying, yet you would still struggle to answer all those questions accurately.
 
-Integrity against change is not guaranteed with this method.
+With this method, change integrity is not guaranteed.
 
 ### The migasfree Way
 
-Below, I propose the method for implementing configuration changes using migasfree:
+Now I propose another way to work: using **packaging** and **migasfree** to deliver configuration changes to every machine in an orderly, auditable way.
 
 > #### NOTE
-> Use the wheel; do not reinvent it. By using the packaging system to deploy our configuration, we leverage the integrity that the package manager already provides.
+> Use the wheel, do not reinvent it. Relying on the packaging system to deploy software and configuration guarantees change integrity. Every GNU/Linux distribution ships with a package manager that does that job wonderfully.
 
-I assume you have a **project manager** like [Redmine](https://www.redmine.org/) where you register change requests (or at least pretend you do) and that you have successfully completed the previous chapter.
+For the lab you do not need to install anything extra, but in a real environment it helps to back the workflow with a **ticket manager** (such as [Redmine](https://www.redmine.org/), GLPI, Jira, or GitLab Issues). That keeps both sides of traceability clear: the ticket manager records *who requested the change and why*; migasfree records *which package was installed, on which computers, and when*. In this chapter we will simulate those notes in callout boxes as if you were using one.
 
 > #### IMPORTANT
-> Before continuing, verify that the `manager` virtual machine is running and accessible.
-> All commands in this chapter will be executed in the `VM-001` virtual machine as the `root` user.
+> Before continuing, make sure the `manager` virtual machine is running and the services respond at `https://migasfree.acme.com/status`.
+> You will run all the following commands on the `VM-001` machine you cloned with MCS. Boot it up and open a terminal. If you skipped Chapter 6 and are still using the machine from Chapter 5, use the `debian-gnu-linux-13` project instead of `FWM` in the steps below.
 
 #### Your First Configuration Change
 
@@ -1630,24 +1688,26 @@ The first change to a **Software Configuration Item** (SCI) is the one that take
 
 ##### Request
 
-Imagine receiving the following change request, which you log in your project manager:
+Imagine receiving the following change request:
 
-> #### Project manager:
-> Log: Copy various sample files: PNG, GIF, JPG, etc., into /usr/share/acme-test-files for the CAU.
+> #### Ticket manager
+> Copy various sample files (png, gif, jpg, etc.) to all computers for the help desk team.
+> Author: The big boss
 
-The first thing you do is identify the affected SCI, that is, which package needs to be modified. Since no package exists yet to act on, assign the change request to a developer (lucky you, it is always you!) and log it in the change request:
+The first thing you do is accept the ticket (it comes from the boss) and identify which SCI it affects—that is, which package needs to be modified. Since none exists yet, assign the task to a developer (lucky you, it is always you!) and log it:
 
-> #### Project manager:
-> Log: Create package **acme-test-files**
+> #### Ticket manager
+> Create the **acme-test-files** package
 > Assigned to: *developer*.
 
 ##### Change (Packaging)
 
 ###### Packaging (#2)
 
-As a developer, you need to create the configuration package `acme-test-files`.
+As a developer, you need to create the configuration package `acme-test-files`. If you’ve never created one before, don’t worry. To make it easy for you and let you focus on the SCM process, download the `fun-with-migasfree-examples` project, which includes the examples for this book.
 
 ```bash
+sudo apt-get update
 sudo apt-get install unzip wget
 wget https://github.com/migasfree/fun-with-migasfree-examples/archive/master.zip
 unzip master.zip
@@ -1662,18 +1722,18 @@ ls -la acme-test-files/usr/share/acme-test-files/
 
 ###### Anatomy of the debian Directory
 
-Before building, look at the `debian/` directory inside `acme-test-files`: that is where the package metadata and build rules reside:
+Before building, take a look at the `debian/` directory inside `acme-test-files`: that is where the package metadata and build rules live:
 
-- `control`: standard fields describing the package and its dependencies so the PMS can manage it (see [debian-policy](http://www.debian.org/doc/debian-policy/ch-controlfields.html) on `control fields`).
+- `control`: fields that describe the package and its dependencies so the PMS can manage it (see the [debian-policy](https://www.debian.org/doc/debian-policy/ch-controlfields.html) on `control fields`).
 
-- `changelog`: chronological, versioned log of changes made in each package revision.
+- `changelog`: chronological, versioned log of changes for each revision of the package.
 - `copyright`: licensing and authorship rights for the included files.
 - `rules`: rules specifying how to build the binary package from its sources.
 - `install`: list of files and target paths that the package will install.
   > #### NOTE
-  > To learn more about Debian packaging, consult the [Debian New Maintainers Guide](http://www.debian.org/doc/manuals/maint-guide/index.es.html). On `rpm` systems (Red Hat, Fedora, Rocky Linux), this metadata lives in a single `SPEC` file (see [rpm.org](http://www.rpm.org/) and the [Fedora documentation](https://docs.fedoraproject.org/en-US/packaging-guidelines/)).
+  > To learn more about Debian packaging, consult the [Debian New Maintainers Guide](https://www.debian.org/doc/manuals/maint-guide/index.es.html). On `rpm` systems (Red Hat, Fedora, Rocky Linux), this metadata lives in a single `SPEC` file (see [rpm.org](https://www.rpm.org/) and the [Fedora documentation](https://docs.fedoraproject.org/en-US/packaging-guidelines/)).
 
-You now have the package source. Next, build the package. First, install the development tools:
+You now have the source. Now install the tools needed to build it:
 
 ```bash
 sudo apt-get install devscripts gcc build-essential:native
@@ -1699,7 +1759,9 @@ sudo migasfree upload -f acme-test-files_1.0_all.deb
 
 - Enter username and password (packager credentials).
 - Project: FWM
-- Store: `acme` (a *Store* is the logical folder inside a project where you group packages by origin or purpose—for example, `acme` for in-house packages versus `third-party`—; you can pick an existing one or create it on the fly).
+- Store: `acme`
+
+  A **store** is the logical folder inside a project where you group packages by origin or purpose (for example, `acme` for in-house packages or `third-party` for external ones). If it does not exist yet, it is created on the fly.
 
   ```text
   migasfree@VM-001:~/fun-with-migasfree-examples-master$ sudo migasfree upload -f acme-test-files_1.0_all.deb
@@ -1721,26 +1783,26 @@ sudo migasfree upload -f acme-test-files_1.0_all.deb
   Store to upload at server: acme
   ```
 
-Log the change in your project manager:
+Finally, assign the change request to a releaser (yes, that is you again) and log it in the request:
 
-> ##### Log: Created package **acme-test-files_1.0_all.deb**
-> Status: *resolved*.
+> ##### Ticket manager
+> Created package **acme-test-files_1.0_all.deb**
 > Assigned to: *release manager*
 
-Congratulations! You made a configuration change and stored it safely on the server.
+Congratulations! You have made a configuration change and stored it on the migasfree server.
 
 ##### Release (Packaging)
 
-Now you will see the perspective of the release manager responsible for deploying changes:
+Now step into the shoes of the person who releases changes:
 
-Access your server via a web browser. Notice that in `Alerts` you have an alert showing: `orphan packages`.
+Open the server in your browser. You will see `1 orphan package` under `Alerts` (see the *Orphan packages* image).
 
 > #### NOTE
-> All packages uploaded to the server that are not assigned to any deployment are considered orphan packages.
+> All packages uploaded to the server that are not yet assigned to any deployment are called `orphans`.
 
 ###### Releasing the Configuration Change
 
-Now, you will release the change by creating a new *deployment*.
+Now you will release the change by creating a new *deployment*.
 
 To do this, navigate to the **Release > Deployments** menu.
 
@@ -1767,8 +1829,8 @@ Notice that in `Alerts`, you no longer have any orphan package.
 
 Log and close the change request:
 
-> ##### Log: Created package **acme-test-files_1.0_all.deb**
-> Log: Released in Deployment **CAU test-files**.
+> ##### Ticket manager
+> Released in Deployment **CAU test-files**.
 > Request: *closed*.
 
 ###### Applying the Change
@@ -1791,29 +1853,33 @@ ls -la /usr/share/acme-test-files
 
 ##### Request (Packaging)
 
-A second change request arrives: your colleagues at the CAU liked the sample files and now request an SVG vector file.
+A second change request arrives: your support desk teammates found those sample files very handy, but they are missing an SVG:
 
-> #### Log: Created package **acme-test-files_1.0_all.deb**
-> Log: Add a sample SVG file for the CAU.
+> #### Ticket manager
+> Add a sample SVG file for the help desk team.
+> Author: Someone from the help desk
 
-As always, you first identify the affected SCI: in this case, `acme-test-files`. On the change request, assign the developer and log:
+As always, identify the affected SCI first: in this case it is `acme-test-files`. Assign the request to the developer and record it:
 
-> #### Log: Created package **acme-test-files_1.0_all.deb**
-> Log: Modify package **acme-test-files** by adding the sample SVG.
+> #### Ticket manager
+> Modify the **acme-test-files** package by adding the sample SVG: [<https://commons.wikimedia.org/wiki/File:Tux.svg>](https://commons.wikimedia.org/wiki/File:Tux.svg)
 > Assigned to: *developer*.
 
 ##### Change (Packaging #2)
 
-Changes made to an already existing package are usually simpler:
+Changes to a package that has already been created are usually much simpler: you just need to modify the existing one.
 
 ###### Packaging (#3)
 
-Download the SVG file from [<https://commons.wikimedia.org/wiki/File:Tux.svg>](https://commons.wikimedia.org/wiki/File:Tux.svg) to the `acme-test-files/usr/share/acme-test-files` directory:
+Download the Tux SVG file from Wikimedia Commons and copy it into `acme-test-files/usr/share/acme-test-files` (we pass `-U "Mozilla/5.0"` to avoid a potential HTTP 403 error from Wikimedia with `wget`’s default *User-Agent*):
 
 ```bash
-wget https://commons.wikimedia.org/wiki/File:Tux.svg \
+wget -U "Mozilla/5.0" \
+  https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg \
   -O acme-test-files/usr/share/acme-test-files/tux.svg
 ```
+
+You do not need to touch `debian/install`, because it already includes everything inside `usr/share/acme-test-files/`.
 
 Edit the package file `acme-test-files/debian/changelog` to log the new version:
 
@@ -1839,7 +1905,7 @@ Pay attention to:
   > #### NOTE
   > The format used in Debian package **changelogs** is **very strict**. Pay attention to spaces, line breaks, and dates.
 
-One aspect not to overlook is *copyright* and licensing:
+Do not neglect *copyright* and licensing either. Edit the `acme-test-files/debian/copyright` file:
 
 ```bash
 nano acme-test-files/debian/copyright
@@ -1868,8 +1934,8 @@ ls -la *.deb
 ```
 
 ```text
--rw-r--r-- 1 root root 2338 feb  3 17:49 acme-test-files_1.0_all.deb
--rw-r--r-- 1 root root 2398 feb  3 18:27 acme-test-files_1.1_all.deb
+-rw-r--r-- 1 migasfree migasfree 2338 feb  3 17:49 acme-test-files_1.0_all.deb
+-rw-r--r-- 1 migasfree migasfree 2398 feb  3 18:27 acme-test-files_1.1_all.deb
 ```
 
 ###### Uploading the Change to the Server (Packaging)
@@ -1880,10 +1946,10 @@ sudo migasfree upload -f acme-test-files_1.1_all.deb
 
 - Enter username and password.
 - Project: FWM
-- Destination store: (leave blank to upload to the default store)
-  ##### Log: Created package **acme-test-files_1.0_all.deb**
+- Store: `acme`
+  ##### Ticket manager
 
-  Log: Created package **acme-test-files_1.1_all.deb**
+  Created package **acme-test-files_1.1_all.deb**
 
   Assigned to: *release manager*
 
@@ -1891,18 +1957,18 @@ sudo migasfree upload -f acme-test-files_1.1_all.deb
 
 ###### Releasing the Configuration Change (Packaging)
 
-Notice how an `orphan package` appears in `alerts` again, because version 1.1 is not yet assigned to any deployment.
+Notice that an `orphan package` shows up again under `Alerts`: it is `acme-test-files_1.1_all.deb`.
 
 Navigate to **Release > Deployments** in the migasfree web console and edit the `CAU test-files` deployment:
 
-Add package `acme-test-files_1.1_all.deb` to `Available packages`.
+Add `acme-test-files_1.1_all.deb` to `Available packages`. You do not need to remove `1.0` or change `Packages to install`: the package manager (`APT`) will always pick the highest available version of `acme-test-files`.
 
 Save the deployment.
 
 Log and close the change request:
 
-> ##### Log: Created package **acme-test-files_1.0_all.deb**
-> Log: Released **acme-test-files_1.1_all.deb** in Deployment **CAU test-files**.
+> ##### Ticket manager
+> Released **acme-test-files_1.1_all.deb** in Deployment **CAU test-files**.
 > Request: *closed*.
 
 ###### Applying the Change (Packaging)
@@ -1925,40 +1991,50 @@ Observe the software update in the command output:
 ```
 
 Verify that the change has been applied:
-: ```bash
-  ls -la /usr/share/acme-test-files
 
-  ```text
+```bash
+ls -la /usr/share/acme-test-files
+```
 
-The `tux.svg` file we added in package version 1.1 should now be present.
+The `tux.svg` file that we added in version 1.1 of the package should appear in `/usr/share/acme-test-files`.
 
-## Auditing
+### Auditing
 
-Now your colleague would indeed be able to answer the following questions easily:
+Now your coworker can answer all those questions from the migasfree server, even if every computer is powered off and you are still on vacation. And the machines that were turned off will automatically receive version `1.1` as soon as they boot back up:
 
-### What changes have occurred on computer `CID-1` and when?
+#### What changes have occurred on computer `CID-1` and when?
 
-In the migasfree web console go to **Data > Computers**. Edit computer `CID-1` and inspect the Software History:
+In the migasfree web console go to **Data > Computers**. Edit computer `CID-1` and inspect the **Software History** section, where each change is listed with its date and time:
+
+```text
+2026-02-03 18:30:12
+- acme-test-files_1.0_all.deb
++ acme-test-files_1.1_all.deb
+```
 
 The minus sign (-) indicates uninstalled packages and the plus sign (+) indicates installed packages.
 
-### What was changed, who made the change, and when?
+#### What was changed, who made the change, and when?
 
-This information is embedded in the package metadata. To access it, query the package changelog:
+This information lives inside the package itself as metadata. To view it, go to **Release > Packages**, edit `acme-test-files_1.1_all.deb`, and click `Package information`. There you will see the changelog, among other details:
 
-Here you can see the history of changes (among other metadata):
+```text
+acme-test-files (1.1) unstable; urgency=low
 
-### Which computers have the `acme-test-files-1.1` change installed?
+  * Added file tux.svg
 
-Go to the **Release > Packages** menu, filter by the `acme-test-files` package. Open the relationships for `acme-test-files-1.1` (by clicking its three vertical dots) and you will see “Installed package [computer] 1”. Clicking it shows the list of computers with this package.
+ -- Alberto Gacías <alberto@migasfree.org>  Tue, 3 Feb 2026 18:25:00 +0100
+```
 
-\\newpage
+#### Which computers have the `acme-test-files_1.1_all.deb` change?
 
-## Automation
+Go to the **Release > Packages** menu and filter by `acme-test-files`. Open the relations for `acme-test-files_1.1_all.deb` (by clicking its three vertical dots) and you will see “Installed package [computer] 1”. Click it to display the list of computers with this package.
 
-In professional environments with dozens of configuration packages and multiple target distributions, manual packaging and uploading becomes a bottleneck.
+### Automation
 
-### The GitOps Principle Applied to migasfree
+In professional environments with dozens of packages and several administrators, the manual process of building and uploading packages is usually moved into Git using **GitOps and Continuous Integration (CI/CD)**.
+
+#### The GitOps Principle Applied to migasfree
 
 When you apply this automation (known in the DevOps world as **GitOps**), your workflow follows three simple rules:
 
@@ -1966,65 +2042,37 @@ When you apply this automation (known in the DevOps world as **GitOps**), your w
 2. **A teammate reviews before publishing**: Instead of touching the main branch directly, you propose the change (via a *Merge Request* or *Pull Request*) so another administrator can review and approve it before it goes to production.
 3. **Automated build and upload**: When you tag a new version in Git (for example, `v1.2.0`), the automation server (GitLab CI or GitHub Actions) builds the `.deb` or `.rpm` package the exact same way every time and automatically uploads it to migasfree with `migasfree upload`.
 
-This automation can be implemented with tools such as **GitLab CI** or **GitHub Actions**. You have a complete `.gitlab-ci.yml` and `Dockerfile` recipe for migasfree v5 in the [Recipes](annex01-recipes.md#recetario), and the packaging environment variables reference in [Client Settings](reference-client.md#cliente).
+This automation can be implemented with tools such as **GitLab CI** or **GitHub Actions**. You have a complete `.gitlab-ci.yml` and `Dockerfile` recipe for migasfree v5 in the Recipes, and the packaging environment variables reference in Client Settings.
 
-In real production environments—such as the Zaragoza City Council or the [Vitalinux](https://docs.vitalinux.educa.aragon.es/info/) project—this automated cycle works connected directly to the issue tracker:
+In real production environments (such as the Zaragoza City Council or the [Vitalinux](https://docs.vitalinux.educa.aragon.es/info/) project) this automated cycle works connected directly to the issue tracker:
 
-![Real change request ticket in Vitalinux's Redmine support system](_static/chapter07/vitalinux-support.png)
-
- **A change request in Vitalinux using Redmine**
-
-The image shows a **real request** to [Vitalinux Support](https://soporte.vitalinux.educa.aragon.es/projects/vitallinux-dga-soporte) with its tracking and resolution via CI/CD. In this specific case, a desktop wallpaper change was requested for all computers at the Tenerías Early Childhood and Primary School in Zaragoza so it would appear only between November 24 and 29. The [change](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias/-/commit/3b16cec8e46a1fa0e54d4a4a57fdeb85c5451e26) requested by Daniel was made to the [vx-dga-l-conf-centro-ceiptenerias](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias) package and tagged as version `1.0-18` on November 20, 2024 by Arturo. Upon tagging it, [CI/CD](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias/-/blob/1.0-18/.gitlab-ci.yml) automatically built the package for both `vitalinux18` and `vitalinux3x`, releasing them into the `repo-ceip-tenerias-zaragoza` deployments. You can view the GitLab jobs [here](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias/-/pipelines/3729).
+The image shows a **real request** to [Vitalinux Support](https://soporte.vitalinux.educa.aragon.es/projects/vitallinux-dga-soporte) with its tracking and resolution using CI/CD. In this specific case, a change was requested to the desktop wallpaper of the computers at the Tenerías Early Childhood and Primary School in Zaragoza between November 24 and 29. Daniel proposed the [change](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias/-/commit/3b16cec8e46a1fa0e54d4a4a57fdeb85c5451e26) to the [vx-dga-l-conf-centro-ceiptenerias](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias) package, and on November 20, 2024, Arturo tagged it as version `1.0-18`. Upon tagging it, the [CI/CD](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias/-/blob/1.0-18/.gitlab-ci.yml) automatically built the packages for `vitalinux18` and `vitalinux3x`, and released them into the `repo-ceip-tenerias-zaragoza` deployments. You can view the GitLab jobs [here](https://gitlab.vitalinux.educa.aragon.es/vitalinux-devops/vx-dga-l-conf-centro-ceiptenerias/-/pipelines/3729).
 
 Arturo **focused exclusively** on modifying the package files, tagging the new SCI version, and logging it in the change request. The rest happened automatically thanks to CI/CD and migasfree. If you want to explore other Vitalinux packages, follow this [link](https://gitlab.vitalinux.educa.aragon.es/explore).
 
-\\newpage
+Although I am friends with the Vitalinux technicians, I do not know all their processes from the inside. I was able to walk through this case step by step because their CI/CD is public (a real example of transparency in government).
 
-## Methodology
+### Methodology
 
 Once you understand packaging and distribution, it pays to always follow the same order in three separate steps and avoid mixing problems: at each stage, focus only on the current task and forget about the rest.
 
 1. **Solve it first on a test machine**: On a virtual machine, figure out which files need to be modified or which commands work until you verify the change behaves as expected. At this stage, forget about packages and migasfree.
 2. **Put it in a package**: Once you know exactly what works, focus solely on packaging those files and scripts so they install cleanly and unattended without errors.
-3. **Decide who gets it and when**: With the package uploaded to the server, focus on choosing which computers should receive it (attributes) and on which date or time window (schedule).
+3. **Decide who gets it and when**: With the package uploaded to the server, focus on choosing which computers should receive it (attributes) and on which days (schedule).
 
 Separating the work like this saves you headaches if you administer the fleet on your own, and lets you divide tasks cleanly when working as a team:
 
-* **OS and application specialists**: Focus on local research, diagnosing issues, and designing solutions.
-* **Packagers**: Specialize in automating, building, and integrating solutions into standard packages.
-* **Release managers / Server administrators**: Manage rollout strategies, pilot testing, and progressive fleet deployments.
+- **OS and application specialists**: Focus on local research, diagnosing issues, and designing solutions.
+- **Packagers**: Specialize in automating, building, and integrating solutions into standard packages.
+- **Release managers / Server administrators**: Manage rollout strategies, pilot testing, and progressive fleet deployments.
 
-## Conclusion
+### Conclusion
 
-Although **packaging SCIs** requires an initial effort, the benefits you gain more than justify using this approach:
+Although **packaging SCIs** takes some upfront effort, the payoff more than makes up for it: you get more stable systems, real control over every change, and much faster troubleshooting.
 
-* You will have more stable systems.
-* It allows you to track and control changes systematically.
-* And you will significantly improve incident resolution times.
+Wrapping each adjustment into a package brings clear benefits: everything lives in a single artifact you can test before deployment, distribute securely, and roll back if something goes wrong, preserving integrity against unexpected changes. The only tradeoff is the extra time up front to build the package structure; fortunately, artificial intelligence now cuts that task down greatly by generating the skeleton and scripts in seconds.
 
-### Benefits of Creating Configuration Packages
-
-* Configuration remains encapsulated.
-* Configurations can be easily rolled back.
-* Facilitates pre-deployment testing.
-* Facilitates secure configuration distribution.
-* Provides integrity against configuration drift and change.
-
-### Disadvantages of Configuration Packaging
-
-* Requires higher initial effort than quick scripting, as packaging rules and standards must be followed.
-
-### Benefits of Using migasfree
-
-Using *migasfree* for *Release Management* enables you to:
-
-* Control who receives changes and from what moment.
-* Maintain centralized auditing:
-  * Computer inventory.
-    * Hardware.
-    * Software (current and historical).
-  * Change inventory.
-  * and several other capabilities that will be unveiled in subsequent chapters.
+With **migasfree** handling releases, you decide which computers receive each change and starting on which day. You also get hardware inventory, current and historical software, and the change log all in one place (plus a few more things we will explore in the coming chapters).
 
 In this chapter we performed the entire process manually on purpose: building the package, modifying it, uploading it to the server, and releasing it. Understanding these mechanical steps without abstracting them away from the start is essential to grasping what happens behind the scenes and prepares you for the jump to CI/CD automation we just saw.
 
@@ -2033,7 +2081,6 @@ With the packaging cycle mastered, in the next chapter we will examine how clien
 ## Evolution
 
 > > Freedom is not the ability to choose from among a few imposed options, but rather having control over your own life.
-
 > > — Richard Stallman.
 
 In the previous chapter, we put into practice the fundamentals of Software Configuration Management (SCM) by creating and deploying our first configuration package: acme-test-files.
@@ -2051,7 +2098,7 @@ All commands in this chapter will be executed in the `VM-001` virtual machine as
 
 ### Investigating migasfree-client
 
-Let us first inspect the migasfree client configuration file in `/etc/migasfree.conf`:
+First, take a look at the migasfree client configuration file on `VM-001`:
 
 ```bash
 less /etc/migasfree.conf
@@ -2064,9 +2111,9 @@ Project = FWM
 Server = migasfree.acme.com
 ```
 
-We see that only the project and server are configured.
+You will see that only the project and the server are configured.
 
-Now let us see which package owns this file:
+Now check which package owns this file:
 
 ```bash
 dpkg-query -S /etc/migasfree.conf
@@ -2076,7 +2123,7 @@ dpkg-query -S /etc/migasfree.conf
 dpkg-query: no path found matching pattern /etc/migasfree.conf
 ```
 
-No package installed it; it was created on the fly during the manual configuration process in Chapter 5.
+No package installed it: it was created on the fly during the MGI build using the `migasfree conf` command we saw in Chapter 5.
 
 > #### NOTE
 > **How does dpkg-query respond when a file does belong to a package?**
@@ -2090,14 +2137,14 @@ adduser: /etc/adduser.conf
 > This indicates that `/etc/adduser.conf` belongs to package adduser.
 > Conversely, returning the message `no path found matching pattern` confirms that the file is not managed by the packaging system, leaving it exposed to overwriting or accidental modification without auditability.
 
-Next, we will configure this file using Debian packaging.
+Next, we are going to manage this file with a package. That way, you will control its versions, audit who touched each setting and when, and distribute changes centrally and with full integrity across the entire fleet.
 
 > #### NOTE
 > In version 4 of migasfree-client, `/etc/migasfree.conf` did belong to the package `migasfree-client`. However, from version 5 onwards, this file is not included in the package in order to facilitate its customization via dedicated corporate packages.
 
 ### acme-migasfree-client
 
-Just as you did with `acme-test-files` in Chapter 7, you can use the example package `acme-migasfree-client` available in the repository.
+Just like you did with `acme-test-files` in Chapter 7, you can use the template package source to adapt the migasfree client.
 
 In the `VM-001` virtual machine, navigate to the `~/fun-with-migasfree-examples` directory.
 
@@ -2105,6 +2152,7 @@ In the `VM-001` virtual machine, navigate to the `~/fun-with-migasfree-examples`
 > > If you have not downloaded fun-with-migasfree-examples yet, execute the following command:
 
 ```bash
+cd ~
 wget https://github.com/migasfree/fun-with-migasfree-examples/archive/master.zip
 unzip master.zip
 cd fun-with-migasfree-examples-master
@@ -2135,16 +2183,16 @@ As you saw in Chapter 7 (Packaging), the `debian/` directory gathers the package
 
 #### Scripts
 
-Now inspect the `postinst` and `prerm` maintainer scripts. Their names indicate when they execute during the package lifecycle:
+Take a look at the `postinst` and `prerm` scripts. Their names tell us when the package management system runs them.
 
-- `postinst` immediately after package installation.
-- `prerm` immediately before package removal.
+- `postinst` immediately after installing the package.
+- `prerm` just before removing it.
 
-Now inspect the contents of `postinst` and `prerm` inside `debian/`; this is where `dpkg-divert` is called to perform a **file diversion**:
+Now review the contents of both in `debian/`; that is where `dpkg-divert` is called to perform a **file diversion**:
 
 ```bash
-# Fragmento relevante de debian/postinst
 #!/bin/sh
+# Fragmento relevante de debian/postinst
 set -e
 
 case "$1" in
@@ -2162,8 +2210,8 @@ exit 0
 ```
 
 ```bash
-# Fragmento relevante de debian/prerm
 #!/bin/sh
+# Fragmento relevante de debian/prerm
 set -e
 
 case "$1" in
@@ -2191,7 +2239,7 @@ This makes `dpkg-divert` the **perfect coexistence mechanism**:
 - It ensures that our corporate customizations are never overwritten during operating system upgrades.
 - If we uninstall the corporate package in the future, the `prerm` script removes the diversion, cleanly restoring the original configuration file.
 
-Thus, the configuration file `/etc/migasfree.conf` becomes governed exclusively by our corporate package.
+Thus, the configuration file `/etc/migasfree.conf` will be managed by our `acme-migasfree-client` package. Every time we want to modify a migasfree client setting, we will do so through the `usr/share/divert/etc/migasfree.conf` file in the package.
 
 > #### NOTE
 > **A universal pattern for any application**: The packaging and diversion technique demonstrated here with `migasfree-client` applies identically to any other software configuration (Apache, SSH, LibreOffice, GIMP, pam.d, etc.).
@@ -2227,13 +2275,13 @@ With this, you will have a package that configures the migasfree client for your
 sudo apt install ../acme-migasfree-client_1.0_all.deb
 ```
 
-Notice that upon installing the package, you are notified that the diversion is added.
+Notice that when installing the package, `dpkg` warns you that it has added the diversion for `/etc/migasfree.conf`.
 
 ```text
 Adding 'diversion of /etc/migasfree.conf to /etc/migasfree.conf.orig by acme-migasfree-client'
 ```
 
-Verify that the `Server` and `Project` settings are correct.
+Now verify that the `Server` and `Project` settings are correct.
 
 ```bash
 cat /etc/migasfree.conf
@@ -2250,17 +2298,17 @@ diversion by acme-migasfree-client from: /etc/migasfree.conf
 diversion by acme-migasfree-client to: /etc/migasfree.conf.orig
 ```
 
-Upload the package to our migasfree server to make it available for deployment:
+Upload the package to your migasfree server to have it available and release it to all computers in the `FWM` project.
 
 ```bash
-sudo migasfree upload -f acme-migasfree-client_1.0_all.deb
+sudo migasfree upload -f ../acme-migasfree-client_1.0_all.deb
 ```
 
 - Enter the username and password for the migasfree web console.
 - Project: FWM
 - Store: acme
 
-### Deployment (Packaging)
+### Deployment (Evolution)
 
 We will now instruct the system that all computers in the **FWM** project must install the `acme-migasfree-client` package.
 
@@ -2268,7 +2316,7 @@ Navigate to **Release > Deployments** in the migasfree web console. Edit the dep
 
 Add package `acme-migasfree-client_1.0_all.deb` to available packages.
 
-In packages to install, add the package name `acme-migasfree-client`.
+Under packages to install, add the name `acme-migasfree-client`.
 
 Save the changes.
 
@@ -2284,20 +2332,20 @@ In the output you will see that migasfree automatically downloads and installs `
 
 ### Continuous Evolution
 
-At this point, we have created a new corporate configuration and deployed it to machines in production.
+We now have the new corporate configuration created and assigned on the migasfree server. How does this change roll out across the organization over time?
 
 migasfree resolves this challenge through a **two-speed continuous evolution architecture**:
 
 1. **Fast speed: Dynamic live evolution (migasfree)** Production machines receive packages, updates, and configuration adjustments on the fly via client synchronization, without requiring reinstallation.
 2. **Consolidation speed: Cold baseline evolution (MGI + MCS)** Over time, accumulating too many post-deployment packages on a base master image increases installation time on new machines.
 
-   To prevent this degradation, the administrator periodically consolidates successful deployments directly into the base template (`project-templates`), creating a new release in MGI (e.g., Release 1.1).
+   To prevent this degradation, the administrator periodically consolidates the changes by creating a **new version of the Master Image (Release 1.1)** using the provisioning process we saw in Chapter 6.
 
 When promoting **Release 1.1** in MGI from the web console under **Master Images > Releases**, newly provisioned machines cloned with MCS will already incorporate all updates natively.
 
 This circular workflow closes the Software Configuration Management lifecycle: fast agile evolution on the fleet via migasfree, consolidated periodically into the master baseline via MGI.
 
-### Summary (Packaging)
+### Summary (Evolution)
 
 You now know how to protect corporate files with `dpkg-divert` so official updates never overwrite them, distribute those changes with `migasfree upload`, and decide when to fold accumulated updates into a new Golden Image (MGI) so new computers start up to date.
 
@@ -2305,19 +2353,19 @@ That completes **Part II (Getting Started)**: your lab is up and running and you
 
 ## III. Administration
 
-After establishing the theoretical foundations of SCM in Part I and deploying a laboratory environment in Part II, you now have the necessary basis and a clear vision of migasfree. The time has come to make the leap into the operational arena. In this third part, we will focus entirely on the **how**: we will explore in depth the operation, administration, and daily use of the system in real production scenarios.
+After covering the basics of SCM in Part I and setting up a lab in Part II, you already know how migasfree works at a high level. Now it is time to move into operations. In this third part we focus on the **how**: how it works inside, how to administer it, and how to use it every day in a real environment.
 
-> **NOTE:** **Scaling up: from laboratory to real architecture**
+> **NOTE:** **Scaling up: from the lab to a real server**
 
-In Part II we used a simplified test environment so that you could experiment immediately. From this point on, we leave the simplifications behind: we will delve into the formal architecture of migasfree v5 governed by microservices, mTLS cryptographic security, robust relational databases, and orchestration with Docker Swarm. Buckle up, because we are entering a whole new dimension.
+In Part II we used a simplified test environment so you could experiment from minute one. From here on, we look at the full migasfree v5 architecture: microservices, mTLS certificates, PostgreSQL, and orchestration with Docker Swarm.
 
-We will start by examining the server architecture and the infrastructure orchestration with Docker Swarm (`migasfree-swarm`), analyzing in detail the services that make up the migasfree v5 *stack* (proxy, core, manager, database, datastore, PMS, tunnels, etc.).
+We will start with the server architecture and its orchestration with Docker Swarm (`migasfree-swarm`), and walk one by one through the services that make up the migasfree v5 *stack* (proxy, core, manager, database, datastore, PMS, tunnels, etc.).
 
-Before diving into the details, remember that this step marks the definitive transition from the experimental lab to a robust production infrastructure, where each component must be operated and monitored using best practices.
+Here the goal is no longer just testing isolated concepts: every component is part of a service that needs to be operated and monitored with care.
 
-Next, we will delve into the heart of centralized management: the administration web console. You will learn to model configuration through attributes, singularities, and formulas, to govern peripherals and printers, and to structure projects, repositories, and declarative deployment policies. You will complete the modeling by defining the base system with **Master Images** (MGI) and their build engines.
+Next, we look at the web administration console: how to model configuration using attributes, singularities, and formulas, how to manage peripherals and printers, and how to structure projects, stores, and deployment policies. We wrap up that modeling by defining the base system with **Master Images** (MGI) and their build engines.
 
-From the client machines’ perspective, we will break down the components that make client convergence possible: the `migasfree-client` synchronization engine, secure remote access through `migasfree-agent`, and the self-service catalog for the end user with `migasfree-play`. Likewise, we will address the management of heterogeneous client groups by integrating the Windows environment (with `windows-package-tool` and `lshw-windows-emulator`) and the massive deployment of the base system with the **MCS** cloning system.
+On the client side, we review the pieces that close the loop on each computer: the `migasfree-client` synchronization engine, secure remote access via `migasfree-agent`, and the self-service catalog for users with `migasfree-play`. We also see how to fit Windows computers into the mix (with `windows-package-tool` and `lshw-windows-emulator`) and how to clone the base system at scale with **MCS**.
 
 To make reading easier, the content is divided into **three blocks** of topics:
 
@@ -2325,9 +2373,9 @@ To make reading easier, the content is divided into **three blocks** of topics:
 - **B. Modeling**: web administration console and declarative configuration modeling.
 - **C. Client**: workstations, heterogeneous fleet management, and mass provisioning of the base system.
 
-This **Administration** part is conceived as your continuous reference manual. I suggest approaching it with patience and the console open: proceed step by step, experiment with each concept, and you will master the platform, making migasfree the automation engine of your organization.
+Treat this **Administration** part as a reference manual. If you can, read it with the console open: go step by step and try each concept as you go.
 
-Go ahead, make yourself at home!
+Let’s get started!
 
 ## A. Server
 
@@ -2336,9 +2384,9 @@ You have left the lab behind and are now stepping into the real **server infrast
 Across two chapters you will explore the formal architecture of migasfree v5 and the mechanisms that keep it running:
 
 - Chapter 9 (Infrastructure): orchestration with **Docker Swarm**, HTTPS and mTLS certificate management, and service lifecycle governance using the `migasfree-swarm` tool.
-- Chapter 10 (Stack): a monograph on the services comprising the migasfree v5 stack (proxy, core, manager, database, datastore, PMS, tunnels, etc.), detailing their ports, administration consoles, and diagnostic techniques.
+- Chapter 10 (Stack): the detailed walkthrough of the services that make up the migasfree v5 *stack* (proxy, core, manager, database, datastore, PMS, tunnels, etc.), organized into its three main workflows and its five functional planes.
 
-By the end of this block, you will understand how each piece fits into the cluster and the role it plays in the lifecycle of packages and configurations. With that foundation in place, we can proceed to the next phase: the command center where the entire organization is modeled and governed.
+By the end of this block, you will understand how each piece fits into the cluster and the role it plays in the lifecycle of packages and configurations. With that foundation in place, we can proceed to the next phase: the command center where the entire organization is modeled and managed.
 
 ## Infrastructure
 
@@ -2347,7 +2395,7 @@ By the end of this block, you will understand how each piece fits into the clust
 
 After laying down the SCM foundations in Part I and building the lab, creating packages, and testing the change cycle in Part II, it is time to dive into the **server infrastructure** in production. Reflecting its own evolution, version 5 of migasfree adopts a containerized architecture built on **Docker Swarm**, managed from the command line with `migasfree-swarm`.
 
-In this chapter you will examine the overall architecture of the migasfree server, how Docker Swarm orchestration works, HTTPS certificate and mutual TLS (mTLS) management, and how to use the migasfree-swarm tool to govern the service lifecycle.
+In this chapter you will examine the overall architecture of the migasfree server, how Docker Swarm orchestration works, HTTPS certificate and mutual TLS (mTLS) management, and how to use the migasfree-swarm tool to manage the service lifecycle.
 
 ### Docker Swarm
 
@@ -2366,16 +2414,17 @@ The migasfree suite adopts Docker Swarm in version 5 precisely for that practica
 
 #### Docker Swarm vs. Kubernetes
 
-Choosing an orchestrator always involves a trade-off between platform capabilities and operational cost. It is worth looking honestly at what you gain and what you give up by adopting **Docker Swarm** instead of **Kubernetes** in a corporate SCM infrastructure:
+Choosing an orchestrator always involves a trade-off between platform capabilities and operational cost. It is worth looking honestly at what you gain and what you give up by adopting **Docker Swarm** instead of **Docker Compose** and **Kubernetes** in a corporate SCM infrastructure:
 
-| Criterion                            | Docker Swarm (migasfree v5)                                                                                                                                 | Kubernetes                                                                                                                                |
-|--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| **Team and learning curve**          | Designed for 1–5 generalist system administrators; native Compose syntax and an operational deployment in minutes.                                          | Usually requires dedicated staff just to maintain the platform and learn many new moving parts.                                           |
-| **Resource consumption**             | Very lightweight; ideal for *on-premise* servers with modest CPU and RAM.                                                                                   | Consumes significantly more CPU and RAM just to keep its own internal management, networking, and storage services running.               |
-| **Advanced capabilities and limits** | Does not automatically add or remove replicas based on CPU load, nor does it offer fine-grained internal firewalls between containers or custom extensions. | The standard in major public clouds (AWS, Google Cloud, Azure), featuring demand-based autoscaling and a massive ecosystem of extensions. |
-| **Long-term maintenance**            | Simple, predictable updates managed through `migasfree-swarm`.                                                                                              | Frequent API version churn and cluster upgrades every few months.                                                                         |
+| Criterion                            | Docker Compose                                                                            | Docker Swarm (migasfree v5)                                                                                                            | Kubernetes                                                                                                                  |
+|--------------------------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| **Team and learning curve**          | Minimal; ideal for quick labs or a single server.                                         | Designed for 1–5 generalist system administrators; native Compose syntax and an operational deployment in minutes.                     | Usually requires dedicated staff just to maintain the platform and learn many new moving parts.                             |
+| **Scaling and high availability**    | Single node only (no native *failover* or distributed replicas; relies on hypervisor HA). | Multi-node replicas, *overlay* networks, built-in load balancing, and integrated secrets.                                              | Maximum (demand-based autoscaling, *Ingress*, and the Helm/operator ecosystem).                                             |
+| **Resource consumption**             | Minimal (just the Docker engine).                                                         | Very lightweight; ideal for *on-premise* servers with modest CPU and RAM.                                                              | Consumes significantly more CPU and RAM just to keep its own internal management, networking, and storage services running. |
+| **Advanced capabilities and limits** | Designed for simple local deployments without distributed management.                     | Does not automatically add or remove replicas based on CPU load, nor does it offer fine-grained internal firewalls between containers. | The standard in major public clouds (AWS, Google Cloud, Azure), featuring autoscaling and a huge catalog of extensions.     |
+| **Long-term maintenance**            | Manual, server by server.                                                                 | Simple, predictable updates managed through `migasfree-swarm`.                                                                         | Frequent API version churn and cluster upgrades every few months.                                                           |
 
-A workstation management platform does not need to spin up hundreds of disposable services every minute; it needs to keep a stable set of containers running for years with the lowest possible maintenance effort. That is why migasfree v5 bets on Docker Swarm. Keep one detail in mind, though: if your organization already runs everything on Kubernetes with a dedicated team, you will keep migasfree separate on its own server or Docker Swarm cluster.
+A workstation management platform does not need to spin up hundreds of disposable services every minute; it needs to keep a stable set of containers running for years with the lowest possible maintenance effort. That is why migasfree v5 bets on Docker Swarm, overcoming the single-node limitations of Docker Compose without taking on the operational overhead of Kubernetes. Even if your organization already runs its business applications on Kubernetes with a dedicated team, maintaining a dedicated Swarm cluster for migasfree provides a key practical advantage: **operational isolation at minimal cost**. The workstation control plane does not share its fate or upgrade cycle with the rest of your applications, allowing you to update or recover migasfree with complete autonomy.
 
 ### migasfree Cluster
 
@@ -2394,7 +2443,7 @@ In a multi-server deployment, the cluster typically has one *Manager* node and s
 - **Worker** nodes do the heavy lifting and you can add more as your fleet grows: they run the web, repository, and background task services (such as `core`, `public`, `worker`, `pms`, or `tunnel`), as well as the ingress `proxy` and database replicas.
 - The **Manager** node coordinates the cluster and hosts the fixed control and shared-memory components (`manager`, `portainer`, and Redis/`datastore`).
 
-With this same design you can start on a single server (as in the Chapter 5 lab) and add *Worker* nodes later without reinstalling anything. In Chapter 20, we will look at sizing this topology, mounting shared NFS storage, and hardening perimeter load balancing in production; next, in the following chapter, we will examine exactly what each service in the *stack* does.
+With this same design you can start on a single server (as in the Chapter 5 lab) and add *Worker* nodes later without reinstalling anything. In Chapter 20, we will look at sizing this topology, mounting shared NFS storage, and hardening perimeter load balancing in production; now, in the next chapter, we will see what each service in the *stack* actually does.
 
 > **NOTE:** In the current suite version, the cluster topology supports single-node deployments for small-to-medium environments and multi-node clusters sharing an NFS storage backend for large enterprises.
 > **WARNING:** **Single point of failure (SPOF) and Raft quorum in true high availability:**
@@ -2406,13 +2455,13 @@ Since migasfree v5 currently operates with **a single Manager node**, here is wh
 - **If a Worker node goes down**: nothing serious happens; Swarm detects the outage and brings its containers up on another available *Worker*.
 - **If the Manager node goes down**: the services pinned to it (Redis/`datastore` and the administration consoles) stop working, and Swarm can no longer launch or reschedule new containers, although those already running on the *Workers* will keep running for a while.
 
-As a practical mitigation, host the *Manager* on a high-availability hypervisor cluster (such as Proxmox or VMware with automatic restart), separate PostgreSQL using Pgpool-II or an external server (Ch. 20), and keep verified backups of `cluster.conf`, database dumps, and the NFS share to rebuild the *Manager* in minutes (Ch. 21).
+As a practical mitigation, host the *Manager* on a high-availability hypervisor cluster (such as Proxmox or VMware with automatic restart), separate PostgreSQL using Pgpool-II or an external server (Chapter 20), and keep verified backups of `cluster.conf`, database dumps, and the NFS share to rebuild the *Manager* in minutes (Chapter 21).
 
 ### migasfree-swarm (Infrastructure)
 
-Cluster lifecycle administration, stack deployments, SSL/TLS certificate issuing, and backup routines are unified under the CLI tool `migasfree-swarm`.
+The entire lifecycle of the cluster (deployments, stacks, and maintenance) is controlled from a single tool: `migasfree-swarm`.
 
-Invoking the command with `--help` displays the complete operational menu:
+Run `--help` to see the full list of available commands:
 
 ```bash
 sudo migasfree-swarm --help
@@ -2444,12 +2493,12 @@ Available commands:
   info                   Show cluster and stack information
 ```
 
-These commands are operationally structured into four main areas:
+These commands are organized into four work blocks:
 
-- **Deployment and Lifecycle**: Commands such as `deploy`, `undeploy`, `status`, and `restart` to govern stack runtime state.
-- **Security and Consoles**: Commands such as `consoles-dev`, `consoles-pro`, `admin-url`, and `credentials` to manage administrative access, diagnostic portals, and mTLS certificates.
-- **Topology Management**: Subcommands such as `join-worker`, `leave-worker`, and node scaling routines.
-- **Maintenance and Backup**: Commands such as `backup`, `restore`, `pull`, and `prune`.
+- **Deployment and lifecycle**: `deploy`, `undeploy`, and `redeploy` manage the operational state of the services in the stack (without an argument, `redeploy` runs `undeploy + deploy` for the entire stack; with a specific service, it performs a zero-downtime rolling update).
+- **Security and consoles**: `consoles-dev`, `consoles-pro`, `secret`, and `url-admin-certificate` control the exposure of management interfaces and the issuance of secure access certificates.
+- **Topology management**: `join-worker`, `leave`, and `info` make it easy to add nodes, leave cleanly, and monitor cluster health.
+- **Maintenance and backup**: `backup` and `restore` simplify data dumps and recovery, while `config`, `pull`, and `prune` cover global configuration, image downloads, and resource cleanup.
 
 #### Cluster Storage Configuration
 
@@ -2459,7 +2508,7 @@ Before deploying services for the first time, you must define the persistence ba
 sudo migasfree-swarm config
 ```
 
-This interactive command generates the global cluster configuration file (`cluster.conf`) where storage types, server FQDNs, and stack parameters are stored.
+This interactive command generates the global configuration file `/etc/migasfree-swarm/cluster.conf` and defines whether the shared volume `migasfree-swarm` will operate locally on the host or connected to an NFS server (in which case it will ask you for the IP, export path, and port).
 
 > #### NOTE
 > **Coming from a migasfree v4 installation?** If you are migrating a legacy server, once the v5 stack is deployed and running you can import your database and stores by cloning `migasfree-swarm` on the *Manager* node (`migration/` directory) and following the procedure detailed in Chapter 21.
@@ -2506,45 +2555,13 @@ This output provides a consolidated overview divided into two functional section
 
 #### Service Upgrades and Redeployment
 
-One key advantage of the clustering model is updating services without interrupting ongoing client operations:
+One of the advantages of the cluster model is being able to update a specific service (for example, `core` or `manager`) without stopping the entire server or cutting off user access:
 
 ```bash
 sudo migasfree-swarm redeploy core
 ```
 
-Docker Swarm will perform a rolling update, transparently replacing old instances with new ones.
-
-#### mTLS Administration
-
-Mutual TLS (mTLS) authentication is an advanced security mechanism where both client and server authenticate each other via digital X.509 certificates.
-
-In the migasfree v5 architecture, mTLS protects administrative web consoles and sensitive REST APIs against unauthorized access, even in hostile network environments.
-
-```bash
-sudo migasfree-swarm redeploy
-```
-
-With mTLS active, issuing an administrator certificate requires no external CA tools:
-
-```bash
-sudo migasfree-swarm url-admin-certificate
-```
-
-When executing this command on the *Manager* node, the interactive wizard will request:
-
-1. **Stack**: Name of the cluster stack (for instance, `pro`).
-2. **User**: Name or *Common Name* (CN) of the administrative user (e.g., `alberto`).
-3. **Validity**: Certificate validity period in days (default: 7305 days).
-
-After entering these parameters, the tool generates a secure one-time download URL:
-
-```text
-{
-  "url": "https://migasfree.dominio.org/manager/v1/public/mtls/admin-requests/a1b2c3d4..."
-}
-```
-
-This URL must be provided to the administrator user so they can open it in their web browser. Once there, they can download their personal digital certificate and import it into the browser, after which the token is automatically invalidated. In Chapter 20, we will review recommendations on validity periods, revocation, and the mTLS threat model in production.
+Docker Swarm will perform a rolling update (rolling update), transparently replacing the old instances with the new ones. By contrast, running `sudo migasfree-swarm redeploy` **without an argument** performs a full `undeploy + deploy` of the entire stack (required when modifying global settings in `stack.conf` such as `MTLS` or `HTTPSMODE`), which entails a brief downtime while the containers are recreated.
 
 #### Credentials and User Management
 
@@ -2564,7 +2581,7 @@ To grant access to additional administrators, helpdesk technicians, or automated
 
 #### Pull and Prune
 
-Managing local storage across cluster nodes is kept tidy via dedicated maintenance routines:
+It is good practice to monitor local storage on each node so that the cluster remains stable over the long term:
 
 - **Proactive Image Pulling**: Pre-download container images across all nodes before performing upgrades by executing `migasfree-swarm pull`.
 
@@ -2578,21 +2595,6 @@ Managing local storage across cluster nodes is kept tidy via dedicated maintenan
   sudo migasfree-swarm prune
   ```
 
-#### Server HTTPS Certificates
-
-The `proxy` service acts as the secure cluster gateway, terminating TLS on port 443.
-
-Two operational modes are supported depending on organizational requirements:
-
-- **Manual or self-signed (`manual`)**: Default mode. If you do not provide your own certificate, the system automatically generates a self-signed TLS certificate on startup (useful for development and testing environments). In production with a corporate CA or commercial certificate, simply place the unified PEM file (combining the server certificate, intermediate chain, and private key) in the volume path `/var/lib/docker/volumes/migasfree-swarm/_data/certificates/${STACK}/server/${FQDN}.pem` with `600` permissions.
-- **Automated Let’s Encrypt (`auto`)**: Recommended for environments with a public domain name and direct Internet access on ports 80/443.
-
-To apply any change to the HTTPS certificate mode, edit the `stack.conf` file and redeploy the stack (Server Settings and Chapter 20):
-
-```bash
-sudo migasfree-swarm redeploy
-```
-
 #### Safe Infrastructure Shutdown
 
 If you ever need to stop the entire stack while ensuring database consistency and preventing data corruption:
@@ -2600,6 +2602,92 @@ If you ever need to stop the entire stack while ensuring database consistency an
 ```bash
 sudo migasfree-swarm undeploy
 ```
+
+### Certificates
+
+When deploying migasfree v5, it is very common to wonder how many certificates are involved and what each one is for. The confusion comes from the fact that, although the cluster generates a **single internal CA**, in production there are **two separate cryptographic roles**:
+
+1. **Server TLS certificate** (port 443), stored at:
+
+   ```text
+   /var/lib/docker/volumes/migasfree-swarm/_data/certificates/${STACK}/server/${FQDN}.pem
+   ```
+
+   It identifies the **server** to browsers, clients, scripts, and external tools.
+
+2. **Internal mTLS CA**, stored at:
+
+   ```text
+   /var/lib/docker/volumes/migasfree-swarm/_data/certificates/${STACK}/ca/ca.crt
+   ```
+
+   It identifies **client machines** and **administrators** to the server.
+
+When you use the lab’s **self-signed** mode, that same internal mTLS CA signs **both**: the server TLS certificate and the mTLS certificates. As soon as you move to production with Let’s Encrypt (via `certbot`), a commercial certificate, or a corporate CA, you only replace the server TLS certificate, while the internal mTLS CA continues handling client and administrator certificates exclusively.
+
+> **IMPORTANT:** **Independence between the two:** You can renew or change the server TLS certificate—for example, moving from self-signed to Let’s Encrypt or a corporate certificate—without affecting the internal mTLS CA. Machines will keep authenticating normally without having to re-register them.
+
+On the other hand, if you lose or rotate the internal mTLS CA, you will have to reissue the mTLS certificates for all machines and administrators—a costly task if you already have a large fleet in production.
+
+#### Server TLS Certificate (`HTTPSMODE`)
+
+The `proxy` service (HAProxy) acts as the secure entry point to the cluster, encrypting all HTTPS traffic on port 443. Its certificate policy is configured through the `HTTPSMODE` parameter in `stack.conf` (accessible from the Datashare console).
+
+You have three strategies depending on your environment:
+
+- **Self-signed (`HTTPSMODE=’manual’` without your own certificate)**: This is the default mode on first startup, intended for labs (like the one in Chapter 5) or isolated networks without Internet access. The server signs the server TLS certificate with its **internal mTLS CA** (published as `ca-<FQDN>.crt`). Since no operating system knows this CA out of the box, you must install that certificate in the machines’ trust store to avoid browser security warnings and client trust failures.
+- **Let’s Encrypt (`HTTPSMODE=’auto’`)**: The recommended option for production when the server has a public FQDN and port 80 (HTTP) reachable from the Internet. The `certbot` service requests and renews the certificate automatically using the ACME HTTP-01 challenge. Because it is signed by a recognized public authority, you do **not** need to distribute any CA certificate to clients.
+- **Others — Corporate CA or commercial certificate (`HTTPSMODE=’manual’` with your own file)**: If your organization has an internal PKI (such as *Active Directory Certificate Services* or HashiCorp Vault) or you have purchased a commercial certificate, HAProxy needs everything in a single unified PEM file. Build the file in the proper order (server certificate first, followed by the intermediate chain in ascending order, and the private key at the end) and set `600` permissions on it:
+
+  ```bash
+  cat server.crt intermediate.crt server.key > \
+    /var/lib/docker/volumes/migasfree-swarm/_data/certificates/${STACK}/server/${FQDN}.pem
+  chmod 600 \
+    /var/lib/docker/volumes/migasfree-swarm/_data/certificates/${STACK}/server/${FQDN}.pem
+  ```
+
+  With a commercial certificate, browsers and operating systems will trust it by default; with an internal corporate CA, having that CA installed on your fleet’s machines will be enough (which is standard if you already manage internal certificates).
+
+After changing `HTTPSMODE` or replacing the PEM file in `stack.conf`, redeploy the stack to apply the change:
+
+```bash
+sudo migasfree-swarm redeploy
+```
+
+#### Internal mTLS CA
+
+With Mutual TLS (mTLS), trust works in both directions: it is not enough for the client to verify the server; the server also requires the client to present a certificate issued by the **internal mTLS CA** (managed by the `manager` service).
+
+For this to work, **you do not need to import any CA into the clients’ operating system trust store**: the server checks client certificates against its own local `ca.crt`; the machine simply presents its own certificate when connecting.
+
+This internal mTLS CA issues two types of certificates:
+
+- **Machine certificates**: each computer automatically receives its own upon registration (stored in `/var/migasfree-client/mtls/<servidor>/` on GNU/Linux and `%PROGRAMDATA%\migasfree-client\mtls\` on Windows). Both `migasfree-client` and `migasfree-agent` use it to identify themselves to the server on every sync or remote tunnel.
+- **Administrator certificates**: protect browser access to the web console and restricted APIs by requiring a personal certificate.
+
+By default, `MTLS` is set to `'False'` in `stack.conf` (to enforce administrator certificates in production, change it to `'True'` and run `sudo migasfree-swarm redeploy`).
+
+With `MTLS='True'`, issuing an administrator certificate does not require wrestling with OpenSSL by hand; `migasfree-swarm` generates a single-use download link:
+
+```bash
+sudo migasfree-swarm url-admin-certificate
+```
+
+The *Manager* node wizard will ask for three details:
+
+1. **Stack**: cluster stack name (for example, `pro`).
+2. **User**: administrator’s username or *Common Name* (CN) (for example, `alberto`).
+3. **Validity**: certificate validity period in days (default: 7305 days).
+
+When finished, it will display a URL with the assigned token:
+
+```text
+{
+  "url": "https://migasfree.dominio.org/manager/v1/public/mtls/admin-requests/a1b2c3d4..."
+}
+```
+
+Send that URL to the administrator so they can open it in their browser, download their personal certificate, and import it; once used, the link is invalidated. In Chapter 20, we will cover validity tuning, certificate revocation, and protecting the internal mTLS CA in production.
 
 ### Quick Operations from the CLI
 
@@ -2613,7 +2701,7 @@ In addition to deploying and updating services, `migasfree-swarm` provides direc
 
 With Docker Swarm and `migasfree-swarm` you now master the server lifecycle: separating *Manager* and *Worker* roles, managing HTTPS and mTLS certificates, adding nodes, opening on-demand consoles, and running quick backups with `backup` and `restore`.
 
-In Chapter 10 (Stack) we will go one level deeper to see what each migasfree v5 container does under the hood and how to troubleshoot it.
+In Chapter 10 (Stack) we will go one level deeper to see what each migasfree v5 container does under the hood and how they collaborate in each operational workflow.
 
 ## Stack
 
@@ -2640,13 +2728,13 @@ In addition to these five planes, `migasfree-swarm` deploys **Portainer** separa
 
 Before inspecting each plane separately, look at how the containers interact in the platform’s three core operations:
 
-1. **Client computer synchronization**: The client opens a connection to `proxy` ([HAProxy](https://www.haproxy.org/)), which verifies the mTLS certificate, enforces rate limits, and forwards the request to `manager` (the admission “gatekeeper”). If the server is not saturated according to thresholds in Redis (`datastore`), `manager` passes traffic to `core` (Django), which queries `pgpool`/`database` for the attributes, repositories, and deployments assigned to the machine. When finished, `core` queues the received inventory in `datastore` so `worker` processes it asynchronously without blocking the response, while the client downloads packages from `public` (Nginx).
+1. **Client computer synchronization**: The client opens a connection to `proxy` ([HAProxy](https://www.haproxy.org/)), which verifies the mTLS certificate (when enabled in `stack.conf`), enforces rate limits, and forwards the request to `manager` (the admission “gatekeeper”). If the server is not saturated according to thresholds in Redis (`datastore`), `manager` passes traffic to `core` (Django), which queries `pgpool`/`database` for the attributes, repositories, and deployments assigned to the machine. When finished, `core` queues the received inventory in `datastore` so `worker` processes it in the background without blocking the response, while the client downloads packages from `public` (Nginx).
 2. **Uploading and publishing a package**: When you run `migasfree upload` (or save a deployment in `console`), the request enters through `proxy` to `core`, which stores the binary in shared storage `datashare` and queues a job in Redis. A `worker` picks up the task and hands it to the matching `pms-*` container (for example, `pms-apt` or `pms-yum`), which extracts metadata, regenerates repository indexes, and signs them with the GPG key under `/keys/`. Immediately, `public` serves the newly signed repository.
 3. **VPN-less remote support**: Each endpoint’s `migasfree-agent` keeps an outbound WebSocket encrypted with mTLS through `proxy` to the `tunnel` service. When you open an SSH, VNC, or RDP session from the web console, `tunnel` reuses that already-open connection to route the session without opening inbound ports on the user’s network.
 
 ### Perimeter and Access Plane
 
-- **`proxy` (HAProxy in global mode)**: serves as the single entry point to the cluster. Docker Swarm runs one replica on every node so an external load balancer or VIP distributes `80/443` traffic across all of them. It handles TLS termination, validates client mTLS certificates, enforces subnet access controls and rate limits, and routes internally over the `infra_network` *overlay* network.
+- **`proxy` (HAProxy in global mode)**: it is the single entry point to the cluster. Docker Swarm keeps one replica on every node so that an external load balancer or VIP distributes `80/443` traffic across all of them. It handles TLS termination, validates mTLS client certificates, enforces subnet access controls and request rate limits, and routes internally over the `infra_network` *overlay* network.
 - **`certbot`**: activates when `HTTPSMODE='auto'` to obtain and renew public [Let’s Encrypt](https://letsencrypt.org/) certificates every 12 hours via [Certbot](https://certbot.eff.org/) (validating HTTP-01 challenges through `proxy` and leaving the PEM ready for hot reload).
 
 ### Interfaces and APIs Plane
@@ -2676,7 +2764,7 @@ Before inspecting each plane separately, look at how the containers interact in 
   - `/pool/` and `/public/` (MGI images, MCS ISOs, installers, and generated repositories).
   - `/tda/` (precomputed JSON/HTML graphs in `/tda/lenses/`).
 
-- **`public`**: an [Nginx](https://nginx.org/) HTTP server dedicated exclusively to high-speed delivery of signed repositories under `/public/` and MGI/MCS images under `/pool/` with resumable downloads (*HTTP range requests*).
+- **`public`**: an [Nginx](https://nginx.org/) HTTP server dedicated exclusively to serving signed repositories under `/public/` and MGI/MCS images under `/pool/` at high speed, with support for resumable downloads (*HTTP range requests*).
 
 ### Cross-Platform, Remote Support, and Intelligence Plane
 
@@ -2687,7 +2775,7 @@ Before inspecting each plane separately, look at how the containers interact in 
 
 ### Summary (Stack)
 
-In this chapter you saw how the **migasfree v5** *stack* is structured internally into five functional planes—perimeter (`proxy`, `certbot`), interfaces/APIs (`console`, `core`, `manager`), asynchronous queues (`worker`, `beat`), persistence/distribution (`database`, `pgpool`, `datastore`, `datashare`, `public`), and specialized services (`pms-*`, `tunnel`, `tda`, `mcp-server`)—and how they collaborate when syncing machines, publishing packages, or opening remote tunnels.
+In this chapter you saw how the **migasfree v5** *stack* is organized internally into five functional planes: perimeter (`proxy`, `certbot`), interfaces/APIs (`console`, `core`, `manager`), asynchronous queues (`worker`, `beat`), persistence and distribution (`database`, `pgpool`, `datastore`, `datashare`, `public`), and specialized services (`pms-*`, `tunnel`, `tda`, `mcp-server`), and how they collaborate when syncing machines, publishing packages, or opening remote tunnels.
 
 The full parameter reference for `stack.conf` lives in Server Settings. With the infrastructure understood, in the next chapter you will take the controls of the web administration console.
 
@@ -2695,13 +2783,13 @@ The full parameter reference for `stack.conf` lives in Server Settings. With the
 
 With the server infrastructure deployed and understood, it is time to take the controls. This second block of Part III covers **daily fleet governance**: the web administration console and declarative configuration modeling.
 
-Across five chapters you will learn how to govern the platform from its graphical interface and conceptualize your infrastructure:
+Across five chapters, you will learn how to manage the entire platform:
 
 - Chapter 11 (Console): the administration web interface, its design with Quasar and Vite, interactive forms, and navigation structure.
 - Chapter 12 (Configuration): modeling configuration using **platforms**, **projects**, **formulas**, **attributes**, **singularities**, **faults**, and **domains**.
 - Chapter 13 (Devices): fleet governance, endpoints, live hardware inventory, and real-time remote actions.
 - Chapter 14 (Release): the package deployment and scheduling engine, software stores, deployments, and package lifecycles.
-- Chapter 15 (Master Images): the Golden Image build system (MGI), automated recipes, modular flavours, and mass deployment orchestration.
+- Chapter 15 (Master Images): modeling the base system with **MGI**, its configurations, flavors, releases, and reproducible builds with Docker.
 
 Upon completing this block, you will master the conceptual framework of systems management with migasfree and be ready to explore the client side.
 
@@ -2720,19 +2808,19 @@ The interface keeps a fixed top bar and a collapsible left sidebar that organize
 
 #### The five blocks of the administration sidebar
 
-| Block             | What you manage here                                                                                                    | Reference                                    |
-|-------------------|-------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
-| **Configuration** | Platforms, projects, formulas, singularities, tags, attribute sets, faults, user profiles, groups, domains, and scopes. | Chapter 12     |
-| **Devices**       | Catalog of manufacturers, models, capabilities, physical/logical printers, and drivers.                                 | Chapter 13      |
-| **Release**       | Stores, packages, sets, deployments, schedules, applications, and policies.                                             | Chapter 14        |
-| **Master Images** | Configurations, flavors, releases, and MGI builds.                                                                      | Chapter 15 |
-| **Data**          | Computer inventory, software diff, history, synchronizations, errors, faults, migrations, and notifications.            | Chapter 19             |
+| Block             | What you manage here                                                                                                                         | Reference                                    |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
+| **Configuration** | Platforms, projects, formulas, singularities, tag categories, attribute sets, fault definitions, user profiles, groups, domains, and scopes. | Chapter 12     |
+| **Devices**       | Catalog of manufacturers, models, capabilities, physical/logical printers, and drivers.                                                      | Chapter 13      |
+| **Release**       | Stores, packages, sets, deployments, schedules, applications, and policies.                                                                  | Chapter 14        |
+| **Master Images** | Configurations, flavors, releases, and MGI builds.                                                                                           | Chapter 15 |
+| **Data**          | Computer inventory, software diff, history, synchronizations, errors, faults, migrations, and notifications.                                 | Chapter 19             |
 
 Three utilities stand out in the top bar that you will use constantly:
 
 - **Organization identity**: displays the name defined in `MIGASFREE_ORGANIZATION` (Server Settings) and returns to the Dashboard when clicked.
 - **Universal search**: narrows searches instantly across *Computers*, *Attributes*, *Tags*, *Deployments*, *Packages*, *Applications*, or *Devices* (for computers, it searches the fields configured in `MIGASFREE_COMPUTER_SEARCH_FIELDS`).
-- **Alert center (bell)**: shows the live count of system notices split by area (server vs. computers) and severity. Clicking any alert jumps straight to the matching filtered list. In Chapter 19 (Data), you will see the **9 default alerts** in detail and how to drive them down to zero every morning.
+- **Alert center (bell)**: shows in real time the count of system notices split by area (server versus computers) and severity. Clicking any alert jumps straight to the corresponding filtered list. In Chapter 19 (Data), you will see the **9 default alerts** in detail and how to bring them down to zero every morning.
 
 ### Work patterns in the console
 
@@ -2754,7 +2842,7 @@ Large forms are arranged into thematic tabs with hierarchical trees, searchable 
 
 ### Context (Domains and Scopes)
 
-From the user menu in the top bar you can set a Domain (administrative partition by site or branch) or a Scope (personal working filter by classroom or floor). While either is active, tables, the dashboard, and alerts are scoped down to that subset and an **active banner** appears at the top to remind you; simply click its close icon to return to the global view. Detailed configuration is explained in Chapter 12 (Configuration).
+From the user menu in the header you can set a Domain (administrative partition by site or branch) or a Scope (personal working filter by classroom or floor). While either is active, tables, the dashboard, and alerts are scoped down to that subset and a **warning banner** appears at the top to remind you; simply click its close icon to return to the global view. Detailed configuration is explained in Chapter 12 (Configuration).
 
 > **TIP:** **Trench habit**: before firing a bulk action across dozens of computers, glance at the header to confirm which **Domain** or **Scope** you have active. That one-second check keeps you from pushing changes to the wrong department when jumping between sites.
 
@@ -2769,7 +2857,7 @@ With these patterns mastered—block menu, universal search, advanced filters wi
 
 After walking through the web console’s layout and navigation in the previous chapter, it is time to take your seat on the bridge: the migasfree **Configuration** module.
 
-A key distinction before starting: in migasfree, the **Configuration** module is not about server internal infrastructure settings (such as network ports, databases, or certificates), but about **the declarative rules with which you decide to classify, govern, and distribute software across your fleet of computers**.
+A key distinction before starting: in migasfree, the **Configuration** module is not about server internal infrastructure settings (such as network ports, databases, or certificates), but about **the declarative rules with which you decide to classify, manage, and distribute software across your fleet of computers**.
 
 Managing thousands of computers well is not about logging in machine by machine or running blind scripts. It rests on modeling the technical and organizational reality of your institution: knowing what hardware each workstation has, which site or department it belongs to, and what health state it is in. With that data, the server segments your fleet in real time and automatically decides which packages and policies apply to each machine.
 
@@ -2804,11 +2892,13 @@ Navigation: `Configuration > Platforms`
 
 A **Platform** defines the operating system family running on each computer in the fleet (such as `Linux`, `Windows`, or `Darwin` for macOS).
 
-To ensure consistent and unambiguous naming, migasfree directly uses the value returned by the standard Python function `platform.system()` when executed on the client machine.
+To maintain uniform, unambiguous naming, migasfree directly uses the value returned by Python’s standard `platform.system()` function when executed on the client machine.
 
 In the data model, a platform is defined by a single field:
 
 - **Name**: Platform identifying string.
+
+During synchronization, the server automatically assigns each computer its platform attribute with the `PLT-` prefix (for example, `PLT-Linux` or `PLT-Windows`), making it easy to filter formulas, fault definitions, or deployments by operating system.
 
 #### Platform Auto-registration
 
@@ -2830,13 +2920,13 @@ It constitutes the **fundamental grouping unit** of the fleet: every computer re
 In the migasfree architecture, the term **Project** serves a key dual role:
 
 1. **Administrative Configuration Namespace (this chapter):** Defines the fundamental identity of the computer (platform, architecture, native package manager, and auto-registration policy).
-2. **Packaging and Release Channel** (Chapter 14 (Release)): Serves as the namespace and root container of the repository hierarchy (stores, packages, and deployments). Packages built for a specific project are strictly isolated and only visible and deployable to systems enrolled in that project.
+2. **Packaging channel and root** (Chapter 14 (Release)): Acts as the *namespace* and root container of the repository tree (stores, packages, and deployments). Packages belonging to a specific project are only visible and distributable to the machines assigned to it.
 
 Indeed, the absolute minimum required in `/etc/migasfree.conf` for a client to join the system is configuring **the server FQDN** and **the project** it belongs to. With these two parameters, the client can initiate communication, request mTLS certificates, and begin receiving directives.
 
 #### Project Strategy and Lifecycle
 
-A common mistake when starting with migasfree is creating separate projects for each department, building, or classroom (for instance, `PROJECT-ACCOUNTING` or `PROJECT-ROOM1`). This unnecessarily multiplies technical complexity and the number of repositories to maintain.
+A common mistake when getting started with migasfree administration is creating different projects for each department, site, or classroom (for example, `PROYECTO-CONTABILIDAD` or `PROYECTO-AULA1`). This unnecessarily multiplies technical complexity and the number of repositories you have to maintain.
 
 The architectural recommendation is to **keep the number of Projects to the bare minimum** (ideally one per base operating system release, such as `debian-13` or `Oracle-linux-10`). You should never split departments, classrooms, or roles into separate projects—handle that dynamically with **Attributes** and **Formulas** instead.
 
@@ -2881,9 +2971,9 @@ Navigation: `Configuration > Formulas`
 
 In migasfree, a Formula is the script that dynamically extracts a specific characteristic from workstations, their network environment, or logged-in users. It is the main building block you will rely on to segment your fleet and drive software distribution.
 
-As a migasfree administrator, one of your primary strategic tasks will be designing and maintaining the formulas that define the technological and organizational DNA of your fleet.
+One of your first strategic decisions as an administrator is defining these formulas: based on which characteristics do you want to deploy software? Do you want to segment by machine name? By IP subnet? By the user’s LDAP group? Or by their organizational unit?
 
-Technically, a formula takes the form of an executable code snippet (script in any supported interpreter, such as Bash, Python, or PowerShell) that the server sends to clients during synchronization. The migasfree client executes this code locally on the workstation. With the resulting value, an **Attribute** associated with the computer is generated.
+Technically, a formula is a script in any of the supported interpreters (such as Bash, Python, or PowerShell, among others) that the server sends to clients during synchronization. The client runs it locally and, with the resulting value, generates an **Attribute** associated with the computer.
 
 > **NOTE:** A **formula** is the *extraction rule*; the **attribute** is the *extracted runtime value*.
 
@@ -2916,13 +3006,13 @@ Each formula combines its three-character **Prefix** (`HST`, `NET`, `RAM`, `CPU`
    ...
    ```
 
->    As you can see, the output is a comma-separated list of values. Each value is a string containing the technical identifier of the component and a human description separated by a tilde (`~`). The server will create an independent attribute for each element in the list.
-> 3. **Add Right**: Designed to model contextual hierarchies using the **dot character (`.`)** as a level delimiter (as in LDAP directory trees or geographical locations). From a string with dot-separated levels (for example, `PLANTA-1.SEDE-CENTRAL.ZARAGOZA`), the server breaks down the string and automatically generates the cumulative series of attributes:
+>    As you can see, the output is a comma-separated list of values. Each value is a string combining the component’s technical identifier and a human-readable description separated by a tilde (`~`).
+> 3. **Add Right (`R`)**: Designed to model contextual hierarchies using the **dot character (`.`)** as a level delimiter (as in LDAP directory trees or geographical locations). From a string with dot-separated levels (for example, `PLANTA-1.SEDE-CENTRAL.ZARAGOZA`), the server breaks down the string and automatically generates the cumulative series of attributes:
 >    * `UBI-ZARAGOZA`
 >    * `UBI-SEDE-CENTRAL.ZARAGOZA`
 >    * `UBI-PLANTA-1.SEDE-CENTRAL.ZARAGOZA`
 >    This allows targeting a deployment to the entire city, to the entire site, or to a specific floor using a single formula.
-> 4. **Add Left**: Operates analogously, also using the **dot character (`.`)** as a delimiter, but building the hierarchy in the reverse direction (from root to branches): an output `A.B.C` generates attributes `A`, `A.B`, and `A.B.C`.
+> 4. **Add Left (`L`)**: Operates analogously, also using the **dot character (`.`)** as a delimiter, but building the hierarchy in the reverse direction (from root to branches): an output `A.B.C` generates the attributes `A`, `A.B`, and `A.B.C`.
 > 5. **JSON**: Allows emitting data structures in JSON format, either as a single dictionary object or as a list of objects with the keys `value` (technical value) and `description` (optional description).
 
 ```python
@@ -2954,10 +3044,10 @@ Among the most common use cases we find:
 
 #### Basic System Formulas
 
-Unlike standard formulas (which are sent to workstations and executed by the migasfree client), basic formulas do not run code on the client: **they are calculated and managed internally by the migasfree server** during synchronization:
+Unlike standard formulas (which travel to the workstations and are executed by the migasfree client), basic formulas do not run code on the machine: **the server calculates them internally** during synchronization:
 
-- CID: Assigns the unique and permanent numerical identifier of each computer, corresponding to the `id` field of its database record (for example, `CID-1042`). Unlike the MAC address or motherboard UUID (which may change when components are replaced), the `CID` remains immutable throughout the machine’s lifespan and is the primary reference printed by `migasfree-label` on the computer.
-- **SET**: From the attributes reported by the client, the server automatically computes which sets the machine belongs to and assigns the matching `SET` attributes. Every computer belongs to the special `SET-ALL SYSTEMS` set, which is especially handy for rolling out software fleet-wide or applying final calendar delays.
+- CID: Assigns the unique and permanent numeric identifier of each computer, corresponding to the `id` field of its database record (for example, `CID-1042`). Unlike the MAC address or the motherboard UUID (which may change when components are replaced), the `CID` remains unchanged throughout the machine’s lifespan and is the primary reference printed by `migasfree-label` on the workstation itself.
+- **SET**: From the attributes reported by the client, the server automatically deduces which sets the machine belongs to and assigns the matching `SET` attributes. Every computer belongs to the special `SET-All Systems` set (which in some console selectors appears without the prefix as `All Systems`), especially useful for deploying software fleet-wide or applying final calendar delays.
 
 ### Singularities
 
@@ -2994,7 +3084,7 @@ A Tag Category groups manual tags under a common three-letter prefix (such as `U
 
 In turn, a **Tag** is an attribute you assign manually to a computer (for example, `DEP-CONTABILIDAD` or `UBI-PLANTA-1`). Unlike formulas, a tag **does not run any script on the client**: you simply assign it from the web console or via `migasfree tags` on the machine itself, and from then on it works just like any other attribute to segment the fleet and deploy software.
 
-To create a category, only three parameters are needed beyond its name and active toggle: the three-character **Prefix** (`UBI`, `DEP`, `ROL`) and the aggregation **Kind** (Normal, List, Add Right, or Add Left—identical to formulas).
+To create a category, only two parameters are needed beyond its name and active toggle: the three-character **Prefix** (`UBI`, `DEP`, `ROL`) and the aggregation **Kind** (Normal, List, Add Right, or Add Left, identical to formulas; unlike formulas, the `JSON` type does not apply to tags).
 
 #### Management with the migasfree tags Command
 
@@ -3034,7 +3124,7 @@ Although both tags and attribute sets allow segmenting the fleet, their nature a
 
 Therefore, whenever grouping criteria can be inferred from technical attributes (hardware, network, user, or software), an attribute set is preferable for its scalability and unattended maintenance.
 
-An enabled set is defined by two logical lists—**Included attributes** and **Excluded attributes**—plus optional **Geographic coordinates** (latitude and longitude) to place sites or sets on inventory maps.
+An enabled set is defined by two logical lists (**Included attributes** and **Excluded attributes**) plus optional **Geographic coordinates** (latitude and longitude) to place sites or sets on inventory maps.
 
 > **IMPORTANT:** **Boolean logic (`OR`, `NOT`, and how to compose `AND`)**
 
@@ -3043,7 +3133,7 @@ Across **Attribute Sets**, **Singularities**, **Deployments**, **Domains**, and 
 - **Included attributes acts as a union (`OR`)**: if you add multiple attributes, matching *any* of them is enough for a computer to be included (for example, adding `CID-3578` and `CID-3579` includes both machines—it does not require one machine to be both at once).
 - **Excluded attributes acts as a negation (`NOT`)**: if the workstation has *any* of the excluded attributes, it is left out even if it matches the inclusion list.
 - **How do you require an intersection (`AND`)?**: when you need to target only machines that meet two conditions at once, there is no “and” field, but you can achieve it with two sets. Example: you want the machines that are **laptops** (attribute `PORTATIL`) **and** also belong to **Accounting** (attribute `DEP-CONTABILIDAD`).
-  1. Create a set called `NO-PORTATILES`: it includes `SET-ALL SYSTEMS` (every machine) and excludes `PORTATIL`. Result: every machine that is **not** a laptop.
+  1. Create a set called `NO-PORTATILES`: it includes `SET-All Systems` (every machine) and excludes `PORTATIL`. Result: every machine that is **not** a laptop.
   2. Create a second set, `PORTATILES-CONTABILIDAD`: it includes `DEP-CONTABILIDAD` and excludes `SET-NO-PORTATILES`. Result: the Accounting machines, minus those that are not laptops; that is, only the **Accounting laptops**.
 
   In short: “Accounting, removing the ones that are not laptops”. Since migasfree computes first the sets that other sets depend on (see below), you do not need to worry about the order.
@@ -3061,11 +3151,19 @@ To avoid conflicts when evaluating them, migasfree automatically handles the eva
 
 Imagine that you need to manage the software of a teaching classroom (for example, `AULA-3`) composed of specific workstations (`CID-3578` to `CID-3585`), ensuring that a duty teacher’s computer in that same room is excluded from training installations.
 
-1. **Creation of the set**: We create the set `SET-AULA-3`.
-2. **Included attributes**: We assign the list of identifiers `CID-3578`, `CID-3579`, …, `CID-3585` (or a common tag or subnet like `NET-192.168.30.0/24`).
-3. **Excluded attributes**: We add the identifier of the duty workstation `CID-3590`.
+1. **Creating the set**: Create the set `AULA-3` (migasfree will automatically generate the attribute `SET-AULA-3`).
+2. **Included attributes**: Assign the list of identifiers `CID-3578`, `CID-3579`, …, `CID-3585` (or a common tag or subnet such as `NET-192.168.30.0/24`).
+3. **Excluded attributes**: Add the identifier for the duty workstation `CID-3590`.
 
-Any deployment targeting `SET-AULA-3` will automatically reach all students in the classroom. If one afternoon urgent tools like GIMP or Inkscape are required for a workshop, simply add the packages to the deployment linked to `SET-AULA-3`: as soon as the computers log in, the software will install unattendedly without having to physically visit the classroom or touch machines one by one.
+Any deployment targeted at `SET-AULA-3` will automatically reach all students in the classroom. If one afternoon tools like GIMP or Inkscape need to be installed urgently for a course, simply add the packages to the deployment linked to `SET-AULA-3`: as soon as the machines log in, the software will install without manual intervention and without you having to walk over to the classroom.
+
+#### How to avoid an attribute junkyard
+
+Over the months, the biggest enemy of modeling is rarely a lack of options, but clutter: formulas copied from somewhere else that nobody remembers the purpose of, temporary tags that stick around forever, and sets with names like `TEST-2` or `TEMP-JOHN`. To keep the console easy to audit, three simple habits make all the difference:
+
+- **Agree on a naming convention from day one:** define three-letter prefixes in **Formulas** and **Tag Categories** (such as `DEP`, `LOC`, or `TMP`) so the resulting attributes sort cleanly (`DEP-ACCOUNTING`, `TMP-...`). For **Attribute Sets** (which already start with `SET-`), apply that same rule to the set name (for example, `TMP-ROOM-3` or `APP-CAD`).
+- **Put an expiration date on exceptions:** whenever you add a temporary tag or attribute to get out of a jam, record the reason and date in its **description** (in formulas or tags you can use `value~description`; in singularities, put it in the object’s comment or name). An exception with no owner or reason ends up becoming permanent out of fear of breaking something if you delete it.
+- **Do a 30-minute quarterly cleanup:** review attributes, sets, and formulas with no deployments or policies attached, and consolidate repeated cases into a clean rule.
 
 ### Fault Definitions
 
@@ -3134,7 +3232,7 @@ Each administrative profile brings together identity and access control in a com
 
 Navigation: `Configuration > Groups`
 
-**Groups** allow organizing administrative user privileges according to the principle of least privilege, assigning each functional profile only the permissions necessary for their duties.
+**Groups** organize the permissions of administrative users following the principle of least privilege: each profile receives only the permissions it needs for its job.
 
 Upon initializing the database, migasfree creates a set of default groups modeling common roles in an IT team:
 
@@ -3154,6 +3252,16 @@ A user can belong to several groups at once, combining their permissions (for ex
 
 You can also create **custom groups** tailored to your organization’s structure at any time, picking fine-grained permissions for each migasfree resource.
 
+#### How work is split on a real team
+
+Profile theory makes much more sense once you map it onto real people with different schedules and responsibilities. On a typical three-tier team, the split usually looks like this:
+
+- **Tier 1 support** (`Reader` and, if they onboard hardware, `Device Installer`): checks computer status, reviews inventory or error history to handle tickets, and escalates anything unusual without risking global deployments.
+- **Site or department technician** (`Domain Admin` and, where appropriate, `Liberator` scoped to their domain): manages computers in their area, assigns allowed tags, and releases approved software for their scope without stepping on other sites’ work.
+- **Platform administrator** (`Configurator` and `Packager`): maintains formulas, base sets, stores, and deployments targeting `SET-All Systems`, and reviews sensitive changes before opening them up to the rest of the fleet.
+
+Reserving the **Superuser** role strictly for occasional infrastructure changes prevents a lot of headaches: most serious production incidents are not caused by a software bug, but by one extra click with global permissions late on a Friday.
+
 ### Domains
 
 Navigation: `Configuration > Domains`
@@ -3170,7 +3278,7 @@ The operation of a domain follows a strict segmentation and security flow:
 2. **Visual isolation**: When a domain administrator logs in and selects their domain, the web console filters all listings, dashboards, and alerts: they will only see computers, deployments, and data from their site, keeping the rest of the organization completely invisible.
 3. **Operational boundaries**: The *Domain Admin* role allows creating local deployments (using packages already present in the corporate catalog) and registering local peripherals, but prevents uploading new packages to the server or modifying base configuration (formulas, tag categories, singularities, or faults).
 
-> **NOTE:** **Deployment policy coordination**: It is essential to coordinate global directives with local ones. If the superadministrator defines a policy to mandatorily uninstall software across the entire fleet and a domain administrator schedules its mandatory installation in their site, machines will enter a continuous loop of successive installation and uninstallation on each synchronization.
+> **NOTE:** **Deployment policy coordination**: It is essential to coordinate global directives with local ones. If the superadministrator defines a policy to force-uninstall a piece of software across the entire fleet and a domain administrator schedules its mandatory installation at their site, the machines will enter an install/uninstall loop on every synchronization.
 
 ### Scopes
 
@@ -3178,13 +3286,13 @@ Navigation: `Configuration > Scopes`
 
 A **Scope** is a personalized subset of computers defined within a specific domain. It functions as a dynamic work filter allowing each technician to narrow down their working area temporarily or permanently (for example, “Physics Lab”, “VIP Computers”, or “Floor 3 Workstations”).
 
-Unlike domains (which are corporate in reach and define global system security), scopes are **strictly personal**: each operator freely creates their own filters according to convenience, being visible and accessible solely by their creator without interfering with the rest of the team’s work. Any user with access to the web console can create as many scopes as needed, without requiring superuser privileges.
+Unlike domains (which have corporate scope and define the system’s global security boundaries), scopes are **strictly personal**: each operator creates their own filters however suits them best and only they can see them, without interfering with the rest of the team’s work. Any user with access to the web console can create as many scopes as they need, without requiring superadministrator privileges.
 
 Each scope (for example, `AULA-101` or `SERVIDORES-PRUEBAS`) is tied to an owning **User** and a **Domain**, filtering its computers via **Included and excluded attributes**.
 
 #### Filter Activation and Scope
 
-When you activate a scope from the selector in the navigation bar (as you saw in Chapter 11 (Console)), the entire interface—inventories, queries, dashboards, and alerts—stays scoped to those computers under the top notice bar until you turn it off.
+When you activate a scope from the selector in the navigation bar (as you saw in Chapter 11 (Console)), the entire interface (inventories, queries, dashboards, and alerts) stays scoped to those computers under the top notice bar until you turn it off.
 
 ### Summary (Configuration)
 
@@ -3199,9 +3307,9 @@ With classification rules in place, in Chapter 13 (Devices) you will bring order
 
 With classification and segmentation rules mastered in the previous chapter, we now apply that same logic to the physical hardware connected to your workstations. In any medium-to-large organization, managing the **printer** fleet is one of the most frequent sources of support tickets and wasted time: hundreds of heterogeneous models, specific drivers, varied network protocols, and constant workstation moves or hardware failures.
 
-Although you will see this module in the console under the generic name **Devices** (designed to support other peripherals in the future), **in practice today it is used exclusively to inventory, configure, and deploy printers**.
+Although in the console you will see this module under the generic name **Devices** (designed to support other peripherals in the future), **in practice today it is used exclusively to inventory, configure, and distribute printers**.
 
-The traditional approach—installing drivers machine by machine, manually configuring IP addresses, resolving manufacturer driver dependencies, and repeatedly attending helpdesk calls for paper trays or duplex settings—is costly, error-prone, and unscalable.
+The traditional approach—installing drivers machine by machine, configuring IP addresses, and associating print queues by hand—is fragile, costly, and unsustainable when workstations are relocated, printers are replaced due to failure, or users change departments.
 
 True to its philosophy, migasfree resolves this challenge through **abstraction and declarative management**:
 
@@ -3229,7 +3337,7 @@ To eliminate the nightmare of manual printer management, migasfree structures de
 
 The workflow follows these five stages:
 
-1. **Hardware Catalog Definition**: Register **Manufacturers** (e.g., *HP*, *Epson*, *Kyocera*) and functional **Features** (*B&W*, *Color*, *Envelopes*).
+1. **Hardware catalog definition**: You model **Manufacturers** (such as HP, Brother, or Epson), desired functional **Features** (such as Standard B/W printing, Color, Duplex, or Multipurpose tray), and supported **Connection** methods (such as `TCP`, `LPD`, or `USB`).
 2. **Models and Drivers Definition**: Register the **Model** (*AL-M300*), specify its interfaces (*TCP*, *USB*), and map PPD drivers and required packages per feature.
 3. **Physical Printer Registration (Device)**: Create the **Device** record (*Printer-Finance-01*), select its model and connection, and enter its IP or USB port.
 4. **Logical Mapping to Attributes**: In the device form, create **Logical Devices** mapping specific features to organizational attributes (*DEP_FINANCE*).
@@ -3296,16 +3404,16 @@ Navigation: `Devices > Models`
 
 A **Model** defines a specific commercial product manufactured by a vendor (e.g., `LaserJet Pro M404n`, `AL-M300`).
 
-The model acts as the meeting point between physical hardware, supported communication interfaces, and the drivers required for each operating system and feature:
+The model acts as the meeting point between the physical hardware, the communication interfaces it supports, and the drivers required for each operating system and feature:
 
 | Block and Parameter   | Role in the Model                                                                                                                                                                                                                        |
 |-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **General**           | Links **Type** (`Printer`), **Manufacturer**, supported **Connections** (`Socket (JetDirect)`, `IPP`, `USB`…), and commercial **Name** (spaces are automatically converted into underscores).                                            |
+| **General**           | Links **Type** (`PRINTER`), **Manufacturer**, supported **Connections** (`TCP`, `LPD`, `USB`, `LPT`, `SRL`), and commercial **Name** (spaces are automatically converted into underscores).                                              |
 | **Drivers**           | Maps each **Project** (`AZLinux-24`, `Debian-12`…) and **Feature** (`BN`, `COLOR`, `DUPLEX`…) to the absolute `.ppd` file path on Linux or the Windows driver name, along with **Packages to install** (`acme-epson-al-m300`, `hplip`…). |
 
 #### PPD Files and Driver Preparation
 
-A **PPD** (*PostScript Printer Description*) file describes in full detail the capabilities, resolutions, tray options, and print modes supported by a printer.
+A **PPD** (*PostScript Printer Description*) file describes in detail the capabilities, resolutions, tray options, and printing modes supported by a printer.
 
 Such files can be obtained directly from the manufacturer or through specialized open-source repositories such as [OpenPrinting](https://www.openprinting.org/printers).
 
@@ -3327,7 +3435,7 @@ Each device is configured in two blocks on its registration form:
 
 | Block and Parameter   | Operational Role                                                                                                                                                                                                                                    |
 |-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **General**           | Defines the unique **Name** (e.g., `PRN-ZAR-0102`), **Attributes** to publish it in `migasfree-play`, the **Model**, the chosen **Connection**, and dynamic network/location fields (`IP`, `LOCATION`, `PORT`, `NAME`).                             |
+| **General**           | Defines the unique **Name** (e.g., `PRN-ZAR-0102`), the **Available for Attributes** field to offer it in `migasfree-play`, the **Model**, the chosen **Connection**, and the dynamic network/location fields (`IP`, `LOCATION`, `PORT`, `NAME`).   |
 | **Logical Devices**   | Creates the associated queues by selecting **Feature**, an optional **Alternative name** (spaces become underscores, e.g., `Secretary_Printer`), and target **Attributes** (`DEP-SECRETARIA`, `AUL-AULA-3`, `CID-1`…) that will receive it on sync. |
 
 > **TIP:** The fastest way to register a device is filling in its name, model, connection parameters, and adding logical queues directly in the device form.
@@ -3349,7 +3457,7 @@ In peripheral lifecycle management, hardware failures and model upgrades are ine
 
 Imagine a busy network printer shared by 200 users fails and must be replaced by a different model from a different vendor.
 
-With migasfree, all you have to do is run a **Device Replacement** specifying the old device and the new one. Just that.
+With migasfree, a **Device replacement** indicating the old and the new one is all it takes. Nothing more.
 
 > **TIP:** **The classic Monday in administration**: when a department printer serving twenty-five desks dies, you do not have to walk desk to desk swapping drivers and queues. You add the new printer to the catalog, run a **Replacement**, and forget about it: on the next sync, every machine points to the new printer.
 
@@ -3367,7 +3475,7 @@ Navigation: `Devices > Logical Devices / Devices > Drivers`
 
 Although both print queues and drivers are normally created inside the **Devices** and **Models** forms, these two cross-cutting views let you audit the entire catalog from one place:
 
-- **Logical Devices**: gathers every queue (Logical Device) delivered to end users by combining physical printer, feature (or underscore-sanitized alternative name), and deployment attributes.
+- **Logical devices**: gathers all queues (Logical Device) that reach the end user by combining physical printer, feature (or alternative name normalized with underscores), and deployment attributes.
 - **Drivers**: consolidates which PPD file (Linux) or exact driver name (Windows) and which packages correspond to each model and project, making quick audits and mass *driver* updates straightforward.
 
 ### Hands-on Practice (Devices)
@@ -3383,14 +3491,11 @@ To put everything you just saw into practice, you are going to follow a complete
 Download the `fun-with-migasfree-examples` project containing sample driver files.
 
 ```bash
-sudo apt-get install unzip wget
+sudo apt update
+sudo apt install -y unzip wget devscripts build-essential debhelper dh-make
 wget https://github.com/migasfree/fun-with-migasfree-examples/archive/master.zip
 unzip master.zip
 cd fun-with-migasfree-examples-master/acme-epson-al-m300
-
-# Paquetes necesarios para la construcción
-sudo apt update
-sudo apt install devscripts build-essential debhelper dh-make
 ```
 
 In the book examples repository, open the `acme-epson-al-m300` directory containing the sample PPDs.
@@ -3405,36 +3510,36 @@ Epson_AL_M300-MP-ps-es.ppd
 Epson_AL_M300-duplex-ps-es.ppd
 ```
 
-Build the corporate package and upload it to the migasfree server:
+Build the corporate package and upload it to your migasfree server:
 
 ```bash
 /usr/bin/debuild --no-tgz-check -us -uc
 sudo migasfree upload -f ../acme-epson-al-m300_1.0_all.deb
 ```
 
-Next, under **Release > Deployments** (a module we will examine in detail in Chapter 14 (Release)), we create a deployment to distribute the printer packages with the following parameters:
+Next, under **Release > Deployments** (a module we will cover in detail in Chapter 14 (Release)), create a deployment to distribute the printer packages with the following parameters:
 
 - **Name**: `Printers`
-- **Project**: The one matching our workstations (for example, `FWM`).
-- **Included Attributes**: `All Systems`
+- **Project**: Whichever matches your machines (for example, `FWM`).
+- **Included Attributes**: `SET-All Systems`
 - **Origin**: `Internal`
 - **Available Packages**: `acme-epson-al-m300`
 
 #### 2. Creating Manufacturer and Features
 
-- **Devices > Manufacturers**: Add manufacturer `EPSON`.
-- **Devices > Features**: Create features `BN`, `MP`, and `DUPLEX`.
+- **Devices > Manufacturers**: Add the manufacturer `EPSON`.
+- **Devices > Features**: Register the features `BN`, `MP`, and `DUPLEX`.
 
 #### 3. Defining Model and Drivers
 
-Under **Devices > Models**, create the model with the following parameters:
+Under **Devices > Models**, create the model with the following values:
 
 - **Type**: `PRINTER`
 - **Manufacturer**: `EPSON`
 - **Connections**: Select `USB` and `TCP`.
 - **Name**: `AL-M300`
 
-Click **Save and continue editing**, and in the **Drivers** block associate the three lines corresponding to our project (for example `FWM`):
+Click **Save and continue editing** and, in the **Drivers** block, associate the three rows corresponding to your project (for example `FWM`):
 
 - **Driver 1**:
   - *Project*: Matching project
@@ -3460,20 +3565,21 @@ With the catalog ready, register two printers under **Devices > Devices**, one c
 
 - **General** Block:
   - **Name**: `Printer1`
-  - **Available for attributes**: `All Systems` (lets end users install and uninstall it on their own from migasfree-play).
+  - **Available for Attributes**: `SET-All Systems` (lets end users install and uninstall it on their own from migasfree-play).
   - **Model**: `AL-M300`
   - **Connection**: `TCP`
-  - **Connection Fields**: Enter IP address (e.g., `192.168.1.200`).
-- **Logical Devices** Block: Add three logical devices mapping features `BN`, `MP`, and `DUPLEX`.
+  - **Connection fields**: Enter the IP address (for example, `10.0.2.250`), port `9100`, physical location `Site1`, and the `NAME` field (for example, `Epson AL-M300 Site1`).
+- **Logical devices** block: Add three logical devices (one for each feature: `BN`, `MP`, and `DUPLEX`), assigning each one its target attribute (for example, `DEP-SECRETARIA` or the specific workstation `CID-1`).
 
 **Local Printer (USB)**:
 
 - **General** Block:
   - **Name**: `Printer2`
-  - **Available for Attributes**: `All Systems`
+  - **Available for Attributes**: `SET-All Systems` (for self-service from migasfree-play).
   - **Model**: `AL-M300`
   - **Connection**: `USB`
-- **Logical Devices** Block: Add three logical devices mapping features `BN`, `MP`, and `DUPLEX`.
+  - **Connection fields**: Enter `NAME` (for example, `Epson AL-M300 Local`).
+- **Logical devices** block: Add three logical devices (one for each feature: `BN`, `MP`, and `DUPLEX`), assigning each one the target workstation where it is physically connected (for example, `CID-1`).
 
 #### 5. Provisioning and Result on Workstations
 
@@ -3514,15 +3620,14 @@ In this chapter, you are going to walk through its main building blocks:
 - The central delivery engine: **Deployments** (internal and external).
 - Progressive, controlled rollout via **Schedules** and **Modular Arithmetic**.
 - The graphical end-user self-service catalog: **Applications** and **Categories**.
-- Exclusivity and coexistence rules through **Policies**.
-- Best practices for the **Release Manager** role.
+- Exclusivity and coexistence rules through **Policies**, plus the decision matrix to choose the right mechanism.
 - A complete, end-to-end corporate release walkthrough.
 
 ### Overview (Release)
 
 In migasfree, you don’t deploy software by firing off throwaway scripts that run once and leave you crossing your fingers. Here, you define **how each machine should end up** and the system keeps it that way day after day: on every synchronization, the server calculates which repositories and packages must be installed—or uninstalled—based on the machine’s attributes, the release schedule, and active policies.
 
-The software lifecycle in the Release module follows these sequential stages:
+The software lifecycle in the Release module goes through these stages:
 
 1. **Ingestion and Indexing**: Software packages are uploaded to the project’s Stores. The server normalizes their names, extracts their architecture, and asynchronously regenerates repository indexes and metadata through PMS services (package managers for Debian/APT, RPM, Alpine/APK, Windows/WPT, etc.).
 2. **Set Structuring**: Related packages are grouped into Package Sets to make collective assignment easier (for example, “LibreOffice Suite” or “Development Tools”).
@@ -3537,7 +3642,7 @@ In standard operating systems, package managers point to remote public repositor
 
 To protect the stability of your fleet, migasfree puts a control layer in between:
 
-1. **Upstream Decoupling**: Endpoints never query public external repositories directly; all traffic is mediated by migasfree.
+1. **Upstream decoupling**: Endpoints do not query public Internet repositories directly; instead, they point exclusively to the local migasfree server or to external sources managed by it.
 2. **Frozen repositories**: Let you pin (*freeze*) a public repository’s metadata to a specific point in time, updating only the packages your team has tested and approved.
 3. **Bandwidth Optimization**: The server caches packages locally, eliminating redundant external WAN downloads across thousands of machines.
 
@@ -3551,6 +3656,7 @@ During client synchronization (`migasfree sync`), the agent configures local pac
 | **DNF / YUM** (Fedora / RHEL / Rocky Linux) | `/etc/yum.repos.d/migasfree.repo`              |
 | **APK** (Alpine Linux)                      | `/etc/apk/repositories.d/migasfree.list`       |
 | **ZYpp** (openSUSE / SLES)                  | `/etc/zypp/repos.d/migasfree.repo`             |
+| **Pacman** (Arch Linux / Manjaro)           | `/etc/pacman.d/migasfree.conf`                 |
 | **WPT** (Windows Package Tool)              | Centralized local WPT repository configuration |
 
 ### Stores
@@ -3574,18 +3680,18 @@ This lets you organize packages by origin or purpose within the project (for exa
 #### Storage Lifecycle
 
 - **Automatic Creation**: Created via the web console under **Release > Stores**.
-- **CLI upload**: If you run `migasfree upload` specifying a store that does not exist yet, the server automatically creates both the folder on disk and the database record.
+- **Creation from the command line**: If you use the `migasfree upload` command specifying a store that did not exist, the server creates both the directory on disk and the corresponding database record.
 - **Safe Cascading Deletion**: If a store is deleted, the server cascades and purges the corresponding filesystem directory along with all associated packages and package sets, preventing orphan files from accumulating in server storage.
 
 ### Packages
 
 Navigation: `Release > Packages`
 
-A **Package** is a structured software archive (`.deb`, `.rpm`, `.pkg.tar.zst`, `.apk`, `.wpt`).
+A **Package** is, in essence, a structured container of files (along with its metadata and control scripts) packaged in the native format of each project’s package manager (for example, `.deb` for APT, `.rpm` for DNF, `.apk` for APK, or `.tar.gz` for WPT on Windows).
 
-It can deliver applications, libraries, configuration files, scripts, or wallpaper assets.
+It can hold applications and libraries, carry configuration files and automation scripts, or even contain no files of its own and act as a **metapackage** whose sole purpose is to wire up dependencies.
 
-Packages constitute the fundamental units of software governed by the server. They are categorized into two types:
+Packages are the fundamental units of software that migasfree delivers to workstations. They come from two origins:
 
 - **Internal**: Packages uploaded straight to your migasfree server (whether built in-house or third-party) that live in a **store** and are distributed via internal deployments. From the web console you can download them whenever needed and inspect their technical metadata from one place.
 - **External**: Packages originating from official upstream remote repositories orchestrated by migasfree.
@@ -3618,7 +3724,7 @@ Be careful not to mix up these two concepts on the server:
 
 #### Detecting and Cleaning Orphan Packages
 
-The web console’s alert center continuously watches your software catalog and flags **Orphan packages**: packages uploaded to a store that are not included in any deployment.
+The web console’s alert center continuously monitors the software catalog and identifies **Orphan packages**: those that have been uploaded to a store but are not included in any deployment.
 
 This alerts packagers to obsolete or unreleased packages occupying disk space.
 
@@ -3721,17 +3827,17 @@ A schedule is composed of one or more **Delay Rules** (*Schedule Delays*):
 
 > **NOTE:** **Union between Included attributes and Schedule:** when a deployment sets both **Included attributes** and a **Schedule**, both criteria are combined (**union**). Machines listed in *Included attributes* receive the deployment immediately starting on `start_date` (handy for testing early on pilot machines like `CID-1`), while the rest of the machines covered by the *Schedule* roll out progressively according to their slot.
 
-For example, inspect the built-in schedule `4 weeks (by MID)` in the web console:
+For example, you can inspect the default schedule `4 weeks (by MID)` in your own web console, designed to roll out an update over a full month across the entire fleet (`SET-All Systems`). This schedule is configured with a single rule:
 
 - **Delay**: `0` (starts immediately on deployment start date).
 - **Duration**: `20` (staged evenly over 20 working days, exactly 4 calendar weeks).
-- **Attributes**: `All Systems`.
+- **Attributes**: `SET-All Systems`.
 
 With this rule, the server splits your fleet into 20 groups and releases the update to one group each business day—in practice, roughly 5% of your machines receive it each day.
 
 #### Modular Arithmetic Staged Rollout Algorithm (MID)
 
-To spread computers evenly and without guesswork inside a delay window over its duration, the migasfree backend uses the **modulo** operation (the remainder of integer division) on each machine’s permanent unique identifier (its `CID` or `id` field in the database):
+To distribute computers evenly and without randomness within the same delay across its duration, the migasfree backend uses the mathematical **modulo** operation (the remainder of integer division) applied to the computer’s unique permanent identifier (its `CID` or `id` field in the database).
 
 The **modulo operation** computes the remainder of dividing the machine’s numeric ID (MID) by the total duration in days:
 
@@ -3866,27 +3972,27 @@ To consolidate all studied concepts, we will walk through a complete end-to-end 
 
 #### Step 1: Uploading the Package to the Store
 
-Download the `.deb` package from official releases on GitHub ([obsidianmd/obsidian-releases](https://github.com/obsidianmd/obsidian-releases/releases)) and upload it to the server:
+Download the `.deb` package from the official GitHub releases ([obsidianmd/obsidian-releases](https://github.com/obsidianmd/obsidian-releases/releases)) and upload it directly to the server:
 
 ```bash
 wget https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian_1.13.7_amd64.deb
 sudo migasfree upload --file obsidian_1.13.7_amd64.deb
 ```
 
-The upload wizard will prompt for credentials:
+The upload wizard will ask you for the following data:
 
 - **User**: Authorized packager username.
-- **Password**: Packager password.
+- **Password**: That user’s password.
 - **Project**: `FWM`
 - **Store**: `others`
 
 The command uploads the binary and registers package metadata in the database.
 
-Notice that an orphan package named `obsidian_1.13.7_amd64.deb` appears in the alert center. If you edit it and click the info icon, under **Info** you will see that the package’s technical PMS name is simply `obsidian` (from the `Package` field); hold onto that exact name because you will need it next.
+Notice that an orphan package appears in the alert center named `obsidian_1.13.7_amd64.deb`. If you edit it and click the info icon, in the **Info** section you will see that the package’s technical name for the PMS is simply `obsidian` (according to the `Package` field); hold on to that exact name because you will use it next.
 
 #### Step 2: Creating the Deployment with Staged Schedule
 
-Under **Release > Deployments**, create a deployment to distribute Obsidian:
+Under **Release > Deployments**, create the deployment to make the package available to the fleet:
 
 - **Name**: `Obsidian`
 - **Project**: `FWM`
@@ -3920,14 +4026,16 @@ In the web console under **Release > Applications**, add the application:
 - **Category**: `Office`
 - **Level**: `User` (installable without root privileges).
 - **Score**: 4 stars.
-- **Icon**: Upload an Obsidian logo image.
-- **Available for Attributes**: `All Systems`
+- **Icon**: Download an Obsidian logo from the internet and select it.
+- **Available for attributes**: `CID-1` (or your pilot set, for example `SET-PILOTO`).
 - **Description**:  *«Powerful knowledge base and Markdown note editor.»*
 - **Projects**: Click *Add another project*:
   - **Project**: `FWM`
   - **Packages to Install**: `obsidian`
 
-With this configuration, the application is published in the end-user store.
+> **IMPORTANT:** **Align the catalog with the deployment schedule**: do not publish the application to `SET-All Systems` while the deployment containing the package is still gated by a 4-week schedule. If you did, 95% of users would see Obsidian in `migasfree-play` on day one, but clicking *Install* would fail in the package manager because their computer does not yet have access to the repository. Start by limiting the application to `CID-1` (or the pilot set) and expand it to `SET-All Systems` once the deployment is available to the entire fleet (or use an unscheduled deployment for purely optional apps).
+
+With this configuration, the application is published in the self-service store for computers that already receive the repository during synchronization.
 
 #### Step 4: Verification on Client Workstations
 
@@ -3943,7 +4051,10 @@ sudo migasfree sync
 
 #### Step 5: Post-Rollout Consolidation
 
-After the four-week schedule completes and all endpoints have updated, consolidate the deployment into the permanent base repository and disable the temporary deployment.
+Once the four weeks of the schedule have passed and the entire fleet has access to the repository:
+
+1. Expand the **Available for Attributes** field of the Obsidian application under **Release > Applications** from `CID-1` (or `SET-PILOTO`) to `SET-All Systems` so that it becomes visible in `migasfree-play` across the entire organization.
+2. Add the `obsidian` package to the **Permanent Base Deployment** and deactivate the initial temporary deployment, keeping its record for future change audits.
 
 ### Decision matrix: which piece to use in each case
 
@@ -3992,17 +4103,17 @@ In the first decade of the 21st century, **Infrastructure as Code** (*IaC*) esta
 - Builds run unattended on the server inside Docker containers.
 - The output is optimized master images ready to deploy and clone—something you will inspect up close in Chapter 18 (MCS).
 
-In this chapter, you will walk through all four levels of MGI in the web console—**Configurations**, **Flavours**, **Releases**, and **Builds**—so you know what to enter in every form and how the engines materialize your images.
+In this chapter, you will walk through all four levels of MGI in the web console (**Configurations**, **Flavours**, **Releases**, and **Builds**) so you know what to enter in every form and how the engines materialize your images.
 
 > **NOTE:** **The foundation is already set**: In Chapter 6 (Provisioning) you walked through the complete MGI workflow with the `fwm` template and its build and deployment cycle. In this chapter we take that practice as understood and focus on **how to model**: each form’s fields, the underlying YAML/Dockerfile templates, and the build engines.
 
-Before proceeding, a word of caution: MGI **Releases** represent formal versioning of master images (for example, `v1.0`). They have nothing to do with the **Release** module of the web console, which we studied in Chapter 14 and which governs software delivery. They share only the name: they are two independent mechanisms that coexist within the platform. Notice the nuance: in MGI you *release* image versions, and in the console you *release* software.
+Before proceeding, a word of caution: MGI **Releases** represent formal versioning of master images (for example, `v1.0`). They have nothing to do with the **Release** module of the web console, which we studied in Chapter 14 and which manages software delivery. They share only the name: they are two independent mechanisms that coexist within the platform. Notice the nuance: in MGI you *release* image versions, and in the console you *release* software.
 
 ### Overview (Master Images)
 
 The **Master Images** module allows designing and building operating system images completely from code and web console definitions.
 
-The workflow combines the four levels you already know from Chapter 6, organized into two synchronized phases:
+The workflow combines the four levels you already know from Chapter 6 (Configuration, Flavour, Release, and Build) in a production chain with two distinct phases:
 
 - **Server-side build (CI)**: You define the base configuration and its flavours, create a release, and launch the build. The server queues the job in the background (using its Celery task manager), spins up the Docker containers, and generates the compressed image files.
 - **Publish for cloning (CD)**: Once you sign off on it, you publish the image to the migasfree web repository so it becomes available in MCS (*Migasfree Clone System*), whose deployment workflow you will cover in detail in Chapter 18.
@@ -4023,7 +4134,7 @@ The configuration form models the complete system recipe:
 
 - **Project**: The migasfree project the image belongs to (e.g., `FWM`, `AZL-22`).
 - **Template Identifier**: Internal template key (e.g., `fwm`, `debian-13`).
-- **Build type and image format**: Defines the builder engine and output format. Currently the platform produces **Docker** (*rootfs* built in a multi-stage container leveraging layer caching) in **RAW** format (raw partitions split into `SYSTEM.raw` and `HOME.raw` so the OS can be reinstalled without overwriting user data).
+- **Build type and image format**: Defines the builder engine and output format. Currently the platform generates **Docker** (*rootfs* built in a multi-stage container taking advantage of layer caching) in **RAW** format (decoupled raw partitions, such as `SYSTEM.raw` and `HOME.raw`).
 
   > **NOTE:** In the current release only **Docker** and **RAW** are operational; **QEMU** engines (*Preseed/Kickstart* and *Unattended* for Windows) and **WIM** and **SquashFS** formats are planned for future versions.
 
@@ -4049,7 +4160,7 @@ The configuration form models the complete system recipe:
   ssh-keygen -A
   ```
 
-- **Dockerfile**: Jinja2 template that builds the *rootfs* layer by layer using the flavor variables (`{{ base_os }}`, `{{ server }}`, `{{ project_name }}`, `{{ tags }}`, `{{ timezone }}`…). A real excerpt from the official template shows how it tricks registration without a BIOS, preinstalls flavor software, and sanitizes the image before packaging:
+- **Dockerfile**: Jinja2 template that builds the *rootfs* in layers using the flavor’s variables (`{{ base_os }}`, `{{ server }}`, `{{ project_name }}`, `{{ tags }}`, `{{ timezone }}`…). This real snippet from the official template shows how it simulates the BIOS (the container has no real SMBIOS), preinstalls the flavor’s software, and cleans up the image before packaging it:
 
   ```dockerfile
   # 1. Shim temporal de dmidecode (el contenedor carece de SMBIOS real) y sync inicial
@@ -4097,7 +4208,7 @@ Instead of duplicating full configurations, this model provides decisive advanta
 
 - **Centralized Maintenance**: Core engineering (partitioning, GRUB, repositories, base recipes) is defined once in the configuration; improvements are automatically inherited by all flavours, following the [DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself) principle.
 - **Declarative Customization**: Each flavour only specifies its identity variables, default credentials, localization settings, and **migasfree tags** (`{{ tags }}`).
-- **Server Convergence**: Thanks to injected tags, during build time the client executes `migasfree sync` and installs the exact software governed for that profile.
+- **Server convergence**: Thanks to those tags, during build time the client runs `migasfree sync` and installs the software managed by the platform for that specific profile, delivering a ready-to-use image.
 - **Fast Layered Builds**: Sharing the same base image minimizes build times and optimizes storage.
 
 #### Grouped fields
@@ -4111,7 +4222,7 @@ Instead of duplicating full configurations, this model provides decisive advanta
 Integration between MGI and the migasfree server happens in two coordinated stages so cloned images never share a registration identity:
 
 1. **During build**: the builder (`mci-builder`) runs `migasfree tags --communicate {{ tags }}` and `migasfree sync` to preinstall the flavor’s packages and kernels. It then saves those tags into `/etc/migasfree-golden-image.json` and removes `/var/migasfree-client` along with the temporary hostname so no trace of the build UUID remains.
-2. **On first boot after MCS cloning**: after writing the disk image, MCS reads `/etc/migasfree-golden-image.json` and reports those tags to the server via `migasfree tags --communicate`, so each cloned computer registers with its own real hardware and immediately inherits the chosen profile’s software and directives.
+2. **At the end of the MCS dump (in \*chroot\*, before reboot)**: once the partitions have been written, MCS enters a *chroot* into the newly cloned system, reads `/etc/migasfree-golden-image.json`, registers the workstation with its real hardware, and communicates those tags to the server via `migasfree tags --communicate`. That way, on the machine’s first subsequent boot, synchronization already applies the software and directives for the chosen profile.
 
 ### Releases
 
@@ -4143,11 +4254,11 @@ A **Build** is the **actual execution of an image generation task** in the clust
 
 #### Build Lifecycle
 
-Building an operating system image is heavy on CPU, storage, and network. For that reason, migasfree dispatches builds asynchronously in the background via Celery workers:
+Generating an operating system image consumes a lot of CPU, storage, and network bandwidth. That is why migasfree launches builds asynchronously using Celery *workers*:
 
 1. **Queued**: The administrator requests a build; the task enters the Celery queue.
-2. **Running**: A worker container picks up the task, downloads base packages, and compiles the image.
-3. **Completed**: The build finishes successfully; the compressed `.mgi` file is saved to `/pool/mgi/`.
+2. **Running**: A *worker* picks up the task, downloads the required base layers, executes the Dockerfile instructions, and generates the disk partitions. Standard output (`stdout` and `stderr`) is logged in real time to allow interactive progress tracking (0–100%) and log viewing from the web console.
+3. **Completed**: The build finishes successfully. The server calculates the SHA256 checksums, determines the final size, and stores the resulting files in the project’s public image store at `https://<FQDN>/pool/mgi`.
 4. **Failed**: If an error occurs during package download or recipe execution, the build fails and logs are saved for diagnosis.
 
 Each build record lets you track the entire process: the compiled release and flavour, the background task ID (Celery), its status, and the start and end timestamps. It also includes the image size and download URI, the full log, the **Publish / Unpublish** toggle in the MCS catalog, and direct download buttons.
@@ -4165,9 +4276,9 @@ This allows administrators to test and validate images in test environments befo
    https://<FQDN_SERVIDOR>/pool/mgi/
    ```
 
-3. **Visibility in MCS (\*Promoted Settings\*)**: in the MCS cloning system, the **Network Clone** menu only shows images that have been published (*promoted* to production) by default. However, to test unpublished images, you can open the **Settings** menu in MCS and set **Promoted** to `false`, revealing every image available on the server.
+3. **Visibility in MCS (\*Promoted Settings\*)**: in the MCS cloning system, the **Network Clone** menu only shows published images (*promoted* to production) by default. However, to test unpublished images, you can open the **Settings** menu in MCS and change the **Promoted** parameter to `false`, unlocking visibility of all available images on the server.
 
-You will dive into the hands-on cloning details with MCS—network or USB deployment, partitioning, preserving user data, and initial sync—in Chapter 18 (MCS).
+You will find the hands-on cloning details with MCS (network or USB deployment, partitioning, preserving user data, and initial sync) in Chapter 18 (MCS).
 
 ### Summary (Master Images)
 
@@ -4183,9 +4294,9 @@ Across three chapters we will explore the pieces that complete the mechanism:
 
 - Chapter 16 (Client Environment): the Client Triad (`migasfree-client`, `migasfree-agent`, and `migasfree-play`) in GNU/Linux environments, its synchronization lifecycle, and operational mechanisms.
 - Chapter 17 (Windows Environment): seamless integration of Microsoft Windows endpoints into the platform using Windows Package Tool (WPT) and the hardware inventory emulator.
-- Chapter 18 (MCS): bare-metal mass provisioning with migasfree Clone System, network and local cloning, and home directory preservation.
+- Chapter 18 (MCS): mass provisioning of the base system with the `MCS` cloning tool, both from images stored on the USB drive itself (*Local Clone*) and via network cloning (*Network Clone*).
 
-Upon completing this block, you will have the complete picture of migasfree: from abstract definitions on the server to daily execution on endpoints. With that solid foundation, we will be ready to make the leap into governing a fleet in real production.
+By the end of this block, you will have the complete picture of migasfree: from its abstract definition on the server to its daily execution on the endpoints. With that foundation, you will be ready to take the leap into governing a fleet in real production.
 
 ## Client Environment
 
@@ -4200,7 +4311,7 @@ In this chapter, you are going to get to know the three pieces that bring the cl
 
 ### The Triad
 
-On computers managed by migasfree, up to three specialized components coexist with clearly differentiated yet closely coordinated roles (although on headless servers the visual layer of `migasfree-play` is omitted):
+On computers managed by migasfree, up to three specialized components coexist with very clear, coordinated roles (on servers or headless machines without a graphical environment, the visual layer of `migasfree-play` is omitted):
 
 1. **migasfree-client (Synchronization and Convergence Engine)**: Executes periodically via system timers or at user login. It is the universal and essential component on every computer (workstation or server): it discovers hardware, queries assigned directives on the server, computes state differences, and applies required modifications using the operating system’s native package manager (APT, DNF, Pacman, APK, or WPT).
 2. **migasfree-agent (Support Tunnel and Remote Access)**: Maintains a continuous, secure link with the server via WebSockets and mTLS. It facilitates immediate remote access (SSH, VNC, RDP) and launches synchronizations from the web console without open firewall ports or VPN tunnels.
@@ -4230,7 +4341,7 @@ To inspect the remaining subcommands (`tags`, `install`, `purge`, `upload`, `imp
 
 #### The Convergence Lifecycle Step by Step
 
-Each time a synchronization executes (via `migasfree sync` or automated triggers), the client executes a deterministic six-phase cycle:
+Every time you trigger a synchronization (`migasfree sync`), the client follows a six-phase flow:
 
 1. **Phase 1 — mTLS Negotiation, Availability, and Pre-Hooks**: The client establishes an encrypted TLS session, verifies server availability, validates its mTLS certificate, and executes scripts in `/etc/migasfree-client/pre-sync.d/`.
 2. **Phase 2 — Attribute and Fault Evaluation and Reporting**: The client executes active formulas, generates identifying attributes, runs fault diagnostic checks, and submits collected metrics to the server.
@@ -4243,7 +4354,7 @@ Each time a synchronization executes (via `migasfree sync` or automated triggers
 
 The **traits** represent the runtime snapshot of all attributes, tags, and deployments assigned to the machine by the server.
 
-During Phase 2, the client only knows its raw attributes. In Phase 6, after server resolution, it receives the complete list of assigned traits.
+During Phase 2, the client only knows the attributes it can calculate locally through formulas (such as memory, disk, or operating system version). However, the server adds global attributes that the workstation cannot infer on its own: the unique identifier (CID), manual tags, or the **sets** it belongs to after server-side aggregation. Thanks to *traits*, the client receives back the full set of its consolidated attributes:
 
 ```bash
 # Consultar todos los traits consolidados del equipo
@@ -4258,7 +4369,7 @@ sudo migasfree --quiet traits USR value
 
 To enable local customization without breaking the declarative model, the client provides two extension mechanisms:
 
-- **Startup and Wrap-up Scripts (`pre-sync.d/` and `post-sync.d/`)**: Always run at the start (Phase 1) and end (Phase 6) of synchronization, letting you prepare the environment before connecting or run cleanup tasks once finished.
+- **Startup and shutdown scripts (`pre-sync.d/` and `post-sync.d/`)**: They always run at the beginning (Phase 1) and at the end (Phase 6) of synchronization to prepare the environment before connecting or perform cleanup tasks upon finishing.
 - **Attribute-Change Scripts (`events.d/<prefix>/`)**: Run during Phase 6 only if a trait has changed compared to the previous synchronization (for example, if the machine changes user or IP).
 
 > **NOTE:** The detailed structure of these directories, available environment variables, and script examples are described in Client Settings.
@@ -4309,17 +4420,17 @@ sudo systemctl restart migasfree-agent
 
 #### Login Synchronization
 
-The primary job of `migasfree-play` is keeping each workstation converged right on time. As soon as a user starts a graphical session, the app automatically triggers a server sync to apply assigned directives and packages. If the machine stays powered on without rebooting, the run repeats every 24 hours.
+The main mission of `migasfree-play` is to ensure immediate convergence of the workstation. As soon as the user logs into their graphical session, the application automatically triggers synchronization with the server to apply the assigned policies and packages. If the computer remains powered on without shutting down, the process repeats every 24 hours.
 
 #### Application Modules
 
 The `migasfree-play` user interface is organized into five functional modules:
 
-1. **Application Catalog**: Allows browsing, installing, and uninstalling authorized applications with a single click.
-2. **Device and Printer Catalog**: Allows browsing and installing available network and local printers.
-3. **Tag Management**: Displays assigned tags and allows toggling self-service user tags.
-4. **System Information**: Shows a comprehensive hardware, network, and operational summary of the machine.
-5. **Trace Console and Logs**: Provides a real-time log viewer for troubleshooting.
+1. **Application catalog**: Displays corporate applications organized by category (Office, Development, Graphics, Internet, etc.), their star ratings (1 to 5), and one-click installation or uninstallation without administrator passwords (`sudo`).
+2. **Device and printer catalog**: Presents the capabilities of the approved corporate printers for the computer’s location and lets the user choose the system default printer.
+3. **Tag management**: Displays and lets the user assign local tags to the computer to switch “flavor” or functional profile with complete ease.
+4. **Computer information**: Summarizes the key data of the machine: name, CID identifier, IP address, MAC address, hardware UUID, processor, RAM memory, operating system version, and date of the last synchronization.
+5. **Details and trace console**: Includes a real-time viewer with the logs of each synchronization, download, and package installation so you can diagnose any fault at a glance.
 
 ### Troubleshooting and Diagnostics
 
@@ -4327,12 +4438,12 @@ Here is a quick guide to diagnosing and fixing the most common issues on your en
 
 #### Client Tools Incident Resolution
 
-| Symptom or Error                     | Probable Cause                                                                              | Corrective Action                                                                                                                      |
-|--------------------------------------|---------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Client mTLS Verification Failure     | Local certificate expired, corrupted, or revoked on the server, or local clock out of sync. | Check the machine’s NTP time first; if it is accurate, delete `/var/migasfree-client/mtls/` and run `sudo migasfree sync` to renew it. |
-| Package Manager Lock Error           | Another package transaction was interrupted (e.g., stale `/var/lib/dpkg/lock`).             | Run `sudo dpkg --configure -a` or clear package locks before re-syncing.                                                               |
-| `migasfree-agent` Disconnected       | DNS resolution failure or firewall blocking outbound HTTPS/WSS port 443.                    | Verify connectivity using `curl -v https://<SERVER_FQDN>/tunnels/` and check logs.                                                     |
-| `migasfree-play` Shows Empty Catalog | No deployments assigned with user access level (**U**) for current machine attributes.      | Verify deployment attribute targeting and application publication settings in web console.                                             |
+| Symptom or Error                     | Probable Cause                                                                                                     | Corrective Action                                                                                                                                                                                                                                                          |
+|--------------------------------------|--------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Client mTLS Verification Failure     | Local certificate expired, corrupted, or revoked on the server, or local clock out of sync.                        | Check the machine’s NTP time first; if it is accurate, delete `/var/migasfree-client/mtls/` and run `sudo migasfree sync` to renew it (as long as the computer is not marked as *Decommissioned* on the server, in which case the administrator must reactivate it first). |
+| Package Manager Lock Error           | Another package transaction was interrupted (e.g., stale `/var/lib/dpkg/lock`).                                    | Run `sudo dpkg --configure -a` or clear package locks before re-syncing.                                                                                                                                                                                                   |
+| `migasfree-agent` Disconnected       | DNS resolution failure or firewall blocking outbound HTTPS/WSS port 443.                                           | Verify basic DNS/TLS connectivity with `curl -v https://<SERVER_FQDN>/` (the `/tunnel` endpoint requires mTLS with `--cert`/`--key`/`--cacert` and WebSocket negotiation) and check the logs with `journalctl -u migasfree-agent`.                                         |
+| `migasfree-play` Shows Empty Catalog | No applications are assigned with user (**U**) or administrator (**A**) access level for the machine’s attributes. | Review under **Release > Applications** the applications linked to the project and the machine’s attributes, as well as their associated deployments.                                                                                                                      |
 
 For advanced troubleshooting of certificates, queue traces, or network diagnostics in production, see Chapter 22.
 
@@ -4347,9 +4458,9 @@ Because most organizations also run Microsoft Windows workstations, in Chapter 1
 > Simplicity is about subtracting the obvious and adding the meaningful.
 > — John Maeda
 
-In modern systems administration, heterogeneity is the norm, not the exception. Although migasfree grew up in the fertile soil of GNU/Linux distributions—leaning on the reliability of traditional package managers—real organizations live with hybrid fleets every day. Across companies, schools, and public agencies, Microsoft Windows workstations make up a large share of the inventory that you cannot leave stranded on disconnected tools or separate management silos.
+Although migasfree was born on GNU/Linux distributions and relies on their traditional package managers, almost any real organization runs both Linux and Microsoft Windows computers side by side. In companies, schools, and public administrations, those Windows workstations often make up a large part of the fleet, and it makes little sense to leave them isolated in a separate tool.
 
-Trying to govern a Windows environment under the clean, declarative principles of SCM is—let’s be honest—a tricky and often frustrating challenge. Microsoft’s world was never designed around UNIX’s predictable packaging model: every vendor ships its own installer format, silent install switches vary wildly, and the OS brings its own share of friction.
+Trying to manage a Windows environment under the clean, declarative principles of SCM is—let’s be honest—a tricky and often frustrating challenge. Microsoft’s world was never designed around UNIX’s predictable packaging model: every vendor ships its own installer format, silent install switches vary wildly, and the OS brings its own share of friction.
 
 Even with those hurdles, migasfree does not leave Windows machines behind. In this chapter, you will see how to approach Microsoft Windows management realistically: which tools we built (such as `WPT` and the `lshw` emulator) to bridge the gap, how to structure packages, and which practical trade-offs help you keep control without losing your patience.
 
@@ -4357,10 +4468,10 @@ Even with those hurdles, migasfree does not leave Windows machines behind. In th
 
 ### The Challenge
 
-Managing Windows workstations poses substantial architectural challenges that differ radically from the UNIX experience:
+Managing Windows workstations poses different challenges than UNIX environments:
 
-1. **Historical Absence of a Unified System Package Manager**: While on Linux the operating system and applications share a dependency tree governed by APT, DNF, or Pacman, on Windows every vendor ships its own executable installer (MSI, InnoSetup, InstallShield, NSIS, or custom binaries). Although tools like Winget or Chocolatey have appeared, neither was built as an enterprise tool that groups machines by attributes, freezes versions in its own repositories, and audits out of the box what is installed on each workstation.
-2. **Dependency Isolation and Conflicts**: Windows applications frequently bundle their own dynamic link libraries (DLLs) or require specific runtimes (such as exact Python interpreter versions or .NET Frameworks). Arbitrarily modifying global system variables like `%PATH%` can trigger cascading conflicts in pre-existing software.
+1. **Historical Absence of a Unified System Package Manager**: While on Linux the operating system and applications share a dependency tree managed by APT, DNF, or Pacman, on Windows every vendor ships its own executable installer (MSI, InnoSetup, InstallShield, NSIS, or custom binaries). Although tools like Winget or Chocolatey have appeared, neither was built as an enterprise tool that groups machines by attributes, freezes versions in its own repositories, and audits out of the box what is installed on each workstation.
+2. **Dependency isolation and conflicts**: Windows applications often bundle their own dynamic libraries (DLLs) or require specific runtime environments (such as particular versions of the Python interpreter or .NET Framework). Arbitrarily modifying global variables like `%PATH%` can cause interference and cascading failures in pre-existing applications.
 3. **Divergence in Physical Hardware Inventory**: On GNU/Linux, hardware discovery relies on virtual filesystems (`/proc`, `/sys`) and well-established standard tools such as `lshw`, `lspci`, and `lsusb`. On Windows, by contrast, hardware collection is performed through the WMI (*Windows Management Instrumentation*) framework and CIM (*Common Information Model*) queries.
 
 To bridge this divide without forcing administrators to maintain two disconnected platforms, the migasfree project developed two foundational components: [windows-package-tool](https://github.com/migasfree/windows-package-tool) (WPT) and [lshw-windows-emulator](https://github.com/migasfree/lshw-windows-emulator).
@@ -4376,7 +4487,7 @@ migasfree’s sweet spot on Windows is **hybrid fleets with a GNU/Linux core** t
 You should accept five practical trade-offs before deploying `WPT` in production:
 
 1. **No declarative OS or Registry management**: `WPT` wraps application installers; it does not replace WSUS/WUfB or enforce declarative Registry, firewall, or BitLocker policies (stuffing `.cmd` scripts to tweak Registry keys falls back to imperative, hard-to-revert scripting).
-2. **Manual packaging overhead and auto-updaters**: each new `.exe` or `.msi` release requires updating and testing the package on the server. Also, apps with background self-updaters (Firefox, Chrome, Edge, VS Code) can update themselves and create drift between the version recorded by `WPT` and what is actually installed unless you disable auto-updates via policy.
+2. **Manual maintenance and auto-updaters**: Every new version of an `.exe` or `.msi` requires updating and testing the package on the server. In addition, programs with a background updater (Firefox, Chrome, Edge, VS Code) can update themselves and cause drift between the version recorded by `WPT` and the one actually installed unless you disable their automatic updaters via policies.
 3. **MSI exit codes and per-user installers**: on Windows a non-zero exit code is not always a failure (for example, MSI code `3010` means *success with reboot pending*), so your `install.cmd` scripts must account for it. Also distinguish per-machine installers from those installing under `%LOCALAPPDATA%` for a single user.
 4. **No MGI/MCS bare-metal provisioning yet**: in the current release, MGI and MCS only build and clone GNU/Linux images, so Windows machines are onboarded in *brownfield* mode (Chapter 21) or on images built with MDT, WDS, or Autopilot.
 5. **Printer management (`Manage_Devices`)**: automatic CUPS queue provisioning covered in Chapters 13 and 16 is built for GNU/Linux. On Windows it remains more practical to manage printers via print server and GPO, setting `Manage_Devices = False` in `migasfree.conf` where appropriate.
@@ -4399,22 +4510,22 @@ The [lshw-windows-emulator](https://github.com/migasfree/lshw-windows-emulator) 
 lshw -json
 ```
 
-The emulator transforms WMI classes (such as `Win32_Processor`, `Win32_PhysicalMemory`, or `Win32_BaseBoard`) into a hierarchical JSON structure identical to what `lshw` outputs on any GNU/Linux distribution. That way, the migasfree backend processes and records Windows hardware under the exact same data model so you can audit your whole fleet under one pattern.
+The emulator transforms WMI class structures (such as `Win32_Processor`, `Win32_PhysicalMemory`, or `Win32_BaseBoard`) into a hierarchical JSON structure identical to the one produced by the `lshw` command on any GNU/Linux distribution. This way, the migasfree backend processes and records the inventory of a Windows computer using the same data model, so you can audit the physical characteristics of your entire fleet uniformly.
 
 ### WPT
 
-[windows-package-tool](https://github.com/migasfree/windows-package-tool) (WPT) is the declarative, lightweight package manager developed specifically to bring Linux-like package management rigor to Microsoft Windows.
+[windows-package-tool](https://github.com/migasfree/windows-package-tool) (WPT) is the custom declarative package manager designed to integrate Windows workstations into the migasfree infrastructure. On the server side, the stack’s `pms-wpt` microservice extracts metadata from WPT packages in `.tar.gz` format (see the PMS Reference Annex), generates the catalog index (`packages.json`), and signs it cryptographically with GPG.
 
 #### Isolated Virtual Environment Strategy
 
-A key feature of WPT is its **Isolated Virtual Environment Strategy**. To prevent package conflicts and avoid altering system libraries, WPT enforces clean isolation:
+One of the key features of WPT is its **Virtual Environment Strategy**. To avoid conflicts between packages and avoid altering system libraries, WPT implements clean isolation:
 
-1. **Isolation with venv**: When installing any package (for example, `migasfree-client`), WPT creates an isolated folder (a Python virtual environment) inside `%PROGRAMDATA%\wpt\packages\<package>\` and installs its ready-to-use dependencies there (Wheel `.whl` files that don’t need compiling). That way, no package steps on another’s libraries.
+1. **Isolation with venv**: When installing any package (for example, `migasfree-client`), WPT creates an isolated folder (a Python virtual environment) in `%PROGRAMDATA%\wpt\packages\<paquete>\` and installs its ready-to-use dependencies there (Wheel `.whl` files that do not need compilation). That way, no package steps on another package’s libraries.
 2. **Clean Registration in App Paths**: Instead of cluttering the global `%PATH%` environment variable, WPT registers main executables under the Windows Registry key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths` (App Paths). Thanks to this, commands like `migasfree`, `wpt`, or `migasfree-agent` can be invoked globally from any terminal without binary collisions.
 
 #### WPT Installation and Suite Provisioning
 
-Deploying migasfree on Windows follows a structured bootstrap workflow:
+Deploying migasfree on Windows follows a structured three-stage workflow:
 
 1. **Initial WPT bootstrap**: Windows does not ship **Python** out of the box, so first and foremost the client needs Python 3 available in `%PATH%` (baked into the base image or deployed via GPO). Next, [windows-package-tool](https://github.com/migasfree/windows-package-tool) is installed by downloading the `.tar.gz` archive from its [official GitHub Releases](https://github.com/migasfree/windows-package-tool/releases). After extracting the archive, the initial setup (bootstrap) runs by pointing the `WPT_INSTALL_DIR` environment variable to the target directory:
 
@@ -4424,7 +4535,7 @@ Deploying migasfree on Windows follows a structured bootstrap workflow:
    python pms\install.py
    ```
 
-   This script initializes the core package manager directories under `%PROGRAMDATA%\wpt\` and creates standard CLI aliases.
+   This script initializes the base structure of the package manager and adds the `wpt` command to `App Paths` so you can run it from any terminal.
 
 2. **Publishing the Suite on the Server**: Precompiled packages (`wpt`, `migasfree-client`, `migasfree-agent`, `migasfree-play`, and `lshw-windows-emulator`) are uploaded to a Windows project store.
 
@@ -4435,7 +4546,7 @@ Deploying migasfree on Windows follows a structured bootstrap workflow:
    migasfree upload -f migasfree-play_5.0.0_x64.tar.gz -j Windows-11 -s base
    ```
 
-3. **Repository Configuration and Installation**: The client points its `sources.list` to the server and installs the full client suite with `wpt install migasfree-suite`.
+3. **Repository configuration and installation**: On the client, you define the URL of the WPT-compatible repository exposed by the migasfree server in `%PROGRAMDATA%\wpt\sources.list` (following the structure `<url-servidor> <etiqueta>`), update the local catalog, and install the suite:
 
    ```powershell
    # Configurar la fuente del repositorio (reemplazar <FQDN> y <PROYECTO>)
@@ -4477,25 +4588,16 @@ The synchronization engine operates with the exact same convergence logic as on 
 - **mTLS Keystore**: `%PROGRAMDATA%\migasfree-client\mtls\` for certificates and keys.
 - **Activity Log**: `%WINDIR%\temp\migasfree.log`.
 
-To establish trust with the server in mTLS deployments, the server’s Root CA certificate must be installed in the Windows certificate store (`Cert:\LocalMachine\Root`).
+To enable server trust in mTLS deployments, you must import the **root CA** certificate (`ca.crt`) into the official Windows trusted root store. If the server uses its own CA, the recommended approach in production is to distribute it via an Active Directory Group Policy (*Public Key Policies > Trusted Root Certification Authorities*, as detailed in Chapter 21) or copy it from a controlled corporate share such as `SYSVOL` and import it with PowerShell:
 
 ```powershell
-Import-Certificate -FilePath "C:\ruta\al\ca.crt" -CertStoreLocation Cert:\LocalMachine\Root
+# Producción: copiar la CA raíz desde SYSVOL e importarla en el almacén raíz del equipo
+# (en laboratorio, sustituye la ruta por la copia local de ca.crt)
+Copy-Item "\\mi-dominio.local\SYSVOL\mi-dominio.local\scripts\migasfree\ca.crt" "$env:TEMP\ca.crt"
+Import-Certificate -FilePath "$env:TEMP\ca.crt" -CertStoreLocation Cert:\LocalMachine\Root
 ```
 
-If your server uses an internal CA and you do not want to rely on `openssl` (which requires Git for Windows or OpenSSL installed on the machine), you can fetch the public certificate directly with native PowerShell (or copy `ca.crt` from an internal share/SYSVOL) and import it:
-
-```powershell
-# Descargar la CA pública desde el servidor e importarla usando solo PowerShell nativo
-$fqdn = "<FQDN>"
-$tcp = New-Object Net.Sockets.TcpClient($fqdn, 443)
-$ssl = New-Object Net.Security.SslStream($tcp.GetStream(), $false, { $true })
-$ssl.AuthenticateAsClient($fqdn)
-$certBytes = $ssl.RemoteCertificate.Export([Security.Cryptography.X509Certificates.X509ContentType]::Cert)
-[IO.File]::WriteAllBytes("$env:TEMP\migasfree-ca.crt", $certBytes)
-$ssl.Dispose(); $tcp.Dispose()
-Import-Certificate -FilePath "$env:TEMP\migasfree-ca.crt" -CertStoreLocation Cert:\LocalMachine\Root
-```
+> **WARNING:** **Do not import the server leaf certificate into `Cert:LocalMachineRoot`**: the `Root` store must contain only the **Certificate Authority (CA)** certificate, never the server’s leaf certificate or a certificate downloaded by disabling TLS validation. In an isolated lab with a self-signed certificate you can copy `ca.crt` manually from the Manager server, but in production always rely on GPO or an authenticated channel.
 
 ##### Automatic or Manual mTLS Provisioning
 
@@ -4505,7 +4607,7 @@ On its first synchronization (`migasfree sync`), the client handles machine cert
 2. Downloads its machine certificate in `.p12` (PKCS#12) format.
 3. Extracts and installs PEM keys in `%PROGRAMDATA%\migasfree-client\mtls\`.
 
-If you prefer manual server-side key generation, keys can be copied directly to the keystore folder.
+If you prefer to generate the certificate manually on the server, create it in the Manager and import it directly on the client:
 
 ```powershell
 # Importación manual del paquete de certificados mTLS
@@ -4530,7 +4632,7 @@ nssm start migasfree-agent
 
 #### migasfree-play: Catalog Integrated into the Start Menu
 
-[migasfree-play](https://github.com/migasfree/migasfree-play) is installed on the workstation with a Start Menu shortcut. To let standard users install self-service apps (**U** level) without UAC prompts or admin credentials, `migasfree-play` does not run the installer in the user’s session: it delegates the request to `migasfree-client` running under elevated system privileges (`SYSTEM` via scheduled task or service), which invokes WPT cleanly in the background.
+[migasfree-play](https://github.com/migasfree/migasfree-play) is installed on the workstation by creating its corresponding shortcut in the Start Menu. To allow the standard user to install self-service applications (**U** level) without prompting for permissions or UAC credentials, `migasfree-play` does not run the installer in the user’s session: it delegates the request to `migasfree-client`, which runs with elevated system privileges (`SYSTEM` via a scheduled task or service) and invokes WPT in the background in an isolated manner.
 
 ### Hands-on Case Study (Windows Environment)
 
@@ -4586,7 +4688,7 @@ exit /b 0
 
 #### Building, Publishing, and Deploying
 
-1. **Build the Package with WPT**: Run the `build` subcommand inside the package directory:
+1. **Build the package with WPT**: Run the WPT `build` subcommand pointing to the package directory:
 
    ```powershell
    wpt build .\firefox-esr\
@@ -4594,13 +4696,13 @@ exit /b 0
 
    WPT validates metadata and generates the archive `firefox-esr-128.0-win64.wpt`.
 
-2. **Upload to Server**: Upload the package to the Windows project store via `migasfree upload`.
+2. **Upload to the server**: Upload the package to the corresponding store on the migasfree server:
 
    ```bash
-   migasfree upload -f firefox-esr_128.3.0_x64.tar.gz -j Windows-11 -s almacén
+   migasfree upload -f firefox-esr_128.3.0_x64.tar.gz -j Windows-11 -s almacen
    ```
 
-3. **Console Assignment**: Under *Deployments*, map `firefox-esr` to target Windows attributes.
+3. **Assignment in the console**: Under *Deployments*, link `firefox-esr` to the `Windows-11` project and to the tags or policies you need.
 4. **Automatic convergence**: On the machine’s next synchronization, `migasfree-client` calls WPT to download the package, run `install.cmd` silently, and record the software state.
 
 ### Troubleshooting
@@ -4609,12 +4711,12 @@ When managing Windows endpoints, you will run into very specific errors worth ke
 
 #### Common Incident Diagnostics on Windows Clients
 
-| Symptom or Error                    | Probable Cause                                                              | Corrective Action                                                                                                                       |
-|-------------------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| `TLSV1_ALERT_UNKNOWN_CA`            | The server’s Root CA is not installed in the Windows trusted root store.    | Import certificate `ca.crt` into `Cert:\LocalMachine\Root` using PowerShell.                                                            |
-| Error `404 Not Found` during sync   | Local cryptographic keys are out of sync with server records.               | Delete `%PROGRAMDATA%\migasfree-client\mtls` and force a new synchronization.                                                           |
-| `403 Forbidden` on agent connection | Invalid or revoked computer mTLS certificate, or Windows clock out of sync. | Check the Windows NTP time first; if it is accurate, delete `%PROGRAMDATA%\migasfree-client\mtls` and run `migasfree sync` to renew it. |
-| `wpt search` returns no packages    | The repository URL in `sources.list` is incorrect or unreachable.           | Verify `%PROGRAMDATA%\wpt\sources.list` and check HTTP connectivity.                                                                    |
+| Symptom or Error                    | Probable Cause                                                              | Corrective Action                                                                                                                                                                                                                                                           |
+|-------------------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TLSV1_ALERT_UNKNOWN_CA`            | The server’s Root CA is not installed in the Windows trusted root store.    | Import certificate `ca.crt` into `Cert:\LocalMachine\Root` using PowerShell.                                                                                                                                                                                                |
+| Error `404 Not Found` during sync   | Local cryptographic keys are out of sync with server records.               | Delete `%PROGRAMDATA%\migasfree-client\mtls` and force a new synchronization.                                                                                                                                                                                               |
+| `403 Forbidden` on agent connection | Invalid or revoked computer mTLS certificate, or Windows clock out of sync. | Check the Windows NTP time first; if it is accurate, delete `%PROGRAMDATA%\migasfree-client\mtls` and run `migasfree sync` to renew it (as long as the computer is not marked as *Decommissioned* on the server, in which case the administrator must reactivate it first). |
+| `wpt search` returns no packages    | The repository URL in `sources.list` is incorrect or unreachable.           | Verify `%PROGRAMDATA%\wpt\sources.list` and check HTTP connectivity.                                                                                                                                                                                                        |
 
 For advanced server, TLS, and job-queue troubleshooting procedures, see Chapter 22.
 
@@ -4638,7 +4740,7 @@ With both Linux and Windows clients under control, in Chapter 18 (MCS) you will 
 > > Everything should be made as simple as possible, but not simpler.
 > > — Albert Einstein.
 
-In Chapter 15 (Master Images), you defined and built the base OS on the server. Yet a master image is nothing until it lands on real workstations. That is the job of **MCS** (*migasfree Clone System*): a lightweight *live* system that you boot directly on the target machine to deploy images in bulk—unattended, reproducible, and with no prior OS required.
+In Chapter 15 (Master Images), you defined and compiled the base system on the server. But a master image is nothing until it lands on the workstations. That is the job of **MCS** (*migasfree Clone System*): a lightweight *live* system that you boot on the target computer itself and deploy the images onto in series, reproducibly, with no prior operating system or manual intervention required.
 
 In the migasfree architecture, MCS is the piece that works **out in the field**: while MGI defines the base system in the console, MCS writes it onto real disks. Together with the client triad (Chapter 16) and heterogeneous Windows management (Chapter 17), it completes the operational side of this block: moving from server theory and console modeling to physical system deployment.
 
@@ -4656,7 +4758,7 @@ MCS is distributed as a pre-configured ISO image containing default server conne
 
 #### Medium Structure
 
-The boot medium uses a **GPT** partition table supporting both modern UEFI and legacy BIOS systems:
+The boot medium is an image with a **GPT** partition table that supports both legacy BIOS boot and modern UEFI. Internally, it is organized into four partitions:
 
 - **MCS_EFI**: EFI System Partition (*ESP*) loaded by UEFI firmware.
 - **BIOS Boot**: Boot partition for GRUB on legacy BIOS / GPT systems.
@@ -4675,18 +4777,18 @@ When booting the target computer from USB you will enter MCS’s text user inter
 
 #### Main options of the MCS interface
 
-| Option            | Operational role                                                                                                                                                                                                                  |
-|-------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Network Clone** | Streams and writes the MGI image straight to disk over HTTP (`wget | dd`, Turbo Clone technique). Recommended over Gigabit or PXE networks to always deploy the latest published release. |
-| **Local Clone**   | Clones an image previously saved on `MCS_DATA` for *offline* deployments or sites with slow WAN links.                                                                                                                            |
-| **Local Images**  | Lists, downloads, or deletes images stored in the persistent `MCS_DATA` partition.                                                                                                                                                |
-| **Settings**      | Configures server URL/IP, keyboard layout, SHA-256 verification, and the **Promoted** filter (`true` shows only stable images; set it to `false` to test unpromoted builds).                                                      |
+| Option            | Operational role                                                                                                                                                                                                                                                                                                             |
+|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Network Clone** | Downloads and writes the MGI image straight to disk over HTTP streaming (`wget | dd`, Turbo Clone technique). Recommended on local Gigabit networks after booting the MCS ISO/USB (or loading it from an external PXE infrastructure) to always deploy the latest published release. |
+| **Local Clone**   | Clones an image previously saved on `MCS_DATA` for *offline* deployments or sites with slow WAN links.                                                                                                                                                                                                                       |
+| **Local Images**  | Lists, downloads, or deletes images stored in the persistent `MCS_DATA` partition.                                                                                                                                                                                                                                           |
+| **Settings**      | Configures server URL/IP, keyboard layout, SHA-256 verification, and the **Promoted** filter (`true` shows only stable images; set it to `false` to test unpromoted builds).                                                                                                                                                 |
 
-> **TIP:** **A 32 GB USB drive in your backpack**: carrying a USB stick preloaded from **Local Images** solves deployments at rural sites with no PXE boot or fast WAN link.
+> **TIP:** **A 32 GB USB drive in your backpack**: since MCS is distributed as an ISO/USB image, carrying a USB stick with your images preloaded from **Local Images** solves deployments at rural sites without depending on external PXE infrastructure or a fast WAN link.
 
 ### Cloning
 
-Cloning a master image onto a computer is executed through three sequential stages:
+Cloning a master image onto a computer comes down to three steps: defining the partition layout to apply to the disk, deciding whether to preserve user data, and writing the image to the target. Next, you will see each step and, at the end, how MCS communicates with the server to register the new workstation and discover the available images.
 
 #### Partition Scheme
 
@@ -4713,7 +4815,7 @@ partitions:
 
 Three core rules govern this scheme:
 
-- **Decoupling `SYSTEM` and `HOME`**: The base OS partition (`SYSTEM`) is isolated from user data (`HOME` or `DATA`).
+- **`SYSTEM` / `HOME` decoupling**: The base system partition and the data partition are kept separate. This lets you reinstall or update the operating system without overwriting the personal files of whoever uses the computer.
 - **Structural Naming**: Structural partitions (`BOOT`, `SYSTEM`, `HOME`, `SWAP`) allow MCS to apply intelligent preservation logic.
 - **Dynamic Sizing**: A partition size of `0` instructs MCS to allocate all remaining unallocated disk space dynamically to that partition.
 
@@ -4760,7 +4862,7 @@ https://<FQDN_SERVIDOR>/pool/mgi/<NOMBRE_MGI>/
 └── HOME.raw             # Imagen de la partición de datos
 ```
 
-At the root of the pool, the `catalog.json` manifest indexes all available configurations, flavours, releases, and partition checksums.
+At the root of the pool, the `catalog.json` file indexes all available projects. MCS queries it instead of listing the server directory to populate the cloning menus, and each entry includes `name`, the `enabled` visibility flag, and an optional `description`:
 
 ```json
 [
@@ -4780,18 +4882,18 @@ That wraps up **Part III (Administration)**. In **Part IV (Production)** you wil
 
 ## IV. Production
 
-Reaching production represents the true test of maturity for any systems management platform. A real corporate environment subjects the infrastructure to stresses that rarely manifest in a laboratory: thousands of workstations synchronizing simultaneously at the start of the workday, unexpected node failures, saturation of WAN links in remote offices, and the unavoidable requirement to maintain business continuity without interruption.
+Production brings problems you rarely see in a lab: thousands of computers syncing at the same time when the workday starts, nodes going down without warning, saturated WAN links in remote offices, and the need to keep the service running.
 
-In this **Part IV**, we step into your shoes as a systems architect and operator to walk through the principles, architectures, and procedures that keep migasfree reliable, scalable, and secure in the real world.
+In this **Part IV** we focus on sizing, securing, and operating migasfree in a real fleet.
 
 Throughout the next four chapters we will explore:
 
-- **Chapter 19 (Data)**: You will start by seeing the real picture of your fleet before sizing or touching infrastructure: master inventory, software comparator, package history, error and fault log, alert center, and visual maps that group machines with similar problems or configurations (**TDA**).
-- **Chapter 20 (High Availability)**: You will learn how to size resources according to your fleet size, save bandwidth at remote sites with local caches, and set up multiple nodes in Docker Swarm with NFS storage. You will also configure high-availability PostgreSQL with Pgpool-II to balance reads, keep two nodes from believing they are primary at the same time (*split-brain*), and reattach failed replicas without manual intervention. Finally, you will harden daily security: Formulas and Faults as `root`, mTLS certificate revocation, GPG keys, and secret rotation.
-- **Chapter 21 (Operations)**: You will discover how to take reliable backups of PostgreSQL, Redis, and NFS, and how to restore service step by step if something goes seriously wrong (*Disaster Recovery*). You will also learn how to upgrade migasfree in rolling blocks without cutting off service to workstations, migrate from migasfree v4 automatically, and bring computers already in production onto the platform without interrupting users’ work.
-- **Chapter 22 (Observability)**: You will master the preventive zero-alerts philosophy, the operational consoles panel (`/status`), real-time log inspection, AI-assisted diagnosis (MCP server), and debugging and certificate verification tools on client workstations.
+- Chapter 19 (Data): You will start by seeing the real picture of your fleet before sizing or touching infrastructure: master inventory, software comparator, package history, error and fault log, alert center, and visual maps that group machines with similar problems or configurations (**TDA**).
+- Chapter 20 (High Availability): You will learn how to size resources according to your fleet size, save bandwidth at remote sites with local caches, and set up multiple nodes in Docker Swarm with NFS storage. You will also configure high-availability PostgreSQL with Pgpool-II to balance reads, keep two nodes from believing they are primary at the same time (*split-brain*), and reattach failed replicas without manual intervention. Finally, you will harden daily security: Formulas and Faults as `root`, mTLS certificate revocation, GPG keys, and secret rotation.
+- Chapter 21 (Operations): You will discover how to take reliable backups of PostgreSQL, Redis, and NFS, and how to restore the service step by step if something serious fails (*Disaster Recovery*). You will also learn how to upgrade migasfree in rolling blocks without interrupting service to the workstations, migrate from migasfree v4 in an automated way, onboard computers that are already in production without disrupting users’ work, and sustain continuous operations.
+- Chapter 22 (Observability): You will master the preventive zero-alerts philosophy, the operational consoles panel (`/status`), real-time log inspection, AI-assisted diagnosis (MCP server), and debugging and certificate verification tools on client workstations.
 
-Get ready to turn your migasfree server into a solid, fault-tolerant infrastructure built to manage fleets of any scale.
+With this you will have the foundation to keep your migasfree server stable, reliably backed up, and ready to grow with your fleet.
 
 ## Data
 
@@ -4839,7 +4941,7 @@ The alert center (accessible via the bell icon in the web console top navigation
 3. **Unchecked Notifications**: Important administrative events generated by the server.
 4. **Orphan Packages**: Packages uploaded to stores not currently assigned to any active deployment.
 5. **Synchronizing Computers**: Endpoints actively communicating with the server right now.
-6. **Delayed Computers**: Workstations exceeding their maximum allowed synchronization interval.
+6. **Delayed computers**: Computers with an in-progress synchronization that exceeds `MIGASFREE_SECONDS_MESSAGE_ALERT` (1,800 s / 30 minutes by default) without finishing or emitting new messages — a sign of a network stall or a blocked package manager (Server Settings). To locate machines that are powered off or have not synchronized for days, use the date filter under **Data > Computers**.
 7. **Repository Generation**: Notifies if repository metadata indexers are running or pending rebuild.
 8. **Active Staged Deployments**: Displays temporary rollout deployments currently executing modular schedule phases.
 9. **Completed Staged Deployments**: Alerts to deployments that have reached 100% of the fleet and are ready for consolidation.
@@ -4878,7 +4980,7 @@ migasfree structures the six operational lifecycle states into two main categori
 
 > **NOTE:** **Automatic Security Cleanup upon State Change:**
 
-When a computer transitions to **Available** or **Decommissioned**, the server runs an automatic preventive cleanup: it unlinks all its tags and removes any direct assignment of its **CID** in Deployments, Attribute Sets, Logical Devices, Fault Definitions, Policies, and Schedules.
+When a computer moves to the **Available** or **Unsubscribed** state, the server runs an automatic preventive cleanup: it unlinks all of its tags and removes any direct assignment of its **CID** in Deployments, Attribute Sets, Logical Devices, Fault Definitions, Policies, and Schedules.
 
 This prevents confidential department settings or printer queues from leaking when a machine is reassigned to another user.
 
@@ -4888,9 +4990,9 @@ Inside the detail view of any computer, the console provides specialized operati
 
 1. **Hardware Inventory**: Structured hardware tree generated by `lshw` introspection.
 2. **Events and Timeline**: Chronological log and visual activity calendar showing sync frequency and uptime patterns.
-3. **Sync Simulator**: Interactive tool calculating which deployments, packages, and printers match the machine without running a physical sync.
+3. **Synchronization Simulator**: An interactive tool that calculates in real time which deployments, repositories, packages to install/uninstall, and logical devices the computer would receive in its current state when running `migasfree sync`, so technicians can diagnose policies without walking over to the physical machine.
 4. **Remote Access and Remote Sync**: Launches on-demand SSH, VNC, RDP tunnels, or triggers background synchronizations via `migasfree-agent`.
-5. **Asset Tag Barcode Generator**: Generates printable physical barcode asset tags containing CID, serial numbers, and QR codes.
+5. **Inventory Label Generator**: A utility for printing identification stickers with barcodes and QR codes of the CID identifier via `migasfree label`, making physical chassis labeling easy.
 
 ### Computer Replacement
 
@@ -4898,7 +5000,7 @@ Navigation: `Data > Computer Replacement`
 
 When a computer suffers a catastrophic motherboard failure or is upgraded to a more powerful model, the new chassis presents a distinct UUID and MAC address.
 
-If it were registered as a new machine, the permanent CID identifier, synchronization history, assigned tags, and custom logical associations would be lost.
+If you registered it as a new machine, you would lose its permanent CID identifier, synchronization history, assigned tags, and custom logical associations.
 
 The **Computer Replacement** tool solves this problem through an atomic and symmetric migration:
 
@@ -4937,7 +5039,7 @@ Beyond each computer’s live card, the **Data** module maintains four cross-cut
 | View                                           | Content and Operational Use                                                                                                                                                                                                                              |
 |------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Package History** (*Data > Package History*) | Global ledger of every installation, upgrade, or purge (`Computer`, `Package`, `Project`, `install_date`, and `uninstall_date`; an empty uninstall date means it is still installed). Lets you spot vulnerable versions or exact change dates instantly. |
-| **Users** (*Data > Users*)                     | Census of **end users** (local, Active Directory, or OpenLDAP—distinct from platform administrators in Chapter 12) reported on every sync with their *login* and full name.                                                |
+| **Users** (*Data > Users*)                     | Census of **end users** (local, Active Directory, or OpenLDAP, distinct from platform administrators in Chapter 12) reported on every sync with their *login* and full name.                                               |
 | **Attributes** (*Data > Attributes*)           | Consolidated list of formula-computed values (`Formula`, `Prefix` e.g. `# NET`, `Value` e.g. `10.0.2.0/24`) with computer counts and click-through filtering. Supports **geographic coordinates** to project subnets or sites onto the map.              |
 | **Tags** (*Data > Tags*)                       | Census of manual administrative tags linked to a **Category** (Chapter 12, e.g., `FLAVOURS`/`LXDE` or `SITES`/`AULA-3`) and their computers, also geolocatable via latitude and longitude.                                 |
 
@@ -4947,15 +5049,15 @@ To audit incidents, real-time activity, and lifecycle transitions, seven views c
 
 #### Activity, fault, and traceability views in Data
 
-| View                                             | Purpose and Key Rules                                                                                                                                                                                                                                                                                                                   |
-|--------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Synchronizations** (*Data > Synchronizations*) | Log of every client connection (triggered by `migasfree-play` on login and every 24h, or forced with `migasfree sync`), showing start, end/duration, user, project, PMS status, and client version. If a computer exceeds `MIGASFREE_SECONDS_MESSAGE_ALERT` without checking in, it is automatically flagged as a **Delayed computer**. |
-| **Errors** (*Data > Errors*)                     | Technical communication or package-manager exceptions with full stack traces. Checking **Checked?** removes the entry from the Alert Center.                                                                                                                                                                                            |
-| **Faults** (*Data > Faults*)                     | Proactive anomalies detected by a *Fault Definition* (Chapter 12, e.g., `Low Available Space On System Partition`) including the script’s diagnostic message and suggested fix; cleared by checking **Checked?**.                                                                                         |
-| **Status Logs** (*Data > Status Logs*)           | Chronological audit log of lifecycle transitions (*Status Log*: date, computer, and new status from *Assigned* through *Decommissioned*).                                                                                                                                                                                               |
-| **Migrations** (*Data > Migrations*)             | Automatic history of project changes or OS version upgrades detected during synchronization.                                                                                                                                                                                                                                            |
-| **Messages** (*Data > Messages*)                 | Live progress of each synchronization in flight (formulas, faults, repositories, and packages phases); upon clean completion, the client sends an empty message.                                                                                                                                                                        |
-| **Notifications** (*Data > Notifications*)       | Server-generated alerts (e.g., `Repository metadata for deployment [Obsidian] in project [FWM] created` or auto-registrations) counted in the Alert Center until marked **Checked**.                                                                                                                                                    |
+| View                                             | Purpose and Key Rules                                                                                                                                                                                                                                                                                                                                                                                     |
+|--------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Synchronizations** (*Data > Synchronizations*) | Log of every client connection (triggered by `migasfree-play` on login and every 24h, or forced with `migasfree sync`), showing start, end/duration, user, project, PMS status, and client version. If an open synchronization exceeds `MIGASFREE_SECONDS_MESSAGE_ALERT` (1,800 s by default) without closing or receiving new messages, the computer is automatically flagged as a **Delayed computer**. |
+| **Errors** (*Data > Errors*)                     | Technical communication or package-manager exceptions with full stack traces. Checking **Checked?** removes the entry from the Alert Center.                                                                                                                                                                                                                                                              |
+| **Faults** (*Data > Faults*)                     | Proactive anomalies detected by a *Fault Definition* (Chapter 12, e.g., `Low Available Space On System Partition`) including the script’s diagnostic message and suggested fix; cleared by checking **Checked?**.                                                                                                                                                           |
+| **Status Logs** (*Data > Status Logs*)           | Chronological audit log of lifecycle transitions (*Status Log*: date, computer, and new status from *Assigned* through *Decommissioned*).                                                                                                                                                                                                                                                                 |
+| **Migrations** (*Data > Migrations*)             | Automatic history of project changes or OS version upgrades detected during synchronization.                                                                                                                                                                                                                                                                                                              |
+| **Messages** (*Data > Messages*)                 | Live progress of each synchronization in flight (formulas, faults, repositories, and packages phases); upon clean completion, the client sends an empty message.                                                                                                                                                                                                                                          |
+| **Notifications** (*Data > Notifications*)       | Server-generated alerts (e.g., `Repository metadata for deployment [Obsidian] in project [FWM] created` or auto-registrations) counted in the Alert Center until marked **Checked**.                                                                                                                                                                                                                      |
 
 ### TDA
 
@@ -4965,7 +5067,7 @@ To go beyond averages and give you a real big-picture view, migasfree includes *
 
 #### The Shared Zeros Bias
 
-If you try to measure how similar two computers are by comparing the full repository package list with a classic mathematical formula (such as Euclidean distance), you fall into a trap called the **shared zeros bias**.
+If you try to measure how similar two computers are by comparing the full list of repository packages with a classic mathematical formula (such as Euclidean distance), you fall into a trap called the **shared-zero bias**.
 
 If a corporate catalog contains 10,000 packages and two computers only have 40 distinct applications installed, Euclidean distance will conclude that both machines are 99% identical, simply because both share the absence of the remaining 9,920 packages in the repository.
 
@@ -4981,7 +5083,7 @@ The Jaccard metric completely ignores shared absences and exclusively evaluates 
 
 Under the hood, the `tda` service uses the Mapper algorithm to turn thousands of data points from each machine into a simple map of balls and lines (a graph) in three steps:
 
-1. **Choose the view criterion (Lens)**: first, you decide what you want to put under the spotlight—for example, error rate or hardware power—and the system orders your computers by that criterion (lens).
+1. **Choose the view criterion (Lens)**: first, you decide what you want to put under the spotlight (for example, error rate or hardware power), and the system orders your computers by that criterion (lens).
 2. **Split into overlapping intervals**: that result is divided into slices that slightly overlap one another (typically by 30%), so you do not cut off machines sitting halfway between two groups.
 3. **Cluster and connect**: within each slice, the DBSCAN algorithm groups similar computers into the same ball (**node**). If a machine appears in two overlapping slices at once, the system draws a line (**edge**) connecting both nodes.
 
@@ -5000,7 +5102,7 @@ Access to the cartography is available from the central console `https://<FQDN>/
 The dashboard renders the graph on an interactive 3D canvas accelerated by WebGL (using *3d-force-graph*), allowing you to orbit, rotate with the mouse, and zoom in:
 
 - **Continuous Semantic Coloring**: Nodes dynamically tint using a color scale (green $to$ amber $to$ red) based on the severity of the active metric (such as failure count or synchronization duration).
-- **Foreground Distinctive Labels**: A label projects beneath each node displaying its most distinctive trait or the mean value of its primary metric, identifying cluster characteristics without opening it.
+- **Distinctive labels in the foreground**: Beneath each node, a label displays its most characteristic trait or the average value of its main metric, so you can identify the cluster at a glance without opening it.
 - **Inspection Panel**: Clicking on any node opens a slide-over panel detailing the cluster composition:
   - Exact count of grouped machines.
   - Averages for hardware, errors, faults, and synchronization times.
@@ -5015,9 +5117,9 @@ Beyond built-in factory maps, migasfree allows defining custom maps from the con
 Each map is stored self-contained inside a folder on the shared volume (`/tda/lenses/<name>/`) using a declarative JSON descriptor. Inside it, you can configure:
 
 - **Projection strategy**: choose how to lay out the map depending on what you want to investigate: using a single metric (`single_metric`), crossing two metrics on the X and Y axes (`metric_pair`), automatically summarizing many numeric variables at once (`PCA`), or grouping machines by software and attribute similarity (`mds_jaccard`, ideal when each computer only holds a small fraction of the full catalog).
-- **Scope Filters**: Restricting computation to computers belonging to one or more *scopes* of the authenticated user, allowing departmental administrators to generate topological maps scoped to their branches or faculties.
-- **Attribute Selection**: Filtering formula prefixes (`formula_prefix_ids`) to incorporate only relevant organizational dimensions and remove noise from the analysis.
-- **On-Demand Selective Recalculation**: Ability to recompute a specific map in the background without waiting for the scheduled window in `TDA_SCHEDULE`.
+- **Scope filters (\*Scopes\*)**: Restricts the calculation to the computers within one or more *scopes* of the authenticated user, so departmental administrators can generate maps scoped to their sites or faculties.
+- **Attribute selection**: Filters the formula prefixes (`formula_prefix_ids`) to include only the relevant organizational dimensions and eliminate noise from the analysis.
+- **On-demand selective recalculation**: Lets you recompute a specific map in the background without waiting for the scheduled window in `TDA_SCHEDULE`.
 
 ### Summary (Data)
 
@@ -5051,7 +5153,7 @@ Capacity planning for a migasfree cluster depends primarily on three operational
 
 #### Indicative Capacity Sizing Profiles
 
-Because concurrency patterns and software volume vary across organizations, the following table provides **theoretical guidelines** as a starting reference for infrastructure planning:
+Because concurrency and package volume vary greatly from one organization to another, this table proposes a starting guideline for sizing the infrastructure:
 
 | Fleet Profile                                 | Swarm Nodes          | Resources per Node                              | Storage & DB Strategy                                                         |
 |-----------------------------------------------|----------------------|-------------------------------------------------|-------------------------------------------------------------------------------|
@@ -5061,7 +5163,7 @@ Because concurrency patterns and software volume vary across organizations, the 
 
 #### Illustrative reference scenarios
 
-The table above sets a general starting point, but in practice no two fleets behave identically. The following two boxes present **illustrative reference scenarios**—indicative orders of magnitude to ground sizing decisions, rather than telemetry from a specific institution—; once running, always tune resources based on the real metrics observed in your environment (Chapter 22).
+The table above sets a general starting point, but in practice no two fleets behave identically. The following two boxes present **illustrative reference scenarios** (indicative orders of magnitude to ground sizing decisions, rather than telemetry from a specific institution); once running, always tune resources based on the real metrics observed in your environment (Chapter 22).
 
 > **NOTE:** **Illustrative Scenario A: medium organization (~3,000 workstations across 15 sites)**
 
@@ -5079,7 +5181,7 @@ The table above sets a general starting point, but in practice no two fleets beh
 
 #### Bandwidth and Concurrency Calculation
 
-During a standard synchronization in which no new packages are downloaded, the information exchange between the client and the migasfree API (hardware inventory, system status, and assigned policies) is extremely lightweight, representing only a few **tens of kilobytes** per machine thanks to HTTP compression.
+During a standard synchronization in which no new packages are downloaded, the exchange of information between the client and the migasfree API (hardware inventory, system state, and assigned policies) is remarkably lightweight: barely a few **tens of kilobytes** per computer thanks to HTTP compression.
 
 However, when a major update is released (for example, a 120 MB new version of a web browser) and 5,000 workstations log in within a 30-minute window:
 
@@ -5088,7 +5190,7 @@ However, when a major update is released (for example, a 120 MB new version of a
 
 To avoid line saturation and bandwidth collapse at the central headquarters, migasfree allows combining two key architectural techniques:
 
-1. **Temporal Staggering via Schedules** (Schedule Delay via CID modular arithmetic, Chapter 14): Instead of dumping 600 GB in 30 minutes, a schedule rule (e.g., `4 weeks (by MID)`) distributes the download homogeneously and deterministically at a rate of 5% of the fleet per day, reducing traffic to a manageable 30 GB per day.
+1. **Temporal Staggering via Schedules** (Schedule Delay via CID modular arithmetic, Chapter 14): Instead of dumping 600 GB in 30 minutes, a schedule rule (for example, `4 weeks (by MID)`) distributes the download homogeneously and deterministically at a rate of 5% of the fleet per day, reducing traffic to a manageable 30 GB per day.
 2. **Local Cache Servers in Remote Branch Offices**: They distribute content within each branch’s local network, preventing massive package traffic from traversing central WAN links.
 
 #### Package Caching in Remote Branch Offices
@@ -5108,7 +5210,7 @@ To optimize package download traffic exclusively, a caching proxy service such a
 
 2. **Client Configuration**:
 
-   You do not need to maintain separate proxy files for APT or DNF: `migasfree-client` includes the native `Package_Proxy_Cache` directive (Client Settings). Simply set it in `migasfree.conf`—packaged with migasfree, of course—so every synchronization routes package downloads through that site’s local cache:
+   You do not need to maintain separate proxy files for APT or DNF: `migasfree-client` includes the native `Package_Proxy_Cache` directive (Client Settings). Simply set it in `migasfree.conf` (packaged with migasfree, of course) so every synchronization routes package downloads through that site’s local cache:
 
    ```ini
    # Fragmento de /etc/migasfree.conf (10.20.0.1 es la IP de la caché local)
@@ -5137,21 +5239,21 @@ In organizations of up to 5,000 workstations, all stack microservices can coexis
 
 For medium and enterprise environments, the standard architecture consists of a Docker Swarm cluster distributed across at least **three nodes**:
 
-Three architectural design principles apply to this topology:
+Four architectural design principles apply to this topology:
 
-1. **Cluster control**: In the current suite release, the topology uses a single *Manager* node governing the Docker Swarm cluster; extra nodes join as *Workers* via `migasfree-swarm join-worker` (Ch. 9). If a *Worker* node goes down, Swarm automatically reschedules its containers onto healthy nodes; however, the *Manager* remains the single point of failure (*SPOF*) for the Swarm control plane (see the Raft quorum warning in Ch. 9).
+1. **Cluster control**: In the current suite release, the topology uses a single *Manager* node managing the Docker Swarm cluster; extra nodes join as *Workers* via `migasfree-swarm join-worker` (Chapter 9). If a *Worker* node goes down, Swarm automatically reschedules its containers onto healthy nodes; however, the *Manager* remains the single point of failure (*SPOF*) for the Swarm control plane (see the Raft quorum warning in Chapter 9).
 2. **Workload Segregation and Distribution**:
    - **Distributed and Balanced Services**: Transactional APIs (`core`), download server (`public`), repository compilers (`pms`), background queues (`worker`), and AI server (`mcp-server`) replicate and load-balance freely across all cluster nodes.
    - **Global Mode Services**: The ingress proxy (`proxy` with HAProxy) and the database maintain an active replica on each node in the swarm.
    - **Manager node constraints**: Certain control services that need direct access to the Docker daemon (such as `manager` and `portainer`) or in-memory session storage (`datastore` / Redis) are pinned exclusively to the *Manager* node using placement constraints.
 3. **Decoupled Persistent Storage**: Shared data (packages, repositories, certificates, and MGI images) resides on an external storage server accessible to all nodes via **NFS**.
 4. **Perimeter load balancing and actual control-plane availability**:
-   - **External load balancer or VIP in front of global `proxy`**: running HAProxy in global mode across all three nodes will not prevent an outage if corporate DNS points to a single IP that goes down. In production, place a corporate load balancer or a **virtual IP (VIP with Keepalived/VRRP)** in front to distribute `80/443` traffic across live nodes.
+   - **External load balancer or VIP in front of global `proxy`**: running HAProxy in global mode across all three nodes will not prevent an outage if corporate DNS points to a single IP that goes down. In production, place a corporate load balancer or a **virtual IP (VIP with Keepalived/VRRP)** in front to distribute `80/443` traffic across live nodes. **Watch out for SNAT**: if the L4 load balancer rewrites the source IP (SNAT) without preserving the real client IP (via `PROXY protocol` or transparent mode), HAProxy will see every request coming from the load balancer’s single IP and `RATE_LIMIT` will end up throttling the entire fleet.
    - **SPOF of `manager` and Redis (`datastore`)**: because both are pinned to the single *Manager* node, if that machine goes down, syncs and remote tunnels stop even while *Workers* remain alive. In the current architecture, the recommended mitigation is to run the *Manager* node on **hypervisor-level HA virtualization** (Proxmox HA, VMware HA, oVirt) so it restarts automatically on another physical host within minutes.
 
 ### Storage
 
-In a multi-node cluster, stateless containers (such as `core`, `public`, `pms`, or `worker`) can be dynamically relocated to any *worker* node in the swarm upon hardware failure or maintenance tasks. For software packages, repository indexes, and MGI images to remain immediately accessible to any node assuming the load, file storage must be shared and centralized using **NFS**.
+In a multi-node cluster, Docker Swarm can dynamically relocate stateless containers (*stateless*, such as `core`, `public`, `pms`, or `worker`) to any *worker* node in the event of a hardware failure or maintenance. So that packages, repository indexes, and MGI images remain accessible from whichever node takes over the workload, storage must be shared via **NFS**.
 
 > **WARNING:** **Do not skimp on NFS disk or network speed**: if your NFS server sits behind a slow link or saturated disks, you will feel it across the whole cluster—`pms` index rebuilds will stall and `public` package downloads will crawl right at peak hours.
 
@@ -5254,12 +5356,12 @@ In a multi-node cluster, `POSTGRES_HOST='database'` must not be used, since the 
 
 #### High Availability Strategy with Pgpool-II
 
-In the high-availability strategy, the `database` service is deployed in global mode (one instance per node) configured with **PostgreSQL Streaming Replication**, while the `pgpool` service acts as an intelligent intermediary gateway:
+In the high-availability strategy, the `database` service is deployed in global mode (one instance per node) configured with **PostgreSQL Streaming Replication**, while the `pgpool` service (deployed as a Swarm service replicable across nodes to avoid introducing a new single point of failure) acts as an intelligent intermediary gateway:
 
 Operational advantages and mechanisms of Pgpool-II in migasfree:
 
 1. **Read query load balancing**: Read-intensive workloads (such as attribute evaluation or dashboard queries) are distributed evenly across all available replicas (the primary node is reserved for writes and transactions).
-2. **Connection Pooling**: Reuses existing connections to the PostgreSQL engine, drastically reducing CPU overhead during massive synchronization spikes.
+2. **Connection Pooling**: Reuses existing connections to the PostgreSQL engine, greatly reducing CPU overhead during massive synchronization spikes.
 3. **Automatic replica reattachment (\*Auto-Attach\* and \*Auto-Failback\*)**: The `pgpool` service runs with `auto_failback = on` alongside a built-in lightweight watchdog that periodically probes nodes marked `DOWN` on `PORT_DATABASE` (default `5432`). As soon as a replica responds again after a reboot or brief outage, it triggers `pcp_attach_node` unattended to bring it back into the read pool without manual intervention. If you need to inspect or reattach a node manually, you can use the PCP tools inside the container:
 
    ```bash
@@ -5267,10 +5369,10 @@ Operational advantages and mechanisms of Pgpool-II in migasfree:
    docker exec -it <id_contenedor_pgpool> pcp_attach_node -h localhost -U migasfree -w <id_nodo>
    ```
 
-4. **Preventing a split-brain and controlling primary failover**: if the network drops briefly and a replica decides to promote itself to primary on its own, you end up with two databases writing at the same time and corrupted data. To prevent this, `migasfree-swarm` disables blind automatic promotion (`failover_on_backend_error = off` and `failover_on_backend_shutdown = off`) and detaches any false primary (`detach_false_primary = on`). That way, switching primaries always stays under your control in `stack.conf`: if the main server suffers a permanent outage, you replace it in four steps:
+4. **Preventing a split-brain through controlled (manual) failover**: if the network drops briefly and a replica decides to promote itself to primary on its own, you end up with two databases writing at the same time and corrupted data. To prevent this, `migasfree-swarm` disables blind automatic promotion (`failover_on_backend_error = off` and `failover_on_backend_shutdown = off`) and detaches any false primary (`detach_false_primary = on`). By design, *failover* is **controlled by the administrator** in `stack.conf`: if the main server suffers a permanent outage, you replace it in four steps:
    1. Select a healthy *Standby* node in the cluster (for instance, `worker-node-02`).
-   2. Update `POSTGRES_PRIMARY_NODE = 'worker-node-02'` in `stack.conf`.
-   3. Run `sudo migasfree-swarm deploy` from the *Manager*: the designated container detects the `standby.signal` file, executes `pg_ctl promote` automatically, and Pgpool-II resumes writes against the new primary.
+   2. Update `POSTGRES_PRIMARY_NODE='worker-node-02'` in `stack.conf`.
+   3. Run `sudo migasfree-swarm deploy` from the *Manager*: the designated container detects the `standby.signal` flag, runs `pg_ctl promote` automatically, and Pgpool-II resumes writes on the new primary. If both the *Manager* node and the PostgreSQL primary go down at the same time, recover the *Manager* first (via hypervisor HA or restore) so you can run `deploy`; that is why it is wise to separate the SQL primary onto a dedicated *Worker* or protect the *Manager* with hypervisor HA.
    4. When the former primary comes back online, it starts as a replica according to `stack.conf`, detects its divergent local data, safely wipes it, and runs a clean `pg_basebackup` from the active primary to rejoin in sync.
 
 > **WARNING:** **Two golden rules for Pgpool-II:**
@@ -5284,10 +5386,10 @@ When you manage thousands of corporate endpoints, your perimeter security has to
 
 #### Port Isolation and Internal Networks
 
-In migasfree v5, external exposure follows the principle of **least attack surface**:
+In migasfree v5, external exposure follows the principle of **minimal attack surface**:
 
 - **Exposed Public Ports (HAProxy)**: Only ports **80/TCP** (HTTP redirection to HTTPS) and **443/TCP** (HTTPS / TLS) must be accessible from the corporate network or the Internet.
-- **Isolated Internal Networks (\*Overlay Networks\*)**: All internal microservices (PostgreSQL on 5432, Redis on 6379, Core Django on 8080, Celery Workers, and Flower) communicate exclusively through encrypted virtual Docker Swarm networks, remaining invisible and inaccessible from the outside.
+- **Isolated internal networks (\*Overlay Networks\*)**: All internal microservices (PostgreSQL on 5432, Redis on 6379, Core Django on 8080, Celery Workers, and Flower) communicate over encrypted Docker Swarm virtual networks and are invisible from the outside. The only exception is HA mode with Pgpool-II, where `PORT_DATABASE` (`5432`) is published in *host* mode for inter-node communication and must be restricted in the firewall to the cluster IPs only, as we saw in the previous section.
 - **Management console access restriction (NETWORK_MNG and NETWORK_MCP)**: In `stack.conf`, `NETWORK_MCP` defaults to local-only access (`127.0.0.1`), whereas `NETWORK_MNG` starts with `0.0.0.0/0` by default. Before going live in production, restrict `NETWORK_MNG` exclusively to authorized administrative subnets or IP addresses to protect pgAdmin, RedisInsight, FileBrowser, Flower, and HAProxy Stats (see Server Settings).
 - **Protection against Saturation and DDoS (RATE_LIMIT)**: HAProxy implements a request rate limiter configurable via `RATE_LIMIT` in `stack.conf` (by default 100 requests within a 10-second window per IP). This mechanism prevents looping clients or malicious massive requests from overwhelming core microservice transactional capacity.
 
@@ -5304,11 +5406,11 @@ Thanks to this separation, renewing the organization’s public web certificate 
 
 > **NOTE:** **Mandatory mTLS Activation in Production:**
 
-In `stack.conf`, `MTLS` defaults to `False` to speed up initial setup and lab tests. In **production, however, you must set `MTLS = ‘True’` before opening the service** and redeploy the stack (`migasfree-swarm redeploy`) to enforce mutual client-certificate authentication, shielding admin access and traffic against spoofing.
+In `stack.conf`, the `MTLS` parameter defaults to `False` to speed up initial setup and lab tests. However, in **production you must enable `MTLS=’True’` before opening the service** and redeploy the stack (`migasfree-swarm redeploy`) to enforce mutual client-certificate authentication, shielding administrative access and communications against spoofing attacks.
 
 #### Threat Model and Operational Security
 
-Isolating firewall ports and enabling mTLS protects the perimeter, but perimeter defense alone does not solve day-to-day operational risks. Once migasfree governs thousands of production workstations, every machine runs its agent with maximum local privileges (`root` on Linux or `SYSTEM` on Windows), receives signed packages from your server, and obeys decisions made through the web console or the REST API.
+Isolating firewall ports and enabling mTLS protects the perimeter, but perimeter defense alone does not solve day-to-day operational risks. Once migasfree manages thousands of production workstations, every machine runs its agent with maximum local privileges (`root` on Linux or `SYSTEM` on Windows), receives signed packages from your server, and obeys decisions made through the web console or the REST API.
 
 You should look squarely at the four real surfaces where a serious production incident typically begins:
 
@@ -5323,8 +5425,8 @@ You should look squarely at the four real surfaces where a serious production in
 
 Let us state this bluntly: every active Formula and Fault Definition executes code on clients as `root` (or `SYSTEM`) on every synchronization (Chapter 12). If someone compromises an account with the `Configurator` or `Superuser` role, or if a poorly validated script reaches production, the result equals arbitrary remote code execution (RCE) across every affected workstation:
 
-- **Review every script before enabling it**: before saving a new formula or fault in the console, inspect it carefully—and if you work in a team, have a colleague take a look—to catch destructive commands, unquoted paths, external downloads, or slow loops. PostgreSQL backups already protect your scripts, though in larger teams or audited environments it can also pay off to keep a Git-versioned backup so you can inspect line-by-line diffs and roll back in seconds.
-- **Separate permissions by role**: leave `Configurator` and `Superuser` strictly for the personal accounts of key leads. For day-to-day operations, use `Domain Admin` and `Liberator`—which cannot modify global formulas or faults—and reserve the `Packager` role solely for uploading software.
+- **Review every script before enabling it**: before saving a new formula or fault in the console, inspect it carefully (and if you work in a team, have a colleague take a look) to catch destructive commands, unquoted paths, external downloads, or slow loops. PostgreSQL backups already protect your scripts, though in larger teams or audited environments it can also pay off to keep a Git-versioned backup so you can inspect line-by-line diffs and roll back in seconds.
+- **Separate permissions by role**: leave `Configurator` and `Superuser` strictly for the personal accounts of key leads. For day-to-day operations, use `Domain Admin` and `Liberator` (which cannot modify global formulas or faults) and reserve the `Packager` role solely for uploading software.
 - **Test small before rolling out to everyone**: before assigning a new formula or fault to `SET-ALL SYSTEMS`, validate it in a lab and then on a small pilot group (for instance, the IT team’s machines). Always scope the operating system with **Included Attributes** and **Excluded Attributes** (such as `PLT-Linux`) and design fast, read-only checks that stay safe even if run repeatedly (idempotent).
 
 ##### mTLS Certificate Revocation and CA Lifecycle
@@ -5332,9 +5434,9 @@ Let us state this bluntly: every active Formula and Fault Definition executes co
 Mutual mTLS trust only works if you know how to react quickly when a device goes missing or an administrator leaves the team:
 
 - **On machine loss, theft, or compromise**: immediately change its status to **Decommissioned** in the web console (Chapter 19). This transition invalidates its mTLS certificates through the CA and certificate revocation list (*CRL*) managed by `manager` (Chapter 10), and also runs the preventive security cleanup that detaches its tags and direct `CID` assignments from deployments, sets, policies, and faults.
-- **On administrator departure or compromise**: uncheck **Enabled** in *Configuration > User Profiles*—instead of deleting the user, so historical traceability stays intact—revoke their personal mTLS certificate in the `manager` service CA, and regenerate or revoke any API token associated with that identity.
+- **On administrator departure or compromise**: uncheck **Enabled** in *Configuration > User Profiles* (instead of deleting the user, so historical traceability stays intact), revoke their personal mTLS certificate in the `manager` service CA, and regenerate or revoke any API token associated with that identity.
 - **Bounded lifetime for administrative certificates**: when issuing credentials with `migasfree-swarm url-admin-certificate` (Chapter 9), the default validity is `7305` days (20 years) to make quick starts easier. In production, specify a bounded validity aligned with your corporate policy (for example, `365` or `730` days) and schedule renewal before expiration.
-- **Web certificate renewal versus private CA rotation**: renewing the public frontend TLS certificate (for example with `HTTPSMODE = 'auto'` or your corporate CA) is transparent to mTLS clients. By contrast, rotating or losing the private CA in `certificates/<STACK>/` breaks trust across the entire fleet and forces you to re-provision workstation certificates; protect its private keys with `600` permissions and off-site encrypted backups (Chapter 21).
+- **Web certificate renewal versus private CA rotation**: renewing the public frontend TLS certificate (for example with `HTTPSMODE='auto'` or your corporate CA) is transparent to mTLS clients. By contrast, rotating or losing the private CA in `certificates/<STACK>/` breaks trust across the entire fleet and forces you to re-provision workstation certificates; protect its private keys with `600` permissions and off-site encrypted backups (Chapter 21).
 
 ##### GPG Signing and Package and Repository Chain of Trust
 
@@ -5356,9 +5458,9 @@ Finally, enforce strict hygiene on the non-interactive credentials that sustain 
   3. Rotate it periodically (every 90–180 days) under *Configuration > User Profiles*.
   4. Always enforce strict TLS verification in your HTTP clients, without disabling it using flags like `curl -k` or `verify=False`.
 
-> **NOTE:** **Architect’s note: separation of duties**
+> **NOTE:** **Practical tip: Separation of Duties**
 
-The golden rule in a mature fleet is that **no single operational account or CI runner should be able to complete the entire impact chain alone**. Whoever builds packages (`Packager`) should not be able to release them directly to production (`Liberator`), and whoever operates territorial deployments (`Domain Admin`) should not be able to modify global formulas that run as `root` across the whole fleet (`Configurator`). If a single leaked credential is enough to tamper with a package or formula and push it to `SET-ALL SYSTEMS`, a separation layer is missing in your operational design.
+No **single operational account or CI runner should be able to complete the entire impact chain alone**. Whoever builds packages (`Packager`) should not be able to release them directly to production (`Liberator`), and whoever operates territorial deployments (`Domain Admin`) should not be able to modify global formulas that run as `root` across the whole fleet (`Configurator`). If a single leaked credential is enough to tamper with a package or formula and push it to `SET-ALL SYSTEMS`, a separation layer is missing in your operational design.
 
 ### Summary (High Availability)
 
@@ -5396,9 +5498,9 @@ To back up migasfree without leaving anything behind, you need to protect two di
 
 The `migasfree-swarm` tool includes an automated backup engine scheduled through the `BACKUP_CRON` variable in `stack.conf` (by default, running every night at 00:00):
 
-```python
+```bash
 # Frecuencia programada de copias de seguridad en stack.conf
-BACKUP_CRON = '0 0 * * *'
+BACKUP_CRON='0 0 * * *'
 ```
 
 During each dump cycle, the system atomically writes two files to the cluster’s shared volume (accessible under `/exports/migasfree-swarm/<STACK>/dump/` or via browser at `https://datashare-<FQDN>/files/dump/`):
@@ -5412,10 +5514,10 @@ Before making any major infrastructure change (such as upgrading to a new major 
 
 ```bash
 # 1. Generar copia de seguridad por defecto (sobrescribe migasfree.sql y migasfree.rdb)
-migasfree-swarm backup mi-stack
+sudo migasfree-swarm backup mi-stack
 
 # 2. Generar una copia de seguridad etiquetada con marca temporal
-migasfree-swarm backup mi-stack 2026-08-18-previo-actualizacion
+sudo migasfree-swarm backup mi-stack 2026-08-18-previo-actualizacion
 ```
 
 The command will create the `2026-08-18-previo-actualizacion.sql` and `2026-08-18-previo-actualizacion.rdb` files in the dump directory.
@@ -5459,16 +5561,16 @@ When shared storage and cluster services remain intact but you need to roll back
 
    ```bash
    # Restaurar volcados por defecto (migasfree.sql y migasfree.rdb)
-   migasfree-swarm restore mi-stack
+   sudo migasfree-swarm restore mi-stack
 
    # O restaurar un volcado histórico específico
-   migasfree-swarm restore mi-stack 2026-08-18-previo-actualizacion
+   sudo migasfree-swarm restore mi-stack 2026-08-18-previo-actualizacion
    ```
 
 3. **Step 3: Redeploy the stack and restore traffic**: Reapply the stack deployment. Docker Swarm will recreate the `proxy` container on all nodes within seconds, resuming normal client handling:
 
    ```bash
-   migasfree-swarm deploy mi-stack
+   sudo migasfree-swarm deploy mi-stack
    ```
 
 #### Total disaster recovery (loss of the Manager or NFS)
@@ -5490,7 +5592,7 @@ Relying on a single directory on the same server for fleet continuity means acce
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 | **Copy 1 (Local)**         | Daily `BACKUP_CRON` dumps in `/exports/migasfree-swarm/<STACK>/dump/` alongside the active NFS tree.                                                                      | Logical recovery within minutes after accidental deletions or failed migrations.     |
 | **Copy 2 (Second medium)** | Deduplicated, encrypted incremental backup (e.g., **BorgBackup** or **Restic**) to an independent NAS or server, covering `/exports/migasfree-swarm/` and `cluster.conf`. | Disk failure, NFS server outage, or physical loss of the *Manager* node.             |
-| **Copy 3 (Off-site)**      | Encrypted replica—preferably immutable (*append-only*) against *ransomware*—stored at another physical site, external S3/MinIO object storage, or tape.                   | Fire, theft, severe server-room power failure, or administrative account compromise. |
+| **Copy 3 (Off-site)**      | Encrypted replica (preferably immutable, *append-only*, against *ransomware*) stored at another physical site, external S3/MinIO object storage, or tape.                 | Fire, theft, severe server-room power failure, or administrative account compromise. |
 
 As a baseline retention policy, keep a GFS rotation (**7 daily**, **4 weekly**, and **6–12 monthly** backups) and always store the BorgBackup/Restic encryption key or passphrase in a corporate secrets manager outside the production server.
 
@@ -5503,7 +5605,7 @@ Establish this minimum cadence within your operations team:
 - **Weekly automated verification**: a scheduled script after the nightly dump that validates the existence, recent timestamp, and non-zero size of `migasfree.sql`, `migasfree.rdb`, `cluster.conf`, and the files under `certificates/<STACK>/` and `/keys/`.
 - **Quarterly full drill**: full restoration from scratch inside an isolated virtual machine (disconnected from the production network so it never interferes with live clients) passing four acceptance criteria:
   1. **Transactional integrity**: loading `migasfree.sql` and `migasfree.rdb` without import errors and verifying consistent counts of computers, projects, and deployments in PostgreSQL.
-  2. **Cluster health**: `migasfree-swarm info` shows 100% of services active with no restart loops in Portainer or `docker service ps`.
+  2. **Cluster health**: `sudo migasfree-swarm info` shows 100% of services active with no restart loops in Portainer or `docker service ps`.
   3. **Cryptographic identity**: validating web access with an administrator mTLS certificate and signing a test repository with the restored key from `/keys/`.
   4. **RTO measurement**: timing the total elapsed time from a clean boot to final verification and updating internal runbooks whenever deviations arise.
 
@@ -5515,16 +5617,18 @@ The cluster web manager (`migasfree manager`) continuously monitors the availabi
 
 The upgrade procedure consists of two phases: pre-downloading images across all nodes and applying the live rolling update.
 
-1. **Pre-download new Docker images on all nodes**: To guarantee instantaneous container replacement without uneven download times between machines, new images must be pre-pulled on each node. Click on the red dot on the **TAG** in the top panel to open the *Pre-download images on all nodes* wizard. After entering Portainer credentials, the system will centrally pull all images on all nodes (*Manager* and *Workers*).
-2. **Apply the rolling update from the Manager node**: Once every node has pulled the new images, update `migasfree-swarm` and trigger the deploy from the *Manager* node:
+1. **Pre-download the new Docker images on all nodes**: To replace containers instantly without staggered waits on each machine, download the new images across the entire cluster first. Click the red **TAG** dot in the top panel to open *Pre-download images on all nodes*, enter your Portainer credentials, and let the system distribute them to all nodes (*Manager* and *Workers*).
+2. **Apply the rolling update from the Manager node**: Once every node has pulled the new images, update `migasfree-swarm` in a verified way (downloading the installer over HTTPS to inspect it before running it, or pulling the cloned `migasfree-swarm` repository) and launch the deploy from the *Manager* node:
 
    ```bash
    # Ejecutar ÚNICAMENTE en el nodo Manager
-   wget -O - http://migasfree.org/pub/install-swarm | bash
-   migasfree-swarm deploy mi-stack
+   wget -O install-swarm https://migasfree.org/pub/install-swarm
+   less install-swarm
+   sudo bash install-swarm
+   sudo migasfree-swarm deploy mi-stack
    ```
 
-When running deployment, an instant **rolling update** is performed:
+When running the deployment, Swarm performs a **rolling update** without downtime:
 
 1. Starts a new container with the updated image alongside the old container.
 2. Verifies that the internal healthcheck responds successfully (HTTP 200).
@@ -5533,34 +5637,34 @@ When running deployment, an instant **rolling update** is performed:
 
 If the new container fails during startup, Swarm aborts the operation and keeps traffic on the previous container, preventing any service disruption. After deployment completes, the web panel automatically refreshes the **TAG** in real time and the red indicator disappears.
 
-> **WARNING:** **SQL schema migrations and rollbacks**: zero-downtime *rolling updates* apply to minor releases compatible with the current database. Whenever a new major release runs PostgreSQL (Django) schema migrations, always take a `migasfree-swarm backup mi-stack` beforehand: if you need to roll back after altering the SQL schema, reverting the Docker image tag is not enough—you must also restore that prior dump.
+> **WARNING:** **SQL schema migrations and rollbacks**: zero-downtime *rolling updates* apply to minor releases compatible with the current database. Whenever a new major release runs PostgreSQL (Django) schema migrations, always run `sudo migasfree-swarm backup mi-stack` beforehand: if you need to roll back after altering the SQL schema, reverting to the previous Docker tag is not enough—you will also have to restore the prior dump.
 
 #### Restarting and Redeploying a Single Service
 
-If you wish to restart or force an update of a specific microservice without touching the rest of the stack, use the `redeploy` command:
+If you want to restart or force an update of a single microservice without touching the rest of the stack, use the `redeploy` command:
 
 ```bash
 # Redesplegar únicamente el servicio generador de repositorios APT (PMS)
-migasfree-swarm redeploy pms-apt
+sudo migasfree-swarm redeploy pms-apt
 ```
 
 ### Progressive Adoption and Transition
 
 In the real world, you rarely start from a blank canvas. When deploying migasfree v5, you usually inherit a migasfree v4 platform already serving hundreds of machines, or run into an existing (*brownfield*) fleet full of production GNU/Linux and Windows computers that you cannot wipe overnight.
 
-In this section, you will see how to plan both transitions without interrupting your users’ daily work or losing control over existing configurations.
+In this section, you will see how to start with a 30-day pilot and how to plan both transitions without disrupting your users’ daily work or losing control of existing configurations.
+
+#### Winning over management and the team: a 30-day pilot
+
+Trying to convince an entire organization with a slide deck rarely works. What does work is a **short, measurable 30-day pilot**:
+
+- **Pick a friendly, manageable area:** a single department or classroom (20–50 computers) with at least one receptive contact and one clear everyday pain point (for example, keeping the browser and two office tools up to date without desk-side visits).
+- **Define what “success” looks like before starting:** measure two or three simple numbers (average time to roll out a deployment, number of error-free workstations, and repeat tickets).
+- **Show the before and after:** after a month, do not explain how attributes or schedules work; show which problem stopped bothering users and how much time the IT team got back. With that result on the table, expanding the scope stops being a leap of faith.
 
 #### Migration and Coexistence from migasfree v4 to v5
 
-The jump from migasfree v4 to v5 is no minor upgrade: it moves from two classic containers (`database` and `server`) with no mutual authentication to a Docker Swarm microservices architecture featuring a private mTLS CA, Pgpool-II, MGI/MCS, and native Windows support with WPT (Chapter 4).
-
-> **NOTE:** **Key new features compared to migasfree v4:**
-
-- **Master Images (MGI), project templates, and MCS cloning**: automated recipes to build BIOS/UEFI images and deploy them over network or USB.
-- **High availability and file pool**: [pgpool-II](https://www.pgpool.net/) to pool and balance PostgreSQL queries, and [Filebrowser](https://filebrowser.org/) to manage the `/pool/` storage space via the web.
-- **mTLS security and reverse tunnels (`migasfree-agent`)**: per-computer X.509 certificates and remote SSH/VNC/RDP support without VPNs or inbound ports.
-- **Windows integration**: [windows-package-tool](https://github.com/migasfree/windows-package-tool) (WPT) as a pragmatic adapter since Windows lacks a unified native OS PMS, alongside [lshw-windows-emulator](https://github.com/migasfree/lshw-windows-emulator).
-- **TDA analytics and MCP server**: 3D maps based on [Mapper](https://tda-mapper.readthedocs.io/en/main/) and read-only natural-language queries (`mcp_ro`) from AI assistants.
+The jump from migasfree v4 to v5 is no minor upgrade: it moves from two classic containers (`database` and `server`) with no mutual authentication to a Docker Swarm microservices architecture featuring a private mTLS CA, Pgpool-II, MGI/MCS, Windows support with WPT, TDA, and an MCP server (the full breakdown of new features is covered in Chapter 4).
 
 Depending on your fleet size and available maintenance window, you can choose between two proven transition strategies:
 
@@ -5574,7 +5678,7 @@ Whether you choose parallel waves or a direct conversion tested first on a stagi
 - **v4 client registration storm control**: when hundreds of legacy clients attempt to register against the new v5 backend in parallel, they can overwhelm initial admission. Tune `API_V4_REGISTER_RATE_LIMIT_MAX` (default `50`) and `API_V4_REGISTER_RATE_LIMIT_WINDOW` (default `30` s) in `/conf/settings.py` according to the pace of each wave (Server Settings).
 - **Ownership of client configuration between v4 and v5**: remember that in `migasfree-client` v4 the `/etc/migasfree.conf` file belonged to the package itself, whereas in v5 that is no longer the case (Chapter 8). Package the target configuration beforehand (for example, via `acme-migasfree-client` using `dpkg-divert` or drop-in files) so `Server` and `Project` are not lost when upgrading the client.
 - **Orderly activation of mTLS and the agent**: on its first sync against v5, each machine requests its mTLS certificate from the new CA. Deploy `migasfree-agent` alongside the v5 client, restart it after initial registration to open the WebSocket tunnel, and verify the sync queue under `/status` (Chapter 22).
-- **Coexistence period and read-only standby**: do not power off or delete the v4 server on cutover day. Keep it frozen in read-only mode for two to four weeks in case you need to recover a legacy package or roll back a pilot wave before decommissioning it.
+- **Coexistence period and read-only backup**: Do not power off or delete the v4 server on cutover day. Leave it frozen in read-only mode for two to four weeks in case you need to recover a historical package or roll back a pilot wave before retiring it.
 
 ##### Prerequisites Before Conversion
 
@@ -5628,16 +5732,16 @@ If you need to reset a test environment with `reset-v5.sh` or oversee the modula
 
 Complete these four checks before signing off on the maintenance window:
 
-1. **Cluster health and log**: inspect `/tmp/migration_v5_*.log` and confirm that all microservices report healthy at `https://<FQDN>/services/status` or via `migasfree-swarm info`.
+1. **Cluster health and log**: inspect `/tmp/migration_v5_*.log` and confirm that all microservices respond at `https://<FQDN>/services/status` or via `sudo migasfree-swarm info`.
 2. **Inventory and store integrity**: log into the web console as an administrator and verify that migrated computers, projects, repositories, and packages appear without anomalies.
 3. **Permissions and merged groups**: review **Groups and User Profiles** in the console to confirm that every legacy administrator retains the exact expected visibility.
 4. **End-to-end test on a canary endpoint**: run `migasfree sync` on a pilot computer to verify that it downloads the newly signed indexes and records its sync in v5.
 
 #### Onboarding Brownfield Fleets Already in Production
 
-You do not need to wait for a hardware refresh or reimage the entire fleet with MGI and MCS (Chapter 6) before governing your machines with migasfree. A brownfield fleet—live computers installed manually or via earlier tools—can be onboarded in **four zero-risk phases**:
+You do not need to wait for a massive computer refresh or reimage the entire fleet with MGI and MCS (Chapter 6) to start managing your machines with migasfree. A brownfield fleet (live machines installed manually or with previous tools) can be onboarded in **four risk-free phases**:
 
-1. **Phase 1 — Passive inventory (“observation mode”)**: install `migasfree-client` configured with `Auto_Update_Packages = False` and `Manage_Devices = False` (Client Settings) pointing to a project whose initial deployments are **empty** (with no packages under *Packages to install* or *Packages to uninstall*). That way it is impossible to alter existing software: migasfree never uninstalls existing applications unless explicitly declared in *Packages to uninstall*, and with `Auto_Update_Packages` disabled it does not upgrade packages on its own either, while still collecting full hardware inventory (`lshw`), software inventory, and attributes (Chapter 19).
+1. **Phase 1 — Passive inventory (“observation mode”)**: Install `migasfree-client` configured with `Auto_Update_Packages = False` and `Manage_Devices = False` (Client Settings) pointing to a project whose initial deployments are **empty** (no packages in *Packages to install* or *Packages to remove*). That makes it impossible to alter existing software: migasfree never uninstalls applications you do not declare in *Packages to remove*, and with `Auto_Update_Packages` disabled it will not upgrade packages on its own either. Meanwhile, it already collects the entire hardware inventory (`lshw`), software inventory, and attributes (Chapter 19).
 2. **Phase 2 — Classify and package without breaking what already works**: inspect in the console and in TDA what varied software is installed, define your Formulas, Tags, and Domains, and build your configuration packages using `dpkg-divert` or files in `.d` directories (Chapter 8) so you do not overwrite users’ existing settings until you decide to standardize them.
 3. **Phase 3 — Enable updates by pilot groups and waves**: set `Auto_Update_Packages = True` first on a pilot group (IT team and volunteers), verify that synchronizations cause no conflicts, and roll out deployments in waves using **Schedules** (Chapter 14).
 4. **Phase 4 — Standardize the fleet at the pace of repairs and hardware refreshes**: there is no need to wipe the whole organization over a weekend. Whenever an older workstation breaks down, gets replaced, or changes user, reinstall it with your clean MGI images via MCS (Chapter 6). Within a few cycles, the entire fleet will be unified without disruptive outages.
@@ -5654,13 +5758,18 @@ On live GNU/Linux workstations and servers you can automate onboarding in observ
     migasfree_server: "migasfree.acme.com"
     migasfree_project: "Debian-12"
   tasks:
-    - name: Instalar certificado de la CA corporativa
-      ansible.builtin.get_url:
-        url: "https://{{ migasfree_server }}/pool/install/ca-{{ migasfree_server }}.crt"
+    - name: Copiar certificado de la CA corporativa desde el nodo de control
+      ansible.builtin.copy:
+        src: "files/ca-{{ migasfree_server }}.crt"
         dest: "/usr/local/share/ca-certificates/ca-{{ migasfree_server }}.crt"
         mode: "0644"
       notify: Actualizar almacén CA
 
+    - name: Aplicar actualización de CA antes de contactar por HTTPS
+      ansible.builtin.meta: flush_handlers
+
+    # Prerrequisito: el repositorio APT interno con la suite migasfree debe estar configurado
+    # previamente en los equipos destino (o añadido mediante ansible.builtin.deb822_repository).
     - name: Instalar cliente y agente desde repositorio interno
       ansible.builtin.apt:
         name:
@@ -5688,7 +5797,7 @@ On live GNU/Linux workstations and servers you can automate onboarding in observ
     - name: Asegurar agente de túnel remoto activo
       ansible.builtin.service:
         name: migasfree-agent
-        state: restarted
+        state: started
         enabled: true
   handlers:
     - name: Actualizar almacén CA
@@ -5718,19 +5827,22 @@ if ((Test-Path $CaUnc) -and -not (Get-ChildItem Cert:\LocalMachine\Root | Where-
     Import-Certificate -FilePath $CaUnc -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 }
 
-if (-not (Test-Path "$env:PROGRAMDATA\wpt\windows-package-tool")) {
+$WptDir = "$env:PROGRAMDATA\wpt\windows-package-tool"
+if (-not (Test-Path $WptDir)) {
     Invoke-WebRequest -Uri "https://$Server/pool/install/wpt.tar.gz" -OutFile $WptPkg
     $WptStage = "$env:TEMP\wpt-stage"
     New-Item -ItemType Directory -Force -Path $WptStage | Out-Null
     tar -xf $WptPkg -C $WptStage
-    $env:WPT_INSTALL_DIR = "$env:PROGRAMDATA\wpt\windows-package-tool"
+    $env:WPT_INSTALL_DIR = $WptDir
     & python "$WptStage\pms\install.py"
 }
 
+# Invocar binarios por ruta explícita (App Paths no recarga %PATH% en la sesión actual)
+$WptExe = Join-Path $WptDir "wpt.exe"
 Set-Content -Path "$env:PROGRAMDATA\wpt\sources.list" `
   -Value "https://$Server/src/$Project/REPOSITORIES/ migasfree"
-& wpt update
-& wpt install migasfree-client lshw-windows-emulator migasfree-agent migasfree-play
+& $WptExe update
+& $WptExe install migasfree-client lshw-windows-emulator migasfree-agent migasfree-play
 
 New-Item -ItemType Directory -Force -Path $ConfDir | Out-Null
 Set-Content -Path $ConfFile -Value @"
@@ -5741,17 +5853,90 @@ Auto_Update_Packages = False
 Manage_Devices = False
 "@
 
-& migasfree sync
-Restart-Service migasfree-agent -ErrorAction SilentlyContinue
+$MigasfreeExe = "$env:PROGRAMDATA\wpt\migasfree-client\migasfree.exe"
+& $MigasfreeExe sync
+if (Get-Service -Name "migasfree-agent" -ErrorAction SilentlyContinue) {
+    Restart-Service -Name "migasfree-agent"
+}
 ```
 
-> **NOTE:** **Architect’s note: visibility first, control second**
+> **NOTE:** **Practical tip: visibility first, control second**
 
 The most expensive mistake when onboarding a *brownfield* fleet is enabling `Auto_Update_Packages = True` or listing packages in *Packages to uninstall* from day one. Always deploy in observation mode for the first two weeks: you will be surprised by the legacy versions and hidden local dependencies you uncover, and auditing them first prevents mass incidents when you turn on automated convergence.
 
+### Continuous operations: environments, history, and team
+
+Beyond backups and initial migrations, running migasfree year after year requires a few simple routines—both technical and human—that prevent surprises in mature fleets.
+
+#### Staged validation: LAB, pilots (PRE), and production (PRO)
+
+In migasfree you do not need to duplicate your infrastructure into three separate servers to validate packages, formulas, or deployments before they reach the whole fleet. The built-in attribute and schedule model lets you work in three simple stages:
+
+- **LAB (virtual machine with a \*snapshot\*)**: to test a freshly built package, a formula, or a sensitive configuration, a single client virtual machine with a clean *snapshot* is enough. Assign the deployment to its specific `CID`, synchronize, verify the behavior, and if anything fails, roll back the *snapshot* in seconds. (You only need a separate server instance when rehearsing a major upgrade of `migasfree-swarm` itself.)
+- **PRE (pilot computers)**: a set of real, representative computers (for example, `SET-PILOTO`, made up of IT staff machines and volunteer users) that receives the change ahead of time (either by listing it in *Included attributes* or in the earliest delays of the **Schedule**, Chapter 14) to catch incompatibilities under real working conditions before opening it to the rest of the organization.
+- **PRO (progressive rollout)**: once validation on the pilot computers passes with no errors or faults, the same deployment rolls out gradually to the rest of the fleet via **Schedules**, avoiding pushing changes to `All Systems` all at once.
+
+#### Operating in air-gapped networks
+
+In classified environments or industrial networks with no Internet access, migasfree operates with full autonomy using three adjustments:
+
+- **Local Docker images**: pull the `migasfree-swarm` images on a staging machine, export them with `docker save` / `docker load`, or publish them to an internal private Docker registry (*Harbor* or *Docker Registry*).
+- **Internal TLS certificates**: use `HTTPSMODE='manual'` with your organization’s internal CA (ruling out Let’s Encrypt `HTTPSMODE='auto'`).
+- **Local repository mirrors**: feed **External deployments** from local mirrors synchronized via physical media or a controlled gateway, and upload your own packages to internal stores.
+
+#### History purging and maintenance
+
+Over the months, event tables (synchronizations, checked errors, checked faults, and notifications) and old packages in stores grow steadily:
+
+- **Orphan packages**: periodically review the *Orphan packages* alert in the console and remove obsolete versions that no longer belong to any active deployment or policy to reclaim NFS space.
+- **PostgreSQL event retention**: archive or purge old synchronization records and checked errors according to your audit policy (for instance, keeping 6–12 active months and archiving the yearly dump) to keep queries and indexes fast.
+
+#### The protocol for manual fixes
+
+No matter how well designed the fleet is, the day will come when a local technician “quickly fixes something by hand” on a machine so a user can keep working. If that situation has no clear outlet, the technician will hide the change for fear of getting scolded, and sooner or later migasfree will revert the workstation to its previous state, multiplying frustration on both sides.
+
+To live with day-to-day reality without losing control, a four-step protocol is enough:
+
+1. **Put out the fire without hiding the trail:** fixing an urgent one-off by hand is not a crime, as long as there is a record that the machine went off script.
+2. **Note what was touched and why:** a brief comment in the ticket (or in the computer’s notes field) is enough: which file, service, or package changed.
+3. **Decide whether it is an exception or a model gap:** does it only affect that one computer because of quirky hardware, or will it hit fifty more when they update?
+4. **Absorb it or discard it:** if it is a shared problem, turn it into a package, tweak, or policy for the whole affected group; if it is a true one-off, document it as an exception and review when it can return to the standard state.
+
+### Post-mortem: all at once
+
+Every systems book runs the risk of painting an ideal world where every change works on the first try and nothing ever goes wrong. To bring things down to earth, here is a real incident from the early years of **AZLinux**.
+
+### Incident summary
+
+- **Date:** January 2014.
+- **Environment:** the Zaragoza City Council AZLinux fleet (around 910 machines at the time).
+- **Root cause:** a poorly coded Formula.
+- **Affected machines:** roughly **200 workstations**.
+
+#### What happened
+
+The starting idea was a good one and followed the basic rule from Chapter 14: instead of updating the whole fleet at once, roll the change out gradually using a **Schedule** and its **Delays** to avoid surprises and support spikes.
+
+The bug was not in the package or the server, but in a piece we tend to write a bit too casually: the **Formula** we used to calculate those delays. A bug in its script wrecked the planned rollout.
+
+#### How it showed up and how much it hurt
+
+It was a sneaky failure because for almost the entire period **nothing happened**. If you are not watching the deployment status, that silence throws you off and makes it feel like everything is on track.
+
+The surprise hit at the end. Instead of going in waves, **all ~200 affected workstations updated at the same time**. At best, you eat an avoidable spike in downloads and incidents. At worst, if the package hides an incompatibility, you lose your room to stop it right when you needed it most.
+
+#### What we changed
+
+That stumble left us with four practical rules that still hold up:
+
+1. **Do not use a custom formula to spread the load unless you have to:** migasfree defaults to **modular arithmetic on `MID` / `CID`** (Chapter 14), as in `4 weeks (by MID)`. It does not rely on custom scripts and distributes deterministically.
+2. **Check the Timeline before enabling the deployment:** if assigning the schedule shows a giant jump at the end instead of a smooth ramp, stop. The chart exposes a broken distribution in two seconds.
+3. **Test formulas and faults thoroughly:** these scripts decide what happens on dozens or hundreds of machines. Always check what they return on a real sample—including empty values and edge cases—before using them in a schedule or deployment.
+4. **If the silence drags on, be suspicious:** a staged deployment that has been active for several days with zero updated machines is rarely good news. Check the forecast and the attributes your pilot machines report right away.
+
 ### Summary (Operations)
 
-With automated 3-2-1 backups (PostgreSQL, Redis, NFS, and `cluster.conf`), a rehearsed Disaster Recovery procedure, rolling upgrades without downtime, and transition paths from v4 or *brownfield* fleets, you can run migasfree in production without fearing a major outage or a painful migration.
+With automated 3-2-1 backups (PostgreSQL, Redis, NFS, and `cluster.conf`), a rehearsed Disaster Recovery procedure, zero-downtime rolling upgrades, and transition paths from v4 or *brownfield* fleets (starting with a controlled 30-day pilot), you can run migasfree in production without fearing a major outage or a painful migration. Combined with continuous operations routines—staged LAB/PRE/PRO validation, deployment in *air-gapped* networks, history purging, and the protocol for manual fixes—you have a solid framework to keep the service healthy over the long term.
 
 In Chapter 22 (Observability) you will close this block by monitoring both server health and fleet health.
 
@@ -5776,7 +5961,7 @@ In this chapter, you will learn to:
 
 Observability does not start when a service crashes or a user calls support: it starts with a **proactive check at the beginning of each workday**. In Chapter 19 (Data), you covered the **9 built-in alerts** of the Alert Center; here we focus on the daily operational habit:
 
-> **NOTE:** **The golden rule of proactive support**: check the Alert Center first thing every morning, investigate every deviation (package errors, health faults, orphan packages, or delayed computers), resolve it, and mark it **checked**. Keeping the counter at **zero alerts** prevents small latent issues from piling up into a wider outage.
+> **NOTE:** **Proactive support**: check the Alert Center first thing every morning, investigate every deviation (package errors, health faults, orphan packages, or delayed computers), resolve it, and mark it **checked**. Keeping the counter at **zero alerts** prevents small latent issues from piling up into a wider outage.
 
 ### Platform
 
@@ -5790,7 +5975,7 @@ Its three main views let you read the server’s pulse in seconds:
 
 1. **Services**: Displays an interactive grid with every *stack* component, its icon, and its *healthcheck* badge. It acts as a direct gateway to interfaces such as Flower, pgAdmin, RedisInsight, HAProxy, and interactive OpenAPI schemas.
 2. **Synchronizations**: Summarizes overall server state (`SERVER STATUS`, e.g., `HEALTHY` or under contention), average core CPU usage (`CORE CPU AVG`), and the sampling interval (`SAMPLING INT.`, set to 15 s by default via `METRICS_RECORDING_INTERVAL`), alongside two time-series charts: **Synchronization Attempts** and **Core CPU Load**. If `core` CPU exceeds `SYNC_MAX_CORE_LOAD` (90% by default), `manager` activates *backpressure*: it queues requests and asks clients to wait a little so the server is not saturated.
-3. **Database and Pgpool-II**: Summarizes database response time (`GATEWAY LATENCY`), average CPU usage (`DB CPU AVG`), and active nodes (`CLUSTER NODES`), along with charts for latency, CPU, and reads, writes, and errors per minute (`Reads QPM`, `Writes WPM`, and `Errors EPM`). If latency exceeds `SYNC_MAX_DB_LATENCY` (0.5 s by default), Redis likewise triggers *backpressure* to space out synchronizations and keep PostgreSQL from running out of connections. Below, the **Cluster Status (Pgpool-II)** table lists each node’s primary or replica role (`PRIMARY`/`STANDBY`), status (`ONLINE`/`OFFLINE`), CPU, replication delay (`REPLIC. LAG`), reads, writes, and errors.
+3. **Database and Pgpool-II**: Summarizes database response time (`GATEWAY LATENCY`), average CPU usage (`DB CPU AVG`), and active nodes (`CLUSTER NODES`), along with charts for latency, CPU, and reads, writes, and errors per minute (`Reads QPM`, `Writes WPM`, and `Errors EPM`). If latency exceeds `SYNC_MAX_DB_LATENCY` (0.5 s by default), `manager` (relying on the metrics stored in Redis) likewise triggers *backpressure* to space out synchronizations and keep PostgreSQL from running out of connections. Below, the **Cluster Status (Pgpool-II)** table lists each node’s primary or replica role (`PRIMARY`/`STANDBY`), status (`ONLINE`/`OFFLINE`), CPU, replication delay (`REPLIC. LAG`), reads, writes, and errors.
 
 #### On-Demand Diagnostic Consoles and Portainer
 
@@ -5835,7 +6020,7 @@ Key metrics to watch in logs:
 - **Memory usage in the PMS**: During massive indexing of large repositories, metadata calculation may require temporary RAM spikes.
 - **Synchronization API response times**: In proxy logs, requests to `/api/v1/safe/synchronizations/` should typically resolve in under **200 ms**. Times over 2 seconds indicate database connection saturation or contention in complex formulas.
 
-To prevent container logs from consuming disk space on cluster nodes over time, it is recommended to configure automatic log rotation in the `/etc/docker/daemon.json` file of each host machine:
+To prevent container logs from consuming disk space on the cluster nodes over time, you should configure automatic log rotation in the `/etc/docker/daemon.json` file on each host machine:
 
 ```json
 {
@@ -5851,19 +6036,19 @@ To prevent container logs from consuming disk space on cluster nodes over time, 
 
 In large fleets, checking the web console in the morning is not enough: integrate the platform with the monitoring stack your team already runs (**Zabbix**, **Nagios**, or **Prometheus/Grafana**) to receive email, webhook, Slack, or Telegram alerts as soon as something drifts:
 
-- **Proactive alerts via REST API**: schedule periodic checks against the health and alert endpoints (`/api/v1/token/`) to trigger notifications when unchecked errors grow, delayed computers spike, or `/status` reports high database latency.
+- **Proactive alerts via REST API**: create a dedicated user with the `Reader` (read-only) role and schedule a periodic check against the statistics and alerts endpoints (for example, `GET /api/v1/token/stats/alerts/` or `GET /api/v1/token/errors/?checked=false`), authenticating with its API token (or JWT, REST API Annex) to trigger alerts when the unchecked errors queue grows, stuck synchronizations appear, or `/status` reports high database latency.
 - **External metrics**: native **HAProxy** stats (exposed in `/status`) and **PostgreSQL** counters can be scraped via standard exporters into Prometheus and Grafana to retain months of historical trends.
 - **Centralized logging**: if you need long-term audit retention beyond Docker’s 150 MB local rotation, configure the `syslog` or `journald` driver in the Docker daemon to forward container output to a central log server (Graylog, Grafana Loki, or ELK).
 
 ### Fleet
 
-The application plane focuses on the health of the managed fleet: whether workstations are correctly converging towards their desired state, which deployment policies are being applied, and where functional errors concentrate.
+The application plane focuses on the health of the managed fleet: whether workstations are properly converging toward their desired state, which deployment policies are being applied, and where functional failures are concentrated.
 
 #### Fleet Health and Status
 
 From the migasfree web interface, the administration team oversees fleet health through three direct workflows:
 
-1. **Delayed computer detection**: On the top bar, the **Alert Center** displays a real-time counter of *Delayed computers* (machines that have exceeded the maximum unsynced threshold). Clicking on the alert—or navigating to **Data > Computers** and applying date filters—yields the exact list of powered-off, disconnected, or communication-impaired machines.
+1. **Detecting stuck synchronizations and offline computers**: In the top bar, the **Alert Center** displays the real-time count of *Delayed computers* (machines whose in-progress synchronization exceeds `MIGASFREE_SECONDS_MESSAGE_ALERT`, 1,800 s by default, without closing or emitting new messages; see Server Settings). Meanwhile, to locate machines powered off or offline for days, go to **Data > Computers** and filter by last synchronization date.
 2. **Convergence and deployment auditing**: To verify the application of software policies across the fleet:
    - **Deployment progress**: In the **Release > Deployments** menu, each scheduled deployment includes a temporal progress bar (*ScheduleProgress*) reflecting percentage completion according to schedule.
    - **Workstation simulation**: In the header of any computer card (**Data > Computers**), the **Simulate synchronization** action runs the workstation’s formulas and attributes live, breaking down the exact list of applicable deployments and packages.
@@ -5872,7 +6057,7 @@ From the migasfree web interface, the administration team oversees fleet health 
    - **Unchecked faults**: Functional or hardware anomalies captured by local scripts.
    - **Unchecked errors**: Critical failures during workstation synchronization processes.
 
-   Clicking on the alert (or browsing to **Data > Errors** or **Data > Faults**) allows inspecting the full terminal trace emitted by the client to diagnose root causes.
+   When you click on the alert (or go to **Data > Errors** or **Data > Faults**), you will see the full terminal trace emitted by the client to diagnose the root cause.
 
 #### AI-Assisted Diagnostics (MCP)
 
@@ -5907,13 +6092,13 @@ sudo migasfree --debug sync
 
 The output will detail each synchronization cycle phase:
 
-- Configuration and execution options (server, project, certificate path, and environment).
-- Formula code retrieval, evaluation, and upload of computer attributes.
-- Retrieval, execution, and reporting of fault definitions (*faults*).
-- Key download, repository configuration, and PMS metadata synchronization.
-- Resolution and execution of mandatory packages to install or purge, plus system upgrades.
-- Retrieval and configuration of logical devices (such as printers and drivers).
-- Upload of software inventory and consolidation of features assigned to the computer.
+- **Startup configuration**: server, project, certificate path, and environment.
+- **Formulas and attributes**: code download, local evaluation, and upload to the server.
+- **Faults (\*faults\*)**: running checks and sending detected anomalies.
+- **Repositories and metadata**: key download, PMS reconfiguration, and index refresh.
+- **Packaging**: resolving mandatory installations/uninstallations and general upgrades.
+- **Logical devices**: registering and tuning assigned printers and drivers.
+- **Inventory and closing**: uploading installed software and consolidating workstation *traits*.
 
 #### 2. Verifying mTLS Cryptographic Identities
 
@@ -5958,21 +6143,23 @@ sudo systemctl status migasfree-agent
 sudo journalctl -u migasfree-agent -f
 ```
 
-> **NOTE:** **Quick diagnostics on Windows workstations**: on Windows hosts, check the sync log at `%WINDIR%\temp\migasfree.log`, the mTLS store at `%PROGRAMDATA%\migasfree-client\mtls\`, the tunnel service status with `nssm status migasfree-agent`, and the package manager log at `%TEMP%\wpt.log` (Chapter 17).
+> **NOTE:** **Quick diagnostics on Windows workstations**: on Windows hosts, check the sync log at `%WINDIR%\temp\migasfree.log`, the mTLS store at `%PROGRAMDATA%\migasfree-client\mtls\`, the tunnel service status in PowerShell with `Get-Service migasfree-agent`, and the package manager log at `%TEMP%\wpt.log` (Chapter 17).
 
 ### Symptom-Based Troubleshooting Playbooks
 
-When an alarm rings in production, going straight to the symptom saves critical minutes. These five diagnostic paths cover the most frequent incidents:
+When an alarm rings in production, going straight to the symptom saves critical minutes. These seven diagnostic paths cover the most frequent incidents:
 
 1. **Client fails to sync or gets HTTP `502` / `504` / `403`**: Run `sudo migasfree --debug sync` on the workstation. If it returns `403` or a TLS error on a freshly booted machine, check the client’s NTP clock before regenerating certificates. If you see `502`/`504` or `429`, check the `RATE_LIMIT` threshold and tail `docker service logs -f <STACK>_proxy` alongside `<STACK>_core` and `<STACK>_manager`.
 2. **Celery queue stalls or repositories stop regenerating metadata**: Run `migasfree-swarm consoles-dev`, open **Flower** from `/status`, and locate failed or stuck tasks. Inspect `docker service logs -f <STACK>_worker` and `<STACK>_pms-*`, confirm `datastore` (Redis) is responsive, and verify that the shared NFS volume is neither saturated nor mispermissioned.
 3. **Pgpool-II flags a node down (`OFFLINE`) or database latency climbs**: Check the **Database and Pgpool-II** tab in `/status`. If a node shows `OFFLINE` or a growing replication delay (`REPLIC. LAG`), inspect `docker service logs <STACK>_pgpool` and `<STACK>_database` to catch network drops or long-running SQL locks before the load brake (`SYNC_MAX_DB_LATENCY`) kicks in.
 4. **A broken package blocks APT/DNF across dozens of endpoints**: Filter the error in **Data > Errors** and use **Simulate sync** on the computer card to see which deployment is delivering it. Immediately disable or fix the offending deployment and release a patched package (or remove the broken one) so the next sync restores a clean state without manual intervention.
-5. **Remote tunnel (`migasfree-agent`) fails to connect or rejects a command**: Check `systemctl status migasfree-agent` and `journalctl -u migasfree-agent -n 50` on the workstation, and test the TLS handshake with `curl -v https://<FQDN>/tunnel`. If the connection opens but the remote command fails, make sure it starts with `migasfree` and uses no *shell* redirections or pipes, since the agent only allows running the `migasfree` binary (Client Settings).
+5. **The remote tunnel (`migasfree-agent`) fails to connect or rejects a command**: Check `systemctl status migasfree-agent` and `journalctl -u migasfree-agent -n 50` on the workstation, and test the TLS *handshake* with `curl -v https://<FQDN>/tunnel`. If the connection opens but the remote command fails, verify that it starts with `migasfree` and does not use *shell* redirections or pipes, since the agent only allows running the `migasfree` binary (Client Settings).
+6. **Shared storage (NFS) lockup or repository permission errors**: If `pms-*` or `public` fail with *Stale file handle*, *Permission denied*, or high timeouts, check the mount from the Swarm nodes (`mount | grep nfs`, `df -h`, and `showmount -e <IP_NFS>`), verify that the NFS server has not exhausted IOPS or free space, and confirm that `no_root_squash` and UID/GID mapping match in `/etc/exports` before redeploying the affected service.
+7. **TLS failures, expired certificates, or mass mTLS rejections**: First verify the frontend certificate validity with `openssl s_client -connect <FQDN>:443 -servername <FQDN>` and check `<STACK>_proxy` logs (if using `HTTPSMODE='auto'`, confirm port 80 responds to Let’s Encrypt ACME challenges). If the failure is mTLS on specific clients, check the workstation’s NTP clock and confirm in `manager` that the computer’s certificate has not been revoked in the CRL nor moved to *Unsubscribed* status.
 
 ### Summary (Observability)
 
-With the **Zero Alerts** habit, the `/status` dashboard, on-demand consoles, the MCP server, and the five symptom-based troubleshooting paths, you have everything you need to spot and fix issues before users call the help desk.
+With the **Zero Alerts** habit, the `/status` dashboard, on-demand consoles, the MCP server, and the seven symptom-based troubleshooting paths, you have everything you need to spot and fix issues before users call the help desk.
 
 > **TIP:** For common issues while the server is up (NTP clock drift, `403` errors, or queries about failing machines), you can lean on the FAQ entries built into the MCP server; if the server itself is down returning `502` or `504`, check the `proxy` and `core` logs and the official documentation in your local repository first.
 
@@ -5983,19 +6170,19 @@ With this chapter you close **Part IV** and the main body of *fun with migasfree
 > Blessed is he who invented sleep, a cloak that covers all human thoughts.
 > — Miguel de Cervantes
 
-If you’ve made it this far without skipping chapters just looking for the magic recipe to fix the third-floor printer, you have my utter respect and admiration.
+If you have made it this far without skipping chapters looking straight for the Balsam of Fierabrás to defeat the giant printer on the third floor, you have my utmost respect and admiration, my dear Quixote.
 
-But before you head back into the trenches, how about a coffee? I like to think we’re sitting face to face to share one final thought.
+But before you ride out again, how about a coffee? I like to picture us sitting together, sharing one last thought.
 
 You probably know that familiar paradox of ours: the better you do your job, the more invisible you become. If everything boots up, printers don’t fail, and apps behave, there will always be someone thinking:  *“so what does the sysadmin actually do, if this runs by itself?”*.
 
-Package management suffers from the same paradox: it works so well every day that we take it for granted. Relegated to “black magic”, we use it daily to install third-party software, yet we don’t use it to package our own configurations—wasting a gem of engineering. We forget that simplicity is not only beautiful: it works.
+Packaging suffers from the same paradox: it works so well that we take it for granted. Relegated to “black magic,” we use it every day to install other people’s software, yet almost never to package our own configurations—wasting a gem of engineering. We forget that simplicity is not just beautiful: it works.
 
-That very spirit drives migasfree: a project forged by sysadmins rebelling against the daily chaos that devours our working hours. The automation it offers gives us back what truly matters: time to think, experiment, be surprised, and, why not, *have fun*.
+That same spirit drives migasfree: a project forged by system administrators who rebelled against the daily chaos that devours our workday. The methodology, best practices, and automation it proposes give you back what matters: time to think, experiment, be surprised, and—why not—*have fun*.
 
-Open the console, set up your lab, tinker, craft your own formulas, break things (without wrecking production), lean on AI to package that configuration effortlessly, and release it.
+Spin up your lab, experiment without fear, package your next configuration with the help of AI, and release it; if it turns out great, share it with the community.
 
-It has been a pleasure sharing this experience and my little beatitudes with migasfree with you. And now excuse me, that cloak of sleep is beginning to cover me…
+It has been a pleasure telling you about my small blessings with migasfree. And now forgive me, that cloak of sleep is starting to wrap around me…
 
 ## V. Reference and Annexes
 
@@ -6009,7 +6196,8 @@ With the main journey complete, this final part brings together all the book’s
 - **REST API**: token authentication, OpenAPI schemas, and automation examples.
 - **AI Integration**: MCP server setup, privacy/GDPR, and natural-language queries.
 - **CLI Reference**: quick cheat sheet of essential client, server, and packaging commands.
-- **PMS Reference**: essential package management commands by family (APT/dpkg, DNF/RPM, ZYpper, Pacman, APK, and WPT).
+- **PMS Reference**: quick guide to package management by family (APT/dpkg, DNF/RPM, ZYpper, Pacman, APK, and WPT).
+- **Repositories and links**: official source code of the migasfree ecosystem, templates, examples, and community.
 - **Glossary**: reference definitions of key migasfree and SCM terminology.
 
 ## Server Settings
@@ -6029,7 +6217,7 @@ While in Chapter 10 (Stack) you learned the purpose of each service, here you wi
 
 ### Cluster
 
-The `cluster.conf` file defines global storage properties and shared data support across the Docker Swarm cluster. This file resides on the manager node and is consulted during infrastructure deployment and initialization.
+The `cluster.conf` file defines the shared storage and data backend for the Docker Swarm cluster. It lives on the manager node and is consulted during deployment and infrastructure initialization.
 
 - **Standard location on manager node**: `/etc/migasfree-swarm/cluster.conf`
 
@@ -6050,17 +6238,17 @@ In a high-availability cluster with network storage, `cluster.conf` adopts the f
 
 ```ini
 # /etc/migasfree-swarm/cluster.conf
-DATASHARE_FS="nfs"
-DATASHARE_SERVER="192.168.10.50"
-DATASHARE_PATH="/exports/migasfree-swarm"
-DATASHARE_PORT="2049"
+DATASHARE_FS='nfs'
+DATASHARE_SERVER='192.168.10.50'
+DATASHARE_PATH='/exports/migasfree-swarm'
+DATASHARE_PORT='2049'
 ```
 
-> **NOTE:** If `DATASHARE_FS="local"` is selected, migasfree-swarm will use local directories on the manager node (typically under `/var/lib/docker/volumes/`), which disables data container mobility across different compute nodes.
+> **NOTE:** If `DATASHARE_FS='local'` is selected, migasfree-swarm will use local directories on the manager node (typically under `/var/lib/docker/volumes/`), which disables data container mobility across different compute nodes.
 
 ### Stack (Server Settings)
 
-Each service stack deployed in migasfree-swarm has its own `stack.conf` file. This file governs operational behavior, networking, security, and container sizing for that specific instance.
+Each service stack deployed in migasfree-swarm has its own `stack.conf`, which handles the operational behavior, networking, security, and container sizing of that instance.
 
 - **Location in Datashare console**: `/stack.conf` (at the root of the stack volume).
 
@@ -6079,7 +6267,7 @@ These govern public identity and ingress ports of the HAProxy edge load balancer
 | `FQDN_IP`    | IP address automatically captured from the host’s `/etc/hosts` file. Useful in dev environments or networks without a DNS server. If empty, standard DNS resolution is used.          |
 | `TZ`         | Time zone applied to all stack containers to synchronize timestamps.  *(Default: `Europe/Madrid`)*.                                                                             |
 | `PORT_HTTP`  | Port on which the cluster listens for incoming HTTP requests.  *(Default: `80`)*.                                                                                               |
-| `PORT_HTTPS` | Port on which the cluster listens for secure HTTPS requests.  *(Default: `443`)*.                                                                                               |
+| `PORT_HTTPS` | Port on which the cluster listens for HTTPS requests.  *(Default: `443`)*.                                                                                                      |
 | `RATE_LIMIT` | Maximum number of requests permitted within a 10-second window from the same IP and URL before returning an anti-DDoS HTTP 429 (*Too Many Requests*) code.  *(Default: `100`)*. |
 
 #### Edge Security and Certificates
@@ -6089,7 +6277,7 @@ These govern public identity and ingress ports of the HAProxy edge load balancer
 | `HTTPSMODE`   | TLS certificate issuance and management mode. Supported options: `manual` (custom or locally generated self-signed certificates) or `auto` (automatic issuance and renewal via Let’s Encrypt ACME HTTP-01 challenge).  *(Default: `manual`)*.                                                                                                    |
 | `MTLS`        | When set to `True`, HAProxy requires mutual TLS authentication using X.509 certificates issued by the internal CA, both for each workstation’s **machine certificates** (`migasfree-client` and `migasfree-agent`) and for **administrator certificates** in the browser when accessing administrative consoles and APIs.  *(Default: `False`)*. |
 | `NETWORK_MNG` | Space-separated list of IP addresses or CIDR networks authorized to access administrative consoles (Flower, pgAdmin, RedisInsight, HAProxy Stats).  *(Default: `0.0.0.0/0`)*.                                                                                                                                                                    |
-| `NETWORK_MCP` | Addresses authorized to communicate with the MCP (*Model Context Protocol*) server. Restricted to local access (`127.0.0.1`) by default.                                                                                                                                                                                                               |
+| `NETWORK_MCP` | Addresses authorized to communicate with the MCP (*Model Context Protocol*) server.  *(Default: `127.0.0.1`)*.                                                                                                                                                                                                                                   |
 | `MCP_RO_USER` | Read-only PostgreSQL user used by the MCP server and the `tda` service to query the database without write permissions.  *(Default: `mcp_ro`)*.                                                                                                                                                                                                  |
 
 > **WARNING:** In production environments exposed to open networks, always restrict `NETWORK_MNG` to your corporate management subnets to prevent public exposure of consoles.
@@ -6157,10 +6345,31 @@ These directives act as a circuit breaker when thousands of clients sync at the 
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `SYNC_MAX_DB_LATENCY`         | Maximum allowed database latency (seconds). If exceeded, incoming requests are automatically queued.  *(Default: `0.5`)*.                     |
 | `SYNC_MAX_CORE_LOAD`          | Maximum CPU load percentage on `core` instances before considering the node saturated and diverting traffic to the queue.  *(Default: `90`)*. |
-| `SYNC_MAX_CONCURRENCY`        | Maximum number of concurrent synchronizations processed simultaneously from the queue.  *(Default: `50`)*.                                    |
+| `SYNC_MAX_CONCURRENCY`        | Maximum number of synchronizations processed concurrently from the queue.  *(Default: `50`)*.                                                 |
 | `SYNC_QUEUE_PROCESS_INTERVAL` | Interval in seconds with which the dispatcher checks and drains queued requests.  *(Default: `30`)*.                                          |
 | `METRICS_RECORDING_INTERVAL`  | Performance metrics sampling frequency in the cluster (seconds).  *(Default: `15`)*.                                                          |
 | `METRICS_RETENTION_LIMIT`     | Metrics retention duration in Redis memory (4 hours).  *(Default: `14400`)*.                                                                  |
+
+#### Minimal production `stack.conf` example
+
+In a production deployment with managed certificates, database high availability, and restricted access to administrative consoles, `/stack.conf` takes a compact structure like the following (environment variable syntax with no spaces around `=`):
+
+```ini
+# /stack.conf (extracto mínimo recomendado en producción)
+FQDN='migasfree.acme.com'
+HTTPSMODE='auto'
+MTLS='True'
+NETWORK_MNG='192.168.10.0/24'
+NETWORK_MCP='192.168.10.50'
+RATE_LIMIT='100'
+PMS_ENABLED='pms-apt,pms-yum,pms-wpt'
+POSTGRES_HOST='pgpool'
+POSTGRES_PRIMARY_NODE='worker-node-01'
+REPLICAS_core='3'
+REPLICAS_database_console='0'
+REPLICAS_datastore_console='0'
+REPLICAS_worker_console='0'
+```
 
 ### Backend
 
@@ -6198,19 +6407,19 @@ Defines contact info, branding, and visual notification timeout intervals:
 
 The server can automatically log and alert administrators upon changes in workstation identity or connectivity:
 
-| Directive                       | Monitored Event (Default: False)                                                        |
-|---------------------------------|-----------------------------------------------------------------------------------------|
-| `MIGASFREE_NOTIFY_NEW_COMPUTER` | Alerts upon onboarding and registration of a new workstation.                           |
-| `MIGASFREE_NOTIFY_CHANGE_UUID`  | Alerts if the computer’s motherboard or UUID changes compared to the registered value.  |
-| `MIGASFREE_NOTIFY_CHANGE_NAME`  | Alerts if the operating system hostname is renamed.                                     |
-| `MIGASFREE_NOTIFY_CHANGE_IP`    | Alerts if the computer contacts the server reporting a different IP address than usual. |
+| Directive                       | Monitored Event (Default: False)                                                       |
+|---------------------------------|----------------------------------------------------------------------------------------|
+| `MIGASFREE_NOTIFY_NEW_COMPUTER` | Alerts upon onboarding and registration of a new workstation.                          |
+| `MIGASFREE_NOTIFY_CHANGE_UUID`  | Alerts if the computer’s motherboard or UUID changes compared to the registered value. |
+| `MIGASFREE_NOTIFY_CHANGE_NAME`  | Alerts if the operating system hostname changes.                                       |
+| `MIGASFREE_NOTIFY_CHANGE_IP`    | Alerts if the computer connects from a different IP address than usual.                |
 
 #### Scripting Languages for Properties and Faults
 
 The `MIGASFREE_PROGRAMMING_LANGUAGES` variable defines supported code interpreters to evaluate dynamic property formulas and fault diagnostic scripts:
 
 ```python
-# Intérpretes soportados en /conf/settings.py
+# Intérpretes admitidos en /conf/settings.py
 MIGASFREE_PROGRAMMING_LANGUAGES = (
     (0, 'bash'),
     (1, 'python'),
@@ -6273,7 +6482,7 @@ MIGASFREE_EXTERNAL_ACTIONS = {
 
 With so many directives, a quick guide on which variables to adjust based on fleet characteristics is essential. The following recommendations complement the hardware sizing covered in Part IV (Production):
 
-| Fleet Scenario                                                    | Directives to Review                                                                 | Practical Recommendation                                                                                                                                        |
+| Fleet Scenario                                                    | Directives worth reviewing                                                           | Practical Recommendation                                                                                                                                        |
 |-------------------------------------------------------------------|--------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Homogeneous fleet** (Debian/Ubuntu only)                        | `PMS_ENABLED`                                                                        | Limit active managers to `'pms-apt'`: fewer services, smaller attack surface.                                                                                   |
 | **Thousands of workstations syncing at the start of the workday** | `SYNC_MAX_*`, `METRICS_RECORDING_INTERVAL`                                           | Increase `SYNC_MAX_CONCURRENCY` and monitor latency with `SYNC_MAX_DB_LATENCY`: the queue strategy will protect the database.                                   |
@@ -6309,23 +6518,23 @@ The default location of the file depends on the operating system:
 - **GNU/Linux**: `/etc/migasfree.conf`
 - **Microsoft Windows**: `%PROGRAMDATA%\migasfree-client\migasfree.conf` (e.g., `C:\ProgramData\migasfree-client\migasfree.conf`).
 
-> **TIP:** It is possible to override the configuration file path at any time by defining the `MIGASFREE_CONF` environment variable prior to invoking client commands.
+> **TIP:** You can override the configuration file path at any time by setting the `MIGASFREE_CONF` environment variable before invoking client commands.
 
 #### Directives in the [client] Section
 
 The primary `[client]` section contains the following operational directives:
 
-| Parameter              | Technical Description                                                                                                                                                                                                         |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Server`               | Address of the migasfree server. Supports simple format (`migasfree.example.com`, where HTTPS is assumed), full URL (`https://migasfree.example.com:8443`), or HTTP for development.  *(Default: `https://localhost`)*. |
-| `Project`              | Name of the deployment project. If unspecified, the client auto-detects the base OS distribution and version (e.g., `Debian-12` or `Ubuntu-24.04`).  *(Autodetected)*.                                                        |
-| `Auto_Update_Packages` | When enabled (`True`), the client automatically updates packages during the regular synchronization process (`migasfree sync`).  *(Default: `True`)*.                                                                   |
-| `Manage_Devices`       | Enables automatic management and configuration of peripheral devices and printers on the computer.  *(Default: `True`)*.                                                                                                |
-| `Upload_Hardware`      | Enables physical collection and upload of hardware inventory to the server.  *(Default: `True`)*.                                                                                                                       |
-| `Computer_Name`        | Overrides the computer’s logical name in the migasfree database, regardless of the network hostname returned by `platform.node()`.  *(Default: OS Hostname)*.                                                                 |
-| `Debug`                | Enables detailed execution logging and trace outputs in log files.  *(Default: `False`)*.                                                                                                                               |
-| `Proxy`                | Address and port of the corporate HTTP proxy server (e.g., `192.168.1.100:8080`).  *(Default: none)*.                                                                                                                         |
-| `Package_Proxy_Cache`  | Address and port of the local or branch package caching server (e.g., `192.168.1.101:3142` with *apt-cacher-ng*).  *(Default: none)*.                                                                                         |
+| Parameter              | Technical Description                                                                                                                                                                                                            |
+|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Server`               | Address of the migasfree server. Accepts a simple format (`migasfree.example.com`, where HTTPS is assumed), a full URL (`https://migasfree.example.com:8443`), or HTTP for development.  *(Default: `https://localhost`)*. |
+| `Project`              | Name of the deployment project. If unspecified, the client auto-detects the base OS distribution and version (e.g., `Debian-12` or `Ubuntu-24.04`).  *(Autodetected)*.                                                           |
+| `Auto_Update_Packages` | When enabled (`True`), the client automatically updates packages during the regular synchronization process (`migasfree sync`).  *(Default: `True`)*.                                                                      |
+| `Manage_Devices`       | Enables automatic management and configuration of peripheral devices and printers on the computer.  *(Default: `True`)*.                                                                                                   |
+| `Upload_Hardware`      | Enables collecting and sending the hardware inventory to the server.  *(Default: `True`)*.                                                                                                                                 |
+| `Computer_Name`        | Overrides the computer’s logical name in the migasfree database, regardless of the network hostname returned by `platform.node()`.  *(Default: OS Hostname)*.                                                                    |
+| `Debug`                | Enables detailed execution logging and trace outputs in log files.  *(Default: `False`)*.                                                                                                                                  |
+| `Proxy`                | Address and port of the corporate HTTP proxy server (e.g., `192.168.1.100:8080`).  *(Default: none)*.                                                                                                                            |
+| `Package_Proxy_Cache`  | Address and port of the local or branch package caching server (e.g., `192.168.1.101:3142` with *apt-cacher-ng*).  *(Default: none)*.                                                                                            |
 
 #### Directives in the [packager] Section
 
@@ -6380,12 +6589,14 @@ Store = default
 
 ##### Precedence Order
 
-When a parameter is defined across multiple sources, the client applies the following resolution order (highest to lowest priority):
+When a parameter is defined in multiple sources, the client applies this resolution order (from highest to lowest priority):
 
 1. **Environment variables** (highest priority, override any other value).
 2. **Command-line arguments** (parameters passed directly to the CLI).
 3. **Configuration file** (directives read from `migasfree.conf`).
 4. **Internal default values** (fallback mechanism in the absence of configuration).
+
+> **NOTE:** Unlike other CLI utilities where command-line arguments take precedence over the environment, in `migasfree-client` environment variables win out to simplify injection in containers and automated *pipelines*; it is worth verifying this behavior in each deployment whenever both mechanisms are combined.
 
 ```bash
 # Ejemplo: Sincronización puntual contra un servidor de pruebas en modo debug
@@ -6410,7 +6621,19 @@ The client keeps its working directories and logs organized by platform:
 
 #### Scheduled Execution with systemd
 
-On servers or headless machines (where `migasfree-play` does not run), you can automate synchronization without a GUI by configuring a systemd service and timer:
+On servers or headless machines (where `migasfree-play` does not run), you can automate synchronization by configuring a systemd service and timer:
+
+```ini
+# /etc/systemd/system/migasfree-sync.service
+[Unit]
+Description=Sincronización desatendida de migasfree
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/migasfree sync
+```
 
 ```ini
 # /etc/systemd/system/migasfree-sync.timer
@@ -6425,6 +6648,13 @@ Persistent=true
 
 [Install]
 WantedBy=timers.target
+```
+
+Enable the timer with:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now migasfree-sync.timer
 ```
 
 Do not skip `RandomizedDelaySec`: it spreads requests across a random window (for example, 10 or 15 minutes) so thousands of machines booting at the same hour do not slam your production servers all at once.
@@ -6488,7 +6718,7 @@ migasfree-play requires no complex manual configuration: it automatically discov
 
 ### migasfree-agent (Client Settings)
 
-`migasfree-agent` is the background service responsible for establishing secure TCP tunnels over WebSocket with the relay server, allowing remote assistance to computers behind firewalls or NAT without opening ports or needing a public IP.
+`migasfree-agent` is the resident service responsible for establishing secure TCP tunnels over WebSocket with the relay server, enabling remote assistance to computers behind firewalls or NAT without opening ports or requiring a public IP.
 
 #### Zero Configuration and mTLS Reuse
 
@@ -6501,16 +6731,16 @@ To spare you per-machine maintenance, `migasfree-agent` **has no configuration f
 
 With both server and endpoint finely tuned, you now hold the complete parameter reference to operate migasfree at any scale with confidence.
 
-You can keep exploring practical use cases in the Cookbook, automate workflows with the REST API and AI Integration, check the CLI Reference, or review definitions in the Glossary.
+You can keep exploring practical use cases in the Cookbook, automate workflows with the REST API and AI Integration, check the CLI Reference, the PMS Reference, and Repositories and links, or review definitions in the Glossary.
 
 ## Cookbook
 
 > What we have to learn to do, we learn by doing.
 > — Aristotle
 
-This annex brings together a catalog of practical recipes to guide you through solving real-world scenarios, showing how to combine the various migasfree building blocks.
+This annex gathers a set of practical recipes to guide you through real-world scenarios and show you how to combine migasfree’s building blocks.
 
-Although not an exhaustive catalog, these recipes provide the necessary mental and practical framework to approach systems management. To tackle them successfully, keep two key principles in mind:
+While not meant to be exhaustive, it provides the mental and practical framework you need to manage the system. To get the most out of it, keep two key principles in mind:
 
 - **Keep projects to a minimum**: Even though each recipe mentions a specific project, in real environments it is best to limit the number of projects to one per base distribution (such as Ubuntu 24.04 or Windows 11). Diversification by site, classroom, or department should be handled dynamically through **Attributes** and **Formulas**.
 - **Follow a three-phase methodology**:
@@ -6518,7 +6748,7 @@ Although not an exhaustive catalog, these recipes provide the necessary mental a
   2. **Packaging**: Automate the solution by packaging it (as software or a formula) in the migasfree repository.
   3. **Deployment**: Design the server-side strategy by defining the targets (attributes and formulas) and execution schedule.
 
-A final note: researching and packaging software takes time. Artificial Intelligence is an excellent ally to speed up both phases; take advantage of it without hesitation, while always ensuring full understanding and control over what you execute.
+One final note: researching and packaging software takes time. Artificial Intelligence is an excellent ally for speeding up both phases; take full advantage of it, but always understand and stay in control of what you run.
 
 ### Firefox ESR
 
@@ -6527,7 +6757,7 @@ A final note: researching and packaging software takes time. Artificial Intellig
   > **TIP:** You can copy and paste this objective directly into an AI agent: it will generate the appropriate `policies.json` file instantly. If anything fails or your Firefox version differs, describe the issue in the *prompt* and the AI will quickly adjust the structure.
 
 - **Implementation with migasfree**:
-  1. **Generating the policy file**: We create the browser’s `policies.json` file:
+  1. **Policy file generation**: Create the browser’s `policies.json` file:
 
      ```json
      {
@@ -6556,7 +6786,7 @@ A final note: researching and packaging software takes time. Artificial Intellig
      ```
 
   2. **Packaging**: Create the `acme-firefox-policy_1.0_all.deb` package including this file so it gets installed at `/usr/lib/firefox-esr/distribution/policies.json`. Rely on what you learned in Chapter 7, where we created the `acme-test-files` package (or ask an AI agent to use `acme-test-files` as a base to generate it for you, but always make sure to understand its inner workings).
-  3. **Release and deployment**: Upload the package to the server (`migasfree upload`) and assign it to the base deployment for all computers (`SET-All Systems`). On the next synchronization, all browsers will apply the policy in a unified and immutable manner.
+  3. **Release and deployment**: Upload the package to the server (`migasfree upload`) and assign it to the base deployment for all computers (`SET-All Systems`). On the next synchronization, every browser will apply the policy with no exceptions.
 
   > **NOTE:** Keeping your package sources in Git (GitLab, GitHub, or similar) pays off from day one: you always know who changed what and when, you can undo a mistake in seconds, and it makes teamwork effortless. Later on, it will also let you automate building and uploading the package to several migasfree projects every time you release a new version.
 
@@ -6588,7 +6818,7 @@ Common production configurations for external sources:
 
 ### Zero-Day
 
-- **Objective**: Following the publication of a critical vulnerability with an active exploit (*Zero-Day*) in OpenSSH ([RegreSSHion](https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt) - CVE-2024-6387, affecting versions **8.5p1 to 9.7p1**), automatically detect vulnerable computers and apply the urgent mitigation (`LoginGraceTime 0` in `sshd_config`).
+- **Objective**: Following the publication of a critical vulnerability with an active exploit (*Zero-Day*) in OpenSSH ([RegreSSHion](https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt), CVE-2024-6387, affecting versions **8.5p1 to 9.7p1**), automatically detect vulnerable computers and apply the urgent mitigation (`LoginGraceTime 0` in `sshd_config`).
 
 - **Implementation with migasfree**:
   1. **Packaging the mitigation**: As a temporary workaround while the distribution releases the patched version, we create the package `acme-cve-2024-6387_1.0_all.deb`. It simply includes the file `/etc/ssh/sshd_config.d/00-cve-2024-6387.conf` in the package. Its contents will be:
@@ -6625,7 +6855,7 @@ Common production configurations for external sources:
      - **Available packages**: `acme-cve-2024-6387_1.0_all.deb` (to release the package).
      - **Packages to install**: `acme-cve-2024-6387` (to enforce its installation).
   4. **Synchronization**: We trigger the synchronization command from the web management console to the entire fleet. Only vulnerable workstations will apply the vaccine and restart `sshd` in real time.
-  5. **Disabling**: Once the base distribution publishes the new package with the vulnerability fixed, the **Deployment** and **Formula** can be disabled to prevent unnecessary resource usage on both clients and server.
+  5. **Disable**: Once the base distribution publishes the package with the bug fixed, disable the **Deployment** and the **Formula** to save unnecessary work on both clients and server.
 
   > **NOTE:** By combining version detection formulas with the attribute assignment engine, you avoid modifying immune machines while maintaining precise control and traceability.
 
@@ -6633,7 +6863,7 @@ Common production configurations for external sources:
 
 - **Objective**: Obtain accurate fleet information by identifying which computers have solid-state drives (SSD) and which still retain rotational mechanical drives (HDD) to plan hardware renewal campaigns.
 - **Implementation with migasfree**:
-  1. **Inspection formula**: In **Configuration > Formulas**, we create a **List Class** formula named `Store` with prefix `STR` that inspects the computer’s disks and returns detected components separated by commas:
+  1. **Inspection formula**: In **Configuration > Formulas**, we create a **List Class** formula named `Store` with prefix `STR` that inspects the disks and returns the components separated by commas:
 
      ```python
      import glob
@@ -6657,7 +6887,7 @@ Common production configurations for external sources:
 
   2. **Automatic inventory**: On the next synchronization, migasfree will automatically assign the corresponding attributes to the computer (e.g., if a machine has an SSD for the system and a secondary HDD for data, it will receive both attributes simultaneously).
   3. **List export**: Getting the exact list of computers still running mechanical drives is as simple as navigating to **Data > Attributes**, editing the `STR-HDD` attribute, opening its **Related Computers**, and exporting the result to a CSV file to work with it in a spreadsheet.
-  4. **Completion and cleanup**: Once the SSD replacement campaign is completed, the **Formula** can be disabled on the server to prevent unnecessary resource consumption during client synchronizations.
+  4. **Completion and cleanup**: Once the SSD upgrade is complete, turn off the **Formula** on the server so clients stop evaluating it on every synchronization.
 
   > **NOTE:** By configuring the formula as **List Class**, the migasfree backend splits the comma-separated string returned by the script and increments/assigns each attribute independently. This allows recording hybrid configurations (SSD + HDD) cleanly and declaratively, facilitating quick list exports for decision making.
   > **TIP:** **Alternative with Artificial Intelligence and MCP**: Since the hardware inventory already resides in the migasfree database, a quick alternative is to ask an AI agent equipped with the migasfree MCP server directly. The assistant will generate and execute the appropriate SQL query in real time, returning the list to you without needing to create formulas.
@@ -6670,7 +6900,6 @@ Common production configurations for external sources:
 
      ```python
      import glob
-     import os
      import subprocess
 
      # Comprobación S.M.A.R.T. en todos los discos físicos SATA/SAS/NVMe
@@ -6682,13 +6911,17 @@ Common production configurations for external sources:
                  capture_output=True,
                  text=True
              )
-             output = res.stdout + res.stderr
-             if 'FAILED!' in output or 'CRITICAL' in output:
+             output = (res.stdout + res.stderr).upper()
+             if res.returncode != 0 or 'FAILED!' in output:
                  print(
                      f"ALERTA CRÍTICA: El disco {dev} reporta fallos S.M.A.R.T. inminentes. "
                      "Acción: Programar sustitución física de la unidad de inmediato."
                  )
          except FileNotFoundError:
+             print(
+                 "AVISO: smartmontools no está instalado; inclúyelo en un despliegue base "
+                 "para habilitar la auditoría S.M.A.R.T."
+             )
              break
      ```
 
@@ -6698,12 +6931,13 @@ Common production configurations for external sources:
      - If an anomaly is detected, the script’s printed output is transmitted to the server, where it is logged under **Data > Faults** and increments the web console alert counter in real time.
 
   > **NOTE:** Unlike formulas (which classify computers by assigning them attributes), **Fault definitions** are designed to notify anomalies proactively. If the test passes, they generate no noise; if it fails, they immediately alert technicians indicating the root cause and suggested corrective action.
+  > **TIP:** **Windows equivalence**: to audit storage health on Windows workstations (filtering by `PLT-Windows`), replace `smartctl` with WMI/PowerShell queries such as `Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus` and raise an alert whenever `HealthStatus` is anything other than `Healthy`.
 
 ### CPU Power Classification
 
 - **Goal**: Measure each computer’s real CPU power in a fraction of a second (using all its cores) and automatically classify it into four tiers (obsolete, low, medium, or high). That way you can spot which machines urgently need replacing and assign lightweight desktops (such as XFCE or LXDE) only to hardware with tighter specs.
 - **Implementation with migasfree**:
-  1. **Formula Script**: In **Configuration > Formulas**, create a new formula named `CPU Power (Tier)`. Assign the attribute prefix `CPU` and select the Python type or interpreter. In the code field, enter the following script:
+  1. **Formula script**: In **Configuration > Formulas**, we create a new formula named `CPU Power (Tier)`. We assign the attribute prefix `CPU` and select the Python interpreter. In the code field, we enter the following script:
 
      ```python
      import multiprocessing
@@ -6743,11 +6977,12 @@ Common production configurations for external sources:
          else:
              return 'HIGH'
 
-     tier = calculate_cpu_tier()
-     print(tier)
+     if __name__ == "__main__":
+         tier = calculate_cpu_tier()
+         print(tier)
      ```
 
-  2. **Evaluation and Result**: During the next synchronization, each client will measure the aggregate power of all its cores in an imperceptible fraction of a second and return the resulting value. migasfree will transparently assign one of the following mutually exclusive attributes:
+  2. **Evaluation and result**: On the next synchronization, each client will measure the aggregate power of all its cores in an imperceptible fraction of a second and return the resulting value. Migasfree will then assign one of these mutually exclusive attributes:
      - `CPU-OBSOLETE`: Workstations with very old processors or insufficient performance, prioritized for replacement in hardware renewal plans (easy to spot on TDA maps).
      - `CPU-LOW`: Entry-level tier (light office work, kiosks, or thin clients with lightweight desktops such as LXDE or XFCE).
      - `CPU-MEDIUM`: Standard corporate tier capable of running modern desktop environments and productivity suites smoothly.
@@ -6798,7 +7033,10 @@ Common production configurations for external sources:
        image: registry.acme.com:5000/azlinux22:dev
        stage: upload
        script:
-         - MIGASFREE_PACKAGER_PROJECT=AZL-22 migasfree upload -f *.deb
+         - |
+           for pkg in ./*.deb; do
+             MIGASFREE_PACKAGER_PROJECT=AZL-22 migasfree upload -f "$pkg"
+           done
        needs:
          - build-job-azlinux22
        rules:
@@ -6812,7 +7050,10 @@ Common production configurations for external sources:
        image: registry.acme.com:5000/azlinux24:dev
        stage: upload
        script:
-         - MIGASFREE_PACKAGER_PROJECT=AZL-24 migasfree upload -f *.deb
+         - |
+           for pkg in ./*.deb; do
+             MIGASFREE_PACKAGER_PROJECT=AZL-24 migasfree upload -f "$pkg"
+           done
        needs:
          - build-job-azlinux24
        rules:
@@ -6837,6 +7078,7 @@ Common production configurations for external sources:
      ```
 
   > **NOTE:** Configure `MIGASFREE_CLIENT_SERVER`, `MIGASFREE_PACKAGER_USER`, and `MIGASFREE_PACKAGER_PASSWORD` as protected and masked variables under **Settings > CI/CD > Variables** in GitLab (and remember to update the corporate CA in the image if your server uses custom certificates).
+  > **TIP:** **Equivalence in RPM (Fedora/RHEL/SUSE) and Windows (WPT) fleets**: the same CI/CD workflow works without changing the upload stage. On RPM distributions, replace `debuild` with `rpmbuild -bb my-package.spec` and upload `~/rpmbuild/RPMS/*/*.rpm` with `migasfree upload -f`; on Windows, package with `wpt build .\my-package\` (Chapter 17) and upload the resulting `.tar.gz` archive to the Windows project’s store.
 
 ## REST API
 
@@ -6845,7 +7087,7 @@ Common production configurations for external sources:
 
 The REST API exposed by the `core` service constitutes migasfree’s most powerful programmatic interface. Through it, you can query inventory status, manage deployment policies, assign attributes, and automate any integration with third-party corporate systems (such as ticketing tools, CMDBs, or monitoring systems).
 
-This annex describes authentication mechanisms, the structure of requests and responses, and complete practical examples in Bash (using `curl` and `jq`) and Python.
+In this annex you will find the authentication mechanisms, the structure of requests and responses, and practical examples in Bash (with `curl` and `jq`) and Python.
 
 ### Token-Based Authentication
 
@@ -6893,7 +7135,7 @@ The migasfree server incorporates an interactive documentation interface based o
 
 > `https://<FQDN>/docs/` (or access it from `https://<FQDN>/status` and click on **core**).
 
-This interactive interface is an indispensable tool for development and programming integrations. Through it, developers can:
+This interactive interface is indispensable when building integrations. With it you can:
 
 - **Perform live tests**: Execute real HTTP requests directly against the server from the browser to understand the JSON response structure.
 - **Inspect data schemas**: Learn field data types, mandatory fields, and expected formats.
@@ -6911,7 +7153,7 @@ If you integrate AI assistants during development, see MCP Annex to connect them
   https://<FQDN>/api/v1/token/computers/?limit=50&offset=100
   ```
 
-- **Search and filtering**: Most endpoints support text searches via the `search` parameter (e.g., `?search=laptop-ventas`) and direct field filters (e.g., `?project=ACME-1` or `?status=assigned`).
+- **Search and filtering**: Most endpoints support text searches with the `search` parameter (for example, `?search=laptop-sales`) and direct filtering by fields (for example, `?project=<id>` or `?status=assigned`; check `/docs/` to verify the exact filtering parameters by identifier or name).
 
 ### Main Resources
 
@@ -6977,22 +7219,22 @@ while url:
     computers.extend(data.get("results", []))
     url = data.get("next")
 
-print(f"Total computers retrieved: {len(computers)}")
+print(f"Total de ordenadores recuperados: {len(computers)}")
 for pc in computers:
-    print(f"- ID: {pc.get('id')} | Name: {pc.get('name')} | Status: {pc.get('status')}")
+    print(f"- ID: {pc.get('id')} | Nombre: {pc.get('name')} | Estado: {pc.get('status')}")
 ```
 
 You will get output similar to this:
 
 ```text
-Total computers retrieved: 2
-- ID: 1 | Name: debian13 | Status: assigned
-- ID: 2 | Name: mci-builder | Status: assigned
+Total de ordenadores recuperados: 2
+- ID: 1 | Nombre: debian13 | Estado: assigned
+- ID: 2 | Nombre: mci-builder | Estado: assigned
 ```
 
 #### Example 3: JWT Authentication and Modifying a Computer (PATCH)
 
-When you prefer short-lived temporary tokens (JWT) and need to modify a resource—for example, changing a broken computer’s status to *In repair* or assigning tags to it—you can combine `POST /token-auth-jwt/` with `PATCH`:
+When you prefer temporary tokens (JWT) and need to modify a resource—for example, changing a broken computer’s status to *In repair* or assigning tags to it—you can combine `POST /token-auth-jwt/` with `PATCH`:
 
 ```bash
 #!/usr/bin/env bash
@@ -7001,11 +7243,15 @@ set -euo pipefail
 FQDN="migasfree.acme.com"
 CA_CERT="/usr/local/share/ca-certificates/ca-${FQDN}.crt"
 CID="42"
+USER="${MIGASFREE_USER:?Define MIGASFREE_USER}"
+PASS="${MIGASFREE_PASS:?Define MIGASFREE_PASS}"
 
-# 1. Obtener un token JWT de corta duración
+# 1. Obtener un token JWT de corta duración (payload construido de forma segura con jq)
+PAYLOAD=$(jq -n --arg u "${USER}" --arg p "${PASS}" \
+  '{username: $u, password: $p}')
 JWT=$(curl -s --cacert "${CA_CERT}" -X POST \
   -H "Content-Type: application/json" \
-  -d "{\"username\": \"${MIGASFREE_USER}\", \"password\": \"${MIGASFREE_PASS}\"}" \
+  -d "${PAYLOAD}" \
   "https://${FQDN}/token-auth-jwt/" | jq -r '.access // .token')
 
 # 2. Actualizar el estado del equipo y asignarle etiquetas (IDs de atributo)
@@ -7016,7 +7262,7 @@ curl -s --cacert "${CA_CERT}" -X PATCH \
   "https://${FQDN}/api/v1/token/computers/${CID}/" | jq '{id, name, status, tags}'
 ```
 
-If you want to run ad-hoc natural-language queries without writing code, check out the AI Integration annex. To fine-tune network security or registration policies on the server, see Server Settings.
+If you want to run ad-hoc queries in natural language without writing code, check out the AI Integration annex. To fine-tune network security or registration policies on the server, see Server Settings.
 
 ## AI Integration
 
@@ -7034,7 +7280,7 @@ The MCP server exposes three fundamental protocol primitives: **tools**, **resou
 Tools allow the AI agent to perform dynamic queries against the infrastructure:
 
 - **db_query**: Executes arbitrary SQL `SELECT` queries directly against the migasfree PostgreSQL database. The server strictly validates that the statement is read-only and enforces the restrictions of the `mcp_ro` role.
-- **read_doc**: Compatibility tool for clients that do not support direct reading of MCP resources. Allows querying or listing server technical documents (such as database schemas, architecture, or API specifications).
+- **read_doc**: Compatibility tool for clients that do not support direct reading of MCP resources. It lets you query or list the server’s technical documents (such as the database schema, architecture, or API specifications).
 
 #### Resources
 
@@ -7044,7 +7290,7 @@ Resources provide live documentation and continuous technical context to languag
 - **db_schema.md**: Complete relational structure of the database (tables, columns, data types, and foreign keys).
 - **migasfree-user-manual.md**: Official user manual converted to Markdown.
 - **migasfree_architecture.md**: Technical description of service architecture and data flow.
-- **github_repositories.md**: Catalog of all official repositories in the migasfree ecosystem.
+- **github_repositories.md**: Catalog of all official repositories in the migasfree ecosystem (see also Repositories and links).
 - **api_core.md** and **api_manager.md**: OpenAPI specifications for server REST interfaces.
 - **faq.md**: Troubleshooting guide and frequently asked questions about the platform.
 
@@ -7052,7 +7298,7 @@ Resources provide live documentation and continuous technical context to languag
 
 The server includes predefined templates that guide the assistant through common management tasks:
 
-- **analyze_fleet**: Performs a comprehensive fleet analysis (distribution by status, assigned projects, recent activity, and unsynchronized computers).
+- **analyze_fleet**: Performs an in-depth analysis of the computer fleet (distribution by status, assigned projects, recent activity, and computers that have not synchronized).
 - **find_sync_errors**: Diagnoses errors and disruptions in workstation synchronizations.
 - **query_builder**: Assists in crafting accurate SQL queries from natural language questions.
 
@@ -7062,8 +7308,8 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
 
 1. **Enable network access in migasfree**: For security reasons, MCP server access is restricted to local connections (`127.0.0.1`) by default. To authorize connections from the machine running your MCP client, edit `stack.conf` and define the allowed IP address or CIDR range:
 
-   ```python
-   NETWORK_MCP = '192.168.1.50'  # O un rango CIDR como '192.168.1.0/24'
+   ```ini
+   NETWORK_MCP='192.168.1.50'  # O un rango CIDR como '192.168.1.0/24'
    ```
 
    Apply the changes to the cluster with:
@@ -7072,7 +7318,7 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
    migasfree-swarm deploy
    ```
 
-2. **Install the CA certificate (if using custom certificates)**: If the server uses a private CA rather than a public Let’s Encrypt certificate, install the CA on the host machine running your MCP client:
+2. **Install the CA certificate (if you use custom certificates)**: If your server uses its own certificate authority instead of Let’s Encrypt, install it on the machine where your MCP client runs:
 
    ```bash
    sudo wget --no-check-certificate -O /usr/local/share/ca-certificates/ca-<FQDN>.crt https://<FQDN>/pool/install/ca-<FQDN>.crt
@@ -7093,7 +7339,8 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
    {
      "mcpServers": {
        "migasfree": {
-         "url": "https://<FQDN>/mcp/sse"
+         "url": "https://<FQDN>/mcp/sse",
+         "disabled": false
        }
      }
    }
@@ -7103,7 +7350,7 @@ Because MCP is an open standard built on **SSE** (*Server-Sent Events*) transpor
 
    - **Antigravity**: add the entry above to `~/.gemini/config/mcp_config.json` (user-wide) or to `.agents/mcp_config.json` (project-only) using the `url` key (in earlier versions it was called `serverUrl`). If your client version no longer supports SSE connections directly and throws a connection error, you can use a local adapter like `mcp-remote` to bridge the server and the assistant.
    - **Claude Desktop, Cursor, or VS Code**: declare the server in its JSON MCP configuration file (typically `claude_desktop_config.json` or `mcp.json`) specifying SSE transport and the endpoint URL.
-   - **Local and open-source clients** (such as Open WebUI, Continue, or MCP-compatible CLI clients): point to the same SSE endpoint backed by self-hosted models (for example, using Ollama or vLLM).
+   - **Local and \*open source\* clients** (such as Open WebUI, Continue, or MCP-compatible CLI clients): point them to the same SSE endpoint backed by self-hosted models (for example, with Ollama or vLLM).
 
 Once connected, the assistant will automatically have access to all server tools, resources, and prompt templates to query the fleet status in real time.
 
@@ -7119,13 +7366,21 @@ Connecting a language model to your production database unlocks tremendous diagn
 
 > **WARNING:** Having a read-only `mcp_ro` role does not anonymize data or prevent exfiltration to an external service. Review which tables and columns you expose before connecting a cloud model in GDPR-regulated environments.
 
+### Support self-sufficiency
+
+When a question about migasfree pops up (which table stores a piece of data, which API *endpoint* to use, or why a synchronization is failing), you used to have to post to the community or wait for the developers to reply. With `mcp-server`, you resolve most of those questions on the spot, right from your own assistant:
+
+- **Instant answers:** check the official manual, the FAQ, the database schema, and the API without having to rely on anyone else.
+- **Diagnostics with real data:** instead of asking blindly what is happening in your fleet, you cross-reference inventory, packages, and logged errors in plain language.
+- **Cleaner escalation:** you spare the developers repetitive queries and, if you uncover a real bug in the product, you pass it along with the context already clear.
+
 ### Use Cases and Natural Language Queries
 
-Once the MCP server is connected, the AI assistant acts as a genuine analyst and expert co-pilot over the migasfree infrastructure. You can ask direct natural language questions without needing knowledge of SQL syntax, REST API calls, or internal database table schemas.
+Once the MCP server is connected, the AI assistant acts as an analytical copilot over your migasfree infrastructure. You can ask it direct questions in natural language without knowing SQL syntax, REST API calls, or the internal table structure.
 
 The language model queries context resources (such as `db_schema.md` or technical documentation), formulates the necessary read-only queries, executes them using `db_query`, and synthesizes answers into reports, tables, or actionable explanations.
 
-Practical examples of what you can request span multiple operational domains:
+A few practical examples of what you can ask it:
 
 - **Hardware audit and inventory**:
   - Show a list of computers with less than 16 GB of RAM.
@@ -7216,36 +7471,35 @@ Throughout the book, migasfree command-line tools are repeatedly invoked. This a
 
 The `migasfree` client is the workstation convergence tool (see Chapter 16 (Client Environment)):
 
-| Command                                                     | Description                                                                                     |
-|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| `migasfree --help`                                          | Displays general help and available subcommands.                                                |
-| `migasfree sync`                                            | Executes standard synchronization with the server (convergence cycle).                          |
-| `migasfree --debug sync`                                    | Synchronizes while printing detailed traces on screen to diagnose issues.                       |
-| `migasfree sync --force-upgrade`                            | Forces package upgrades ignoring the `Auto_Update_Packages` setting.                            |
-| `migasfree sync --hardware`                                 | Selectively synchronizes the hardware inventory subsystem.                                      |
-| `migasfree sync --devices`                                  | Selectively synchronizes the device subsystem.                                                  |
-| `migasfree info` / `migasfree info -j`                      | Queries computer info registered on the server (in JSON with `-j`).                             |
-| `migasfree attributes`                                      | Queries assigned attributes and computer CID identifier (`-j` or `--cid`).                      |
-| `migasfree traits` / `migasfree traits <PREFIX>`            | Displays the characteristics (*traits*) consolidated by the server for the computer.            |
-| `migasfree tags --get` / `--set <tag>`                      | Queries or assigns tags to the computer from the command line.                                  |
-| `migasfree label`                                           | Displays the computer ID label on screen (helpdesk support).                                    |
-| `migasfree search <pattern>`                                | Searches available packages in assigned stores.                                                 |
-| `migasfree install <package>` / `migasfree purge <package>` | Installs or uninstalls packages abstracting away the local PMS. |
-| `migasfree conf`                                            | Queries or modifies local configuration (`/etc/migasfree.conf`) with `--json`.                  |
-| `migasfree import-mtls <file>`                              | Manually imports packaged mTLS certificates.                                                    |
-| `migasfree upload -f <package> -j <project> -s <store>`     | Uploads a package to the server store from a packaging workstation.                             |
+| Command                                                     | Description                                                                                  |
+|-------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| `migasfree --help`                                          | Displays general help and available subcommands.                                             |
+| `migasfree sync`                                            | Executes standard synchronization with the server (convergence cycle).                       |
+| `migasfree --debug sync`                                    | Synchronizes while printing detailed traces on screen to diagnose issues.                    |
+| `migasfree sync --force-upgrade`                            | Forces package upgrades ignoring the `Auto_Update_Packages` setting.                         |
+| `migasfree sync --hardware`                                 | Synchronizes only the hardware inventory.                                                    |
+| `migasfree sync --devices`                                  | Synchronizes only devices and printers.                                                      |
+| `migasfree info` / `migasfree info -j`                      | Queries computer info registered on the server (in JSON with `-j`).                          |
+| `migasfree attributes`                                      | Queries assigned attributes and computer CID identifier (`-j` or `--cid`).                   |
+| `migasfree traits` / `migasfree traits <PREFIX>`            | Displays the characteristics (*traits*) consolidated by the server for the computer.         |
+| `migasfree tags --get` / `--set <tag>`                      | Queries or assigns tags to the computer from the command line.                               |
+| `migasfree label`                                           | Displays the computer ID label on screen (helpdesk support).                                 |
+| `migasfree search <pattern>`                                | Searches available packages in assigned stores.                                              |
+| `migasfree install <package>` / `migasfree purge <package>` | Installs or uninstalls packages regardless of the local PMS. |
+| `migasfree conf`                                            | Queries or modifies local configuration (`/etc/migasfree.conf`) with `--json`.               |
+| `migasfree import-mtls <file>`                              | Manually imports packaged mTLS certificates.                                                 |
 
 ### wpt (Windows Package Tool)
 
-On Microsoft Windows workstations, `wpt` acts as the native package manager integrated with migasfree (see Chapter 17 (Windows Environment)):
+On Microsoft Windows workstations, `wpt` acts as the package manager integrated with migasfree (see Chapter 17 (Windows Environment)). The most common quick-operation commands are:
 
-| Command                                          | Description                                                                      |
-|--------------------------------------------------|----------------------------------------------------------------------------------|
-| `wpt update`                                     | Downloads and verifies the signed indexes of the configured repositories.        |
-| `wpt search <pattern>`                           | Searches available packages in the WPT repository catalog.                       |
-| `wpt install <package>` / `wpt remove <package>` | Installs (isolating dependencies in its `venv`) or uninstalls a WPT package.     |
-| `wpt upgrade`                                    | Upgrades installed packages to the latest version available in the repositories. |
-| `wpt list` / `wpt info <package>`                | Lists installed packages or displays detailed metadata for a package.            |
+| Command                  | Description                                                                         |
+|--------------------------|-------------------------------------------------------------------------------------|
+| `wpt update`             | Downloads and verifies the signed indexes of the configured repositories.           |
+| `wpt install <package>`  | Installs a WPT package, isolating its dependencies in its own `venv`.               |
+| `wpt build .\<package>\` | Packages a local recipe (`pms/metadata.json` and scripts) into a `.tar.gz` archive. |
+
+For the rest of the WPT subcommands (`upgrade`, `remove`, `search`, `info`, `list`) and the full comparison with APT, DNF, ZYpper, Pacman, and APK, see PMS Reference.
 
 ### migasfree-swarm (CLI Reference)
 
@@ -7261,7 +7515,7 @@ On Microsoft Windows workstations, `wpt` acts as the native package manager inte
 | `migasfree-swarm url-admin-certificate`            | Generates a one-time URL to issue the administration certificate.                 |
 | `migasfree-swarm join-worker` / `leave`            | Adds a worker node to the cluster or leaves the current node.                     |
 | `migasfree-swarm backup` / `restore`               | Performs or restores PostgreSQL and Redis dumps.                                  |
-| `migasfree-swarm prune`                            | Removes dangling images from the node.                                            |
+| `migasfree-swarm prune`                            | Removes orphaned (*dangling*) images from the node.                               |
 | `migasfree-swarm info`                             | Displays cluster and stack information.                                           |
 
 ### Packaging and Publishing Packages
@@ -7269,7 +7523,7 @@ On Microsoft Windows workstations, `wpt` acts as the native package manager inte
 Uploading packages to the server is done from an authorized packaging workstation via `migasfree upload` (or its binary `migasfree-upload`), specifying the file, project, and target store (see Chapter 7 (Packaging)):
 
 ```bash
-migasfree upload -f mi-paquete_1.0_all.deb -j Proyecto-Base -s almacén
+migasfree upload -f mi-paquete_1.0_all.deb -j Proyecto-Base -s almacen
 ```
 
 ### Quick Diagnostics in Swarm and Pgpool-II (PCP)
@@ -7289,7 +7543,7 @@ Essential commands on the *Manager* node to inspect services, logs, and producti
 - **migasfree-agent**: resident service that opens mTLS-based reverse WebSocket tunnels for remote access (SSH, VNC, RDP). It has no direct commands; its remote execution is restricted by design to the `migasfree` binary (see Client Settings).
 - **migasfree-play**: graphical self-service application (Electron, Vue, and Quasar) configured via environment variables; it is not administered from the command line (see Chapter 16 (Client Environment)).
 
-To look up each configuration directive behind these commands, check Server Settings and Client Settings, or review any technical concept in the Glossary.
+To review the directives behind these commands, head to Server Settings and Client Settings, check the native commands for each package manager in PMS Reference, explore the source code in Repositories and links, or look up any concept in the Glossary.
 
 ## PMS Reference
 
@@ -7297,6 +7551,21 @@ To look up each configuration directive behind these commands, check Server Sett
 > — Confucius
 
 This annex brings together the essential commands of the different Package Management Systems supported by migasfree. They are grouped by family, distinguishing between the **frontend** (dependency resolution against repositories) and the **backend** (direct file manipulation and local database operations). To understand the theory behind both layers and their role in the change cycle, see Chapter 2 and the hands-on lab in Chapter 7.
+
+### Mapping to server `pms-*` services
+
+In the `migasfree-swarm` cluster, the `PMS_ENABLED` directive in `stack.conf` (Server Settings) controls which repository-generator microservices remain active. Note that **DNF/YUM and ZYpper share the `pms-yum` service** because they use the same RPM metadata format (`repomd`):
+
+#### Mapping between package managers and server services
+
+| Family / PMS        | Swarm service   | Extension      | Common distributions                        |
+|---------------------|-----------------|----------------|---------------------------------------------|
+| **APT / dpkg**      | `pms-apt`       | `.deb`         | Debian, Ubuntu, Linux Mint, and derivatives |
+| **DNF / YUM / RPM** | `pms-yum`       | `.rpm`         | Fedora, RHEL, Rocky Linux, AlmaLinux        |
+| **ZYpper / RPM**    | `pms-yum`       | `.rpm`         | openSUSE, SLES                              |
+| **Pacman**          | `pms-pacman`    | `.pkg.tar.zst` | Arch Linux, Manjaro, and derivatives        |
+| **APK**             | `pms-apk`       | `.apk`         | Alpine Linux (and lightweight MCS images)   |
+| **WPT**             | `pms-wpt`       | `.tar.gz`      | Microsoft Windows (10 / 11 / Server)        |
 
 ### APT and dpkg (Debian, Ubuntu, and derivatives)
 
@@ -7364,7 +7633,7 @@ sudo dpkg --configure -a
 
 ### DNF and RPM (Fedora, RHEL, Rocky Linux, and AlmaLinux)
 
-This is the family based on `.rpm` packages. `dnf` resolves dependencies against repositories and maintains a transactional history that is very useful for auditing and rollbacks, whereas `rpm` queries and operates directly on the local database.
+This is the family based on `.rpm` packages. `dnf` resolves dependencies across repositories and keeps a transactional history that is very useful for auditing and rollbacks, while `rpm` queries and operates directly on the local database.
 
 #### Frontend (`dnf`)
 
@@ -7471,7 +7740,7 @@ pacman -Si <paquete>
 # Instalar un paquete local compilado (.pkg.tar.zst)
 sudo pacman -U <archivo.pkg.tar.zst>
 
-# Consultar paquetes locales: todos, ficha, ficheros incluidos o dueño de una ruta
+# Consultar paquetes locales: todos, ficha, ficheros incluidos o propietario de una ruta
 pacman -Q
 pacman -Qi <paquete>
 pacman -Ql <paquete>
@@ -7498,7 +7767,7 @@ apk search <patrón>
 apk info <paquete>
 apk info -L <paquete>
 
-# Consultar qué paquete es dueño de un fichero y listar paquetes instalados
+# Consultar qué paquete es propietario de un fichero y listar paquetes instalados
 apk info --who-owns /ruta/al/fichero
 apk list --installed
 ```
@@ -7518,20 +7787,65 @@ wpt upgrade
 wpt install <paquete>
 wpt remove <paquete>
 
-# Buscar paquetes disponibles o listar los instalados
+# Buscar paquetes disponibles, consultar metadatos o listar los instalados
 wpt search <patrón>
+wpt info <paquete>
 wpt list
 
-# Empaquetar una receta local (wpt.yml + scripts) en formato WPT
+# Empaquetar una receta local (pms/metadata.json + scripts) en formato .tar.gz
 wpt build .\<paquete>\
 ```
+
+You can combine these commands with the suite’s own tools in the CLI Reference, fine-tune active services in Server Settings, explore the source code in Repositories and links, or review any concept in the Glossary.
+
+## Repositories and links
+
+> Talk is cheap. Show me the code.
+> — Linus Torvalds
+
+This annex gathers the official source code of the migasfree ecosystem and the project’s main channels in one place, so you can browse or clone each component whenever you need it.
+
+### Book and examples
+
+- [fun with migasfree](https://github.com/migasfree/fun-with-migasfree-v5/): source code of this book.
+- [fun with migasfree examples](https://github.com/migasfree/fun-with-migasfree-examples/): packages, recipes, and hands-on examples used throughout the book.
+
+### Server and deployment
+
+- [migasfree-swarm](https://github.com/migasfree/migasfree-swarm/): production-ready container orchestration framework. Defines Docker Swarm services, stacks, secrets, network topology, HAProxy configuration, and automated migration scripts for deploying migasfree v5 in high-availability environments.
+- [migasfree-backend](https://github.com/migasfree/migasfree-backend/): the core (*backend*) of migasfree v5. Provides the secure REST API responsible for client inventory ingestion, software repository building, deployment scheduling, and device management.
+- [migasfree-frontend](https://github.com/migasfree/migasfree-frontend/): main web administration console. Gives operators a modern, responsive interface to manage servers, monitor synchronizations, register peripherals, and audit deployments.
+- [project-templates](https://github.com/migasfree/project-templates/): official catalog of project templates for golden images (MGI). Lets you initialize complete operating system platforms (such as Debian or Ubuntu) with predefined deployments, stores, applications, and partitioning.
+
+### Client and remote support
+
+- [migasfree-client](https://github.com/migasfree/migasfree-client/tree/REST-API): standard client running on managed computers (the link points to the `REST-API` branch corresponding to the v5 series). Runs periodically (or on demand) to synchronize local system attributes, package selection, peripheral drivers, and security updates with the server.
+- [migasfree-agent](https://github.com/migasfree/migasfree-agent/): remote support agent installed on endpoints. Maintains secure, persistent WebSocket tunnels to the *relay* server, allowing authorized administrators to open remote sessions (SSH, VNC, RDP) without complex firewall rules.
+- [migasfree-connect](https://github.com/migasfree/migasfree-connect/): administrator’s local tool for launching remote tunnels. Connects to the migasfree manager to query active computers and open SSH, VNC, RDP sessions, or direct commands over mTLS tunnels (encrypted with certificates on both ends).
+- [migasfree-play](https://github.com/migasfree/migasfree-play/): desktop graphical interface for the client. Runs inside the end user’s session and lets them install catalog applications, manage printers, and inspect system update logs from a simple visual interface.
+
+### Cloning and Windows tools
+
+- [migasfree-clone-system](https://github.com/migasfree/migasfree-clone-system/): lightweight Alpine Linux–based utility (MCS) built for fast operating system image cloning and deployment. Includes a text interface (TUI) to download and clone golden images over the network or from USB in BIOS and UEFI environments.
+- [lshw-windows-emulator](https://github.com/migasfree/lshw-windows-emulator/): hardware inventory utility for Windows. Emulates the GNU/Linux `lshw` tool through the WMI (*Windows Management Instrumentation*) interface to send detailed hardware profiles to `migasfree-client`.
+- [windows-package-tool](https://github.com/migasfree/windows-package-tool/): package management system (PMS) built specifically for Windows. Provides a command-line manager similar to APT or DNF for verified application installation, upgrades, and removal.
+
+> **NOTE:** Some specialized components —such as the MCP server (`mcp-server`) or the topological data analysis service (`tda`)— live integrated within the ecosystem of the repositories listed above (mainly in `migasfree-swarm` and `migasfree-backend`), rather than maintaining a standalone repository.
+
+### Web and community
+
+- [Website](https://migasfree.org/): official portal of the migasfree project with documentation, news, and downloads.
+- [GitHub](https://github.com/migasfree/): official organization with all project repositories.
+- X (formerly Twitter): [@migasfree](https://x.com/migasfree), [@albertogacias](https://x.com/albertogacias).
+
+With the official repositories and channels at hand, you can close **Part V** by reviewing the book’s technical terminology in the Glossary.
 
 ## Glossary
 
 > The beginning of wisdom is to call things by their proper name.
 > — Chinese proverb
 
-This glossary brings together the essential technical terminology of migasfree and Software Configuration Management (SCM) used throughout the book, serving as a quick reference to unify concepts across administration, development, and operations.
+This glossary gathers the essential technical terminology for migasfree and Software Configuration Management (SCM) used throughout the book; it serves as a quick reference to align concepts across administration, development, and operations.
 
 Alert
 : Visual notice or notification log generated by the migasfree server for the administrator to give priority attention to a relevant event, technical fault, or operational drift on one or more fleet computers.
@@ -7561,7 +7875,7 @@ APT
 : Advanced Package Tool. Standard high-level package manager in Debian and Ubuntu-based GNU/Linux distributions that resolves dependencies and interacts with deb repositories.
 
 Apt-cacher-ng
-: Specialized HTTP software package caching proxy server deployed in remote branch offices to drastically reduce WAN bandwidth consumption.
+: Specialized HTTP software package caching proxy server deployed in remote branch offices to save WAN bandwidth.
 
 Attribute
 : Specific piece of data or tag (such as `NET-192.168.1.0/24` or `STR-SSD`) generated by a formula when inspecting a computer during synchronization. It is used to classify the fleet and decide which machines receive each deployment or printer.
@@ -7570,7 +7884,7 @@ Audit
 : Systematic inspection, traceability, and continuous evaluation procedure regarding software changes, hardware status, and configurations applied across the fleet.
 
 Auto-failover
-: Automatic failover mechanism in which a replica node takes over the primary role after a failure. In migasfree v5, it is intentionally disabled in Pgpool-II to avoid *split-brain* scenarios, promoting the primary in a controlled manner via `POSTGRES_PRIMARY_NODE`.
+: Automatic failover mechanism in which a replica node takes over the primary role after an outage. In migasfree v5 it is deliberately disabled in Pgpool-II to prevent *split-brain* scenarios, and the primary is promoted in a controlled way via `POSTGRES_PRIMARY_NODE`.
 
 AZLinux
 : Corporate GNU/Linux distribution of the Zaragoza City Council based on Debian/Ubuntu and entirely managed with migasfree to support municipal workstations.
@@ -7582,13 +7896,13 @@ Transactional Backup
 : Consistent backup that preserves the exact state of relational databases (PostgreSQL) and in-memory structures (Redis) at a given point in time.
 
 Bootstrap
-: Initialization and autonomous initial installation process whereby the base management tool (such as `windows-package-tool`) is deployed onto a clean system to enable it to download and configure the rest of the suite.
+: Autonomous startup and initial installation process through which the base management tool (such as `windows-package-tool`) is deployed on a clean system so it can download and configure the rest of the suite.
 
 Brownfield
 : An existing IT environment or production fleet (machines installed manually or via previous tools) that must be progressively onboarded to migasfree without wiping or disrupting legacy software and configurations, as opposed to a from-scratch (*greenfield*) deployment.
 
 Closed-Loop Control
-: Governance principle (*closed-loop governance*) according to which the actual state of client workstations is continuously and automatically inspected, reported, and remediated against the target state defined in server policies.
+: Governance principle (*closed-loop governance*) under which the actual state of client workstations is continuously and automatically inspected, reported, and corrected against the target state defined in the server’s policies.
 
 CA
 : Certificate Authority. Internal migasfree cryptographic entity responsible for issuing, signing, and revoking X.509 certificates for machines and services.
@@ -7603,7 +7917,7 @@ Tag Category
 : Taxonomic grouping used to classify and organize administrative tags (e.g., Sites, Departments, Classrooms, or User Profiles).
 
 CCS
-: Change Control System. Set of procedures and tools responsible for tracking, governing, validating, and auditing modifications made to systems and packages over time.
+: Change Control System. Set of procedures and tools responsible for tracking, managing, validating, and auditing modifications made to systems and packages over time.
 
 Celery
 : Asynchronous task queue framework based on message passing used by migasfree to delegate heavy processing and concurrent synchronization to background workers.
@@ -7660,7 +7974,7 @@ Permanent Deployment
 : Continuous deployment without an expiration date, ensuring assigned software and configurations remain active indefinitely across the fleet.
 
 Temporary Deployment
-: Deployment subject to a temporal schedule that automatically expires upon reaching its deadline, ideal for transient migration campaigns or one-off installations.
+: Deployment bound to a schedule that automatically expires when its window ends, ideal for temporary migration campaigns or one-off installations.
 
 File Diverts
 : Packaging mechanism (*diverts*) allowing a corporate package to override an original OS configuration file without conflicting with the upstream maintainer’s package.
@@ -7673,6 +7987,9 @@ Logical Device
 
 Jaccard Distance
 : Formula for measuring how similar two computers’ packages or attributes are by looking only at what they **do** have, ignoring what both are missing. It prevents two distinct machines from looking identical simply because neither has the thousands of other packages available in the repository.
+
+DNF
+: Dandified YUM. Standard high-level package manager in modern Red Hat-family GNU/Linux distributions (Fedora, RHEL, Rocky Linux, AlmaLinux) for `.rpm` packages.
 
 Domain
 : Logical partition of the migasfree database isolating computer management and visibility according to delegated organizational or departmental scopes.
@@ -7780,7 +8097,7 @@ migasfree-swarm
 : Command-line orchestration tool to deploy, scale, back up, and manage the migasfree microservice cluster on Docker Swarm.
 
 Device Model
-: Technical spec sheet in migasfree defining a specific peripheral along with its PPD drivers and supported configuration options.
+: Technical record in migasfree that defines a specific peripheral along with its PPD drivers and supported configuration options.
 
 mTLS
 : Mutual Transport Layer Security (*Mutual TLS*). Cryptographic protocol where both client and server authenticate each other using X.509 certificates.
@@ -7795,7 +8112,7 @@ Deployment Level
 : Package assignment mode in a deployment determining whether installation is mandatory (Admin Level) or on-demand (User Level in migasfree-play).
 
 NSSM
-: Non-Sucking Service Manager. Windows service wrapper used to run `migasfree-agent` as a native, resilient operating system service.
+: Non-Sucking Service Manager. Wrapper utility for Windows that runs `migasfree-agent` as a native, resilient operating system service.
 
 Observability
 : Ability to monitor in real time both the health of the migasfree server (containers, databases, and queues at `/status`) and the health of the computer fleet (synchronizations, errors, and faults).
@@ -7806,8 +8123,11 @@ OpenAPI
 Overlay
 : Customization and script layer merged on top of the base system during MCS ISO image creation.
 
+Pacman
+: Package Manager. Native package manager for Arch Linux and derived distributions (such as Manjaro) that combines dependency resolution and binary package handling for `.pkg.tar.zst` packages.
+
 Package
-: Standardized archive file (such as .deb, .rpm, .apk, or .wpt) encapsulating files, control scripts, and metadata ready for package manager processing.
+: Standardized archive file (such as `.deb`, `.rpm`, `.pkg.tar.zst`, `.apk`, or `.tar.gz` in WPT) that encapsulates files, control scripts, and metadata ready to be processed by a package manager.
 
 Configuration Package
 : Software package (*config package*) specifically intended not to compile binaries, but to apply and version configuration directives, themes, or file diverts.
@@ -7837,7 +8157,7 @@ Platform
 : Definition of client operating system distribution and architecture (Debian, Ubuntu, Red Hat, Alpine, Windows) managed by a project.
 
 PMS
-: Package Management System. Native OS program (APT, DNF, Pacman, APK, WPT) responsible for resolving dependencies and installing software.
+: Package Management System. Native OS program (APT, DNF, ZYpper, Pacman, APK, WPT) responsible for resolving dependencies and installing software.
 
 Portainer
 : Container management web UI integrated into migasfree operational consoles to monitor resources and inspect live logs.
@@ -7867,7 +8187,7 @@ RBAC
 : Role-Based Access Control. Profile-based permission system (such as `Reader`, `Packager`, `Domain Admin`, or `Configurator`) so that each technician can only perform the tasks corresponding to their role.
 
 RDP
-: Remote Desktop Protocol. Microsoft remote desktop protocol natively supported through secure `migasfree-agent` tunnels on Windows workstations.
+: Remote Desktop Protocol. Microsoft’s remote desktop protocol, natively supported over `migasfree-agent` secure tunnels on Windows workstations.
 
 Redis
 : In-memory data structure store used in the stack as a transactional caching datastore and messaging queue for Celery workers.
@@ -7897,10 +8217,10 @@ SCI
 : Software Configuration Item. Software entity (source code, configuration file, binary, or documentation) subject to SCM control, versioning, and tracking disciplines.
 
 Singularity
-: Combined logical expression or boolean formula enabling surgical segmentation and identification of computer groups.
+: Combined logical expression or boolean formula used to segment and identify groups of computers with high precision.
 
 SMS
-: Systems Management System. Comprehensive solution for managing, inventorying, configuring, and delivering software across computer fleets.
+: Systems Management System. Platform for managing, inventorying, configuring, and delivering software across a fleet of computers.
 
 SRE
 : Site Reliability Engineering. Discipline focused on keeping production services stable, monitored, and highly available.
@@ -7927,7 +8247,7 @@ Triad
 : Coordinated suite of the three migasfree client components (`migasfree-client`, `migasfree-agent`, and `migasfree-play`), covering configuration convergence, secure remote access, and the user self-service catalog, respectively.
 
 Reverse Tunnel
-: Secure communication channel initiated from the client towards port 443 of the server, allowing administrators remote access to the computer without opening local inbound ports.
+: Secure communication channel initiated from the client toward port 443 on the server so administrators can access the computer remotely without opening local ports.
 
 Turbo Clone
 : High-speed cloning technique in MCS based on direct network streaming of raw disk images through pipeline streams (`wget | dd`).
@@ -7939,13 +8259,19 @@ Virtualenv
 : Isolated Python virtual environment (`venv`) encapsulating dependencies and interpreters independently of the host operating system.
 
 Vitalinux
-: Educational operating system of the Autonomous Community of Aragon based on Ubuntu and centrally governed via migasfree to support educational centers.
+: Educational operating system of the Autonomous Community of Aragon based on Ubuntu and centrally managed via migasfree to support educational centers.
 
 Wheel
-: Standard binary packaging format for Python libraries (`.whl`), used by WPT to deploy dependencies in isolated virtual environments without compiling on the client machine.
+: Standard binary packaging format for Python libraries (`.whl`), used by WPT to deploy dependencies in isolated virtual environments without compiling on the client workstation.
 
 WMI
 : Windows Management Instrumentation. Microsoft Windows COM-based management and instrumentation infrastructure allowing inspection of hardware, devices, and OS state, used by `lshw-windows-emulator`.
 
 WPT
 : Windows Package Tool. Modular package manager for Microsoft Windows implementing isolated Python virtual environments (`venv`) and `App Paths` registry entries.
+
+YUM
+: Yellowdog Updater, Modified. Classic package manager of the Red Hat family for `.rpm` packages, predecessor of DNF and still present in legacy versions of RHEL and CentOS.
+
+ZYpper
+: Command-line package manager for SUSE and openSUSE distributions for `.rpm` packages, based on the `libzypp` library and supported in migasfree via `pms-yum`.
