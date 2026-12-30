@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request, HTTPException, Form, Body, status, Depen
 from fastapi.responses import Response, HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import EmailStr
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 from core.config import ROOT_PATH, API_VERSION, STACK, PATH_CERTIFICATES
@@ -36,7 +36,6 @@ async def create_token(
     Create a token for the issuance of an mTLS certificate for an administrator.
     """
     token = secrets.token_hex(32)
-    # expires_at = datetime.utcnow() + timedelta(hours=72)
 
     stack_token_dir = PATH_CERTIFICATES / STACK / "admin" / "tokens"
     stack_token_dir.mkdir(parents=True, exist_ok=True)
@@ -62,8 +61,10 @@ async def admin_request_form(request: Request, token: str):
     if not token_file_path.exists():
         raise HTTPException(status_code=404, detail="Token not found")
 
-    creation_time = datetime.fromtimestamp(token_file_path.stat().st_ctime)
-    if datetime.utcnow() - creation_time > timedelta(hours=72):
+    creation_time = datetime.fromtimestamp(
+        token_file_path.stat().st_ctime, tz=timezone.utc
+    )
+    if datetime.now(timezone.utc) - creation_time > timedelta(hours=72):
         token_file_path.unlink(missing_ok=True)
         raise HTTPException(status_code=404, detail="Token expired")
 
