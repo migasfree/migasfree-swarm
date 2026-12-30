@@ -2,15 +2,15 @@ ARG TAG=latest
 FROM migasfree/core:${TAG} AS core
 
 # Stage 1: Builder
-FROM archlinux/archlinux:base-20260211.0.489484 AS builder
+FROM archlinux/archlinux:base-20261230.0.656606 AS builder
 RUN pacman -Syu --noconfirm python-pip python-virtualenv python-setuptools wget gcc binutils
 RUN python -m venv /venv && \
     /venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    /venv/bin/pip install --no-cache-dir celery redis requests && \
+    /venv/bin/pip install --no-cache-dir requests celery[redis] && \
     find /venv -name "__pycache__" -type d -exec rm -rf {} +
 
 # Stage 2: Final
-FROM archlinux/archlinux:base-20260211.0.489484
+FROM archlinux/archlinux:base-20261230.0.656606
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
@@ -21,7 +21,6 @@ ENV TAG=${TAG} \
     LANG=en_US.UTF-8 \
     _UID=890 \
     _GID=890 \
-    DJANGO_SETTINGS_MODULE=migasfree.settings.production \
     PATH="/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1
 
