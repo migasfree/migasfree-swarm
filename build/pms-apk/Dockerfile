@@ -2,7 +2,7 @@ ARG TAG=latest
 FROM migasfree/core:${TAG} AS core
 
 # Stage 1: Builder
-FROM alpine:3.22 AS builder
+FROM alpine:3.25 AS builder
 RUN apk add --no-cache python3 py3-pip py3-virtualenv python3-dev gcc musl-dev libffi-dev
 RUN python3 -m venv /venv && \
     /venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
@@ -10,7 +10,7 @@ RUN python3 -m venv /venv && \
     find /venv -name "__pycache__" -type d -exec rm -rf {} +
 
 # Stage 2: Final
-FROM alpine:3.22
+FROM alpine:3.25
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
