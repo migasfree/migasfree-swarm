@@ -23,8 +23,10 @@ for STACK in $STACKS; do
         "${PATH_CA}/${STACK}/computer/crl/crl.pem" > "${CRL_FILE_COMBINED}"
 
     for ip in $(getent hosts tasks.proxy | awk '{ print $1 }'); do
-        printf "set ssl crl-file %s <<\n%s\n\n" "${CRL_FILE_COMBINED}" "$(cat "${CRL_FILE_COMBINED}")" | socat stdio "tcp4-connect:${ip}:9999"
-        printf "commit ssl crl-file %s\n" "${CRL_FILE_COMBINED}" | socat stdio "tcp4-connect:${ip}:9999"
+        if echo "show ssl crl-file" | socat stdio "tcp4-connect:${ip}:9999" | grep -qxF "${CRL_FILE_COMBINED}"; then
+            printf "set ssl crl-file %s <<\n%s\n\n" "${CRL_FILE_COMBINED}" "$(cat "${CRL_FILE_COMBINED}")" | socat stdio "tcp4-connect:${ip}:9999"
+            printf "commit ssl crl-file %s\n" "${CRL_FILE_COMBINED}" | socat stdio "tcp4-connect:${ip}:9999"
+        fi
     done
 
 done
