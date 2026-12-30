@@ -3,6 +3,7 @@
 . /usr/bin/common.sh
 export MIGASFREE_FQDN=core:8080
 export MIGASFREE_SECRET_DIR=/var/run/secrets
+export DJANGO_SETTINGS_MODULE=""
 
 QUEUES="pms-apt"
 load_secret "${STACK}_superadmin_pass" "SUPERADMIN_PASS"
