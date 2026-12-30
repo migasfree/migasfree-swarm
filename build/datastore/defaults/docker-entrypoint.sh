@@ -33,7 +33,7 @@ fi
 if [ "$1" = 'redis-server' ] && [ "$(id -u)" = '0' ]
 then
     find . \! -user redis -exec chown redis '{}' +
-    exec su-exec redis "$0" "$@"
+    exec /bin/setpriv --reuid redis --regid redis --clear-groups "$0" "$@"
 fi
 
 show_banner "$(redis-server -v)"
