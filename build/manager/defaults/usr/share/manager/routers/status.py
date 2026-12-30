@@ -94,8 +94,8 @@ async def get_topology():
 
 @router.get("/favicon.ico")
 async def favicon():
-    """Redirect to logo"""
-    return RedirectResponse(url=f"https://{FQDN}/manager/static/img/logo.svg")
+    """Redirect to manager icon"""
+    return RedirectResponse(url=f"https://{FQDN}/manager/static/img/manager.svg")
 
 
 @router_private.get("/status", response_class=HTMLResponse)
