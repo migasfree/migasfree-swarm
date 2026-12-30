@@ -101,7 +101,8 @@ waiting_fs() {
 
 # CONFIG
 _ROOT="/srv"
-_DATABASE="${_ROOT}/consoles/datashare/database.db"
+_DATABASE_LEGACY="${_ROOT}/consoles/datashare/database.db"
+_DATABASE="${_ROOT}/consoles/datashare/database.sqlite"
 _CONFIG="/config/config.yaml"
 
 waiting_fs
@@ -110,22 +111,40 @@ init_datashare
 _ADMIN_NAME=$(cat "${MIGASFREE_SECRET_DIR}/${STACK}_superadmin_name")
 _ADMIN_PASS=$(cat "${MIGASFREE_SECRET_DIR}/${STACK}_superadmin_pass")
 
+_MIGRATE_LINE=""
+if [ ! -f "${_DATABASE}" ] && [ -f "${_DATABASE_LEGACY}" ]
+then
+    _MIGRATE_LINE="    migrateFrom: \"${_DATABASE_LEGACY}\""
+fi
+
 mkdir -p /config
 cat << EOF > "${_CONFIG}"
-server:
+http:
   port: 80
   baseURL: "/"
+server:
+  database:
+    path: "${_DATABASE}"
+${_MIGRATE_LINE}
   logging:
     - levels: "info|warning|error"
       apiFilter: "^/$|^/health"
   sources:
     - path: "${_ROOT}"
+      config:
+        defaultEnabled: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+          delete: true
 auth:
-  adminUsername: "${_ADMIN_NAME}"
-  adminPassword: "${_ADMIN_PASS}"
   methods:
     password:
       enabled: true
+      adminUsername: "${_ADMIN_NAME}"
+      adminPassword: "${_ADMIN_PASS}"
       minLength: 5
       signup: false
     passkey:
@@ -133,10 +152,6 @@ auth:
 userDefaults:
   account:
     permissions:
-      modify: true
-      create: true
-      delete: true
-      download: true
       share: true
       api: true
       realtime: false
@@ -146,14 +161,9 @@ EOF
 chown -R user:user /config "${_ROOT}/consoles/datashare"
 
 export FILEBROWSER_CONFIG="${_CONFIG}"
-export FILEBROWSER_DATABASE="${_DATABASE}"
-
-if ! [ -f "${_DATABASE}" ]
-then
-    su user -c "cd /home/filebrowser && FILEBROWSER_CONFIG=${_CONFIG} FILEBROWSER_DATABASE=${_DATABASE} /home/filebrowser/filebrowser set -u ${_ADMIN_NAME},${_ADMIN_PASS} -a -c ${_CONFIG}"
-fi
+export FILEBROWSER_DATABASE_PATH="${_DATABASE}"
 
 send_message ""
 
 cd /home/filebrowser
-exec su user -c "cd /home/filebrowser && FILEBROWSER_CONFIG=${_CONFIG} FILEBROWSER_DATABASE=${_DATABASE} /home/filebrowser/filebrowser"
+exec su user -c "cd /home/filebrowser && FILEBROWSER_CONFIG=${_CONFIG} FILEBROWSER_DATABASE_PATH=${_DATABASE} /home/filebrowser/filebrowser"
