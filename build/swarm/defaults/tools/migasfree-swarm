@@ -147,7 +147,7 @@ function local2nfs {
                 docker run --rm -it \
                     -v ${VOLUME}:/from \
                     -v ${VOLUME_TMP}:/to \
-                    alpine:3.20 sh -c "cd /from && cp -a . /to"
+                    alpine:3.25 sh -c "cd /from && cp -a . /to"
 
                 if [ $? = 0 ]
                 then
