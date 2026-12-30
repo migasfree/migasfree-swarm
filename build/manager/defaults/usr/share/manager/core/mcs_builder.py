@@ -168,7 +168,7 @@ def build_mcs_iso(task_id: str, server_url: str | None, server_ip: str | None, k
             f"{str(HOST_VOLUME_BASE)}:{str(HOST_VOLUME_BASE)}",
             "-w",
             f"{str(HOST_STACK_DIR)}/tmp/mcs-build-{task_id}",
-            "alpine:3.22",
+            "alpine:3.25",
             "/bin/sh",
             "-c",
             shell_cmd
