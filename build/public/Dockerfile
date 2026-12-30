@@ -1,7 +1,7 @@
 ARG TAG=latest
 FROM migasfree/core:${TAG} AS core
 
-FROM cmoore1776/nginx:1.29.0
+FROM alpine:3.25
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
@@ -10,11 +10,15 @@ ENV TAG=${TAG}
 
 COPY VERSION /VERSION
 
-# change uid and gid for nginx user
+# install nginx with fancyindex and set uid/gid 890 for nginx user
 RUN apk upgrade --no-cache && \
-    apk --no-cache add bind-tools curl shadow tzdata socat && \
+    apk --no-cache add nginx nginx-mod-http-fancyindex bind-tools curl shadow tzdata socat && \
     usermod -u 890 nginx && \
     groupmod -g 890 nginx && \
+    mkdir -p /run/nginx /var/log/nginx /var/lib/nginx && \
+    ln -sf /dev/stdout /var/log/nginx/access.log && \
+    ln -sf /dev/stderr /var/log/nginx/error.log && \
+    chown -R nginx:nginx /run/nginx /var/log/nginx /var/lib/nginx && \
     apk del shadow
 
 COPY --chown=890:890 defaults/var/migasfree /var/migasfree
@@ -26,7 +30,7 @@ COPY --from=core --chown=890:890 /static/rest_framework /var/migasfree/static/re
 COPY --chown=890:890 defaults/var/migasfree/static /var/migasfree/static
 
 COPY defaults/usr/bin /usr/bin
-COPY defaults/etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf
+COPY defaults/etc/nginx/conf.d/default.conf /etc/nginx/http.d/default.conf
 COPY defaults/docker-entrypoint.sh /docker-entrypoint.sh
 
 HEALTHCHECK --start-period=120s --interval=60s --timeout=3s CMD /usr/bin/healthcheck.sh || exit 1
