@@ -17,7 +17,7 @@ logging.getLogger("docker.utils.config").setLevel(logging.WARNING)
 logging.getLogger("urllib3").setLevel(logging.WARNING)
 
 from jinja2 import Template
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
@@ -53,48 +53,54 @@ logger = logging.getLogger(__name__)
 
 
 app = FastAPI(
+    lifespan=lifespan,
+    openapi_url=None,
+    docs_url=None,
+    redoc_url=None,
+)
+
+api_app = FastAPI(
     title="Migasfree Manager API",
     version="1.0.0",
     description="API for Migasfree Manager",
-    root_path=ROOT_PATH,
-    lifespan=lifespan,
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="manager-static")
+api_app.mount("/static", StaticFiles(directory="static"), name="manager-static")
 
-app.include_router(auth.router_private)
-app.include_router(admin.router_public)
-app.include_router(admin.router_private)
-app.include_router(computer.router_public)
-app.include_router(computer.router_private)
-app.include_router(crl.router_public)
-app.include_router(ca.router_public)
-app.include_router(status.router)
-app.include_router(status.router_internal)
-app.include_router(status.router_private)
-app.include_router(status.router_public)
-app.include_router(extensions.router_private)
-app.include_router(tunnel.router)
-app.include_router(availability.router)
-app.include_router(metrics.router_private)
-app.include_router(mgi_build.router)
-app.include_router(mcs_build.router)
-app.include_router(mgi_templates.router)
-app.include_router(upgrade.router_private)
+api_app.include_router(auth.router_private)
+api_app.include_router(admin.router_public)
+api_app.include_router(admin.router_private)
+api_app.include_router(computer.router_public)
+api_app.include_router(computer.router_private)
+api_app.include_router(crl.router_public)
+api_app.include_router(ca.router_public)
+api_app.include_router(status.router)
+api_app.include_router(status.router_internal)
+api_app.include_router(status.router_private)
+api_app.include_router(status.router_public)
+api_app.include_router(extensions.router_private)
+api_app.include_router(tunnel.router)
+api_app.include_router(availability.router)
+api_app.include_router(metrics.router_private)
+api_app.include_router(mgi_build.router)
+api_app.include_router(mcs_build.router)
+api_app.include_router(mgi_templates.router)
+api_app.include_router(upgrade.router_private)
 
 
-@app.get("/v1/internal/health", tags=["status"])
+@api_app.get("/v1/internal/health", tags=["status"])
 async def health_check():
     """Health check endpoint"""
-    return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
+    return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 @app.get("/favicon.ico", include_in_schema=False)
+@api_app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
-    return FileResponse("static/img/mtls.svg")
+    return FileResponse("static/img/manager.svg")
 
 
-@app.get("/", tags=["root"])
+@api_app.get("/", tags=["root"])
 async def root():
     """Root endpoint"""
     return {
@@ -104,7 +110,7 @@ async def root():
     }
 
 
-@app.get("/manifest")
+@api_app.get("/manifest")
 async def manifest():
     """Cache manifest"""
     template = """CACHE MANIFEST
@@ -114,6 +120,9 @@ async def manifest():
     content = Template(template).render({})
 
     return Response(content=content, media_type="text/cache-manifest")
+
+
+app.mount(ROOT_PATH, api_app)
 
 
 if __name__ == "__main__":
