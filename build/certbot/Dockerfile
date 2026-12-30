@@ -1,4 +1,4 @@
-FROM certbot/certbot:v5.0.0 AS origen
+FROM certbot/certbot:v5.12.1 AS origen
 
 # To remove volumes
 FROM scratch
