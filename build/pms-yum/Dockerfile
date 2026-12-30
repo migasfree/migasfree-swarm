@@ -2,7 +2,7 @@ ARG TAG=latest
 FROM migasfree/core:${TAG} AS core
 
 # Stage 1: Builder
-FROM fedora:42 AS builder
+FROM fedora:45 AS builder
 RUN dnf install -y python3-pip python3-virtualenv
 RUN virtualenv /venv && \
     /venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
@@ -10,7 +10,7 @@ RUN virtualenv /venv && \
     find /venv -name "__pycache__" -type d -exec rm -rf {} +
 
 # Stage 2: Final
-FROM fedora:42
+FROM fedora:45
 LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
 
 ARG TAG=latest
@@ -21,8 +21,7 @@ ENV TAG=${TAG} \
     LANG=C.UTF-8 \
     _UID=890 \
     _GID=890 \
-    PATH="/venv/bin:$PATH" \
-    DJANGO_SETTINGS_MODULE=migasfree.settings.production
+    PATH="/venv/bin:$PATH"
 
 # Runtime dependencies
 RUN dnf -y update && \
