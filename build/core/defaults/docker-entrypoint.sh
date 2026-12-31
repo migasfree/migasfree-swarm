@@ -45,14 +45,37 @@ owner() {
     fi
 }
 
+ensure_settings_permissions() {
+    if [ "$(stat -c '%u:%g:%a' "$_SETTINGS" 2>/dev/null || true)" != "0:890:640" ]
+    then
+        chown root:www-data "$_SETTINGS"
+        chmod 640 "$_SETTINGS"
+    fi
+}
+
+wait_for_settings() {
+    send_message "waiting settings"
+    _WAITED=0
+    while [ ! -s "$_SETTINGS" ] && [ "$_WAITED" -lt 60 ]
+    do
+        sleep 1
+        _WAITED=$((_WAITED + 1))
+    done
+    if [ ! -s "$_SETTINGS" ]
+    then
+        echo "ERROR: Settings file not found or empty: $_SETTINGS" >&2
+        exit 1
+    fi
+    ensure_settings_permissions
+}
+
 get_settings() {
     send_message "reading settings"
     if ! [ -f "$_SETTINGS" ]
     then
         cp /default_settings.py "$_SETTINGS"
     fi
-    chown root:www-data "$_SETTINGS"
-    chmod 640 "$_SETTINGS"
+    ensure_settings_permissions
     _HOST=$(get_migasfree_setting "DATABASES['default']['HOST']")
     _PORT=$(get_migasfree_setting "DATABASES['default']['PORT']")
     _USER=$(get_migasfree_setting "DATABASES['default']['USER']")
@@ -265,16 +288,21 @@ send_message ""
 if [ "$SERVICE" = "${STACK}_beat" ]
 then
     # BEAT
+    wait_for_settings
     exec env DJANGO_SETTINGS_MODULE=migasfree.settings.production celery -A migasfree beat --uid=www-data --pidfile /var/tmp/celery.pid --schedule /var/tmp/celerybeat-schedule --loglevel INFO
 elif [ "$SERVICE" = "${STACK}_worker" ]
 then
     # WORKER
+    wait_for_settings
     /usr/bin/migrate_db &
     export PYTHONPATH="${PYTHONPATH}:/usr/share/core"
     exec env DJANGO_SETTINGS_MODULE=migasfree.settings.production celery -A migasfree worker --queues="${QUEUES}" --uid 890 --without-gossip --loglevel INFO -I logging_filters
 else
     # CORE
+    # Raise both hard and soft open-file limits (su resets soft back to 1024, so re-apply inside su)
+    ulimit -Hn 65536 2>/dev/null || true
+    ulimit -n 65536 2>/dev/null || true
     _WORKERS=$((2 * $(ncores) + 1))
     export PYTHONPATH="${PYTHONPATH}:/usr/share/core"
-    exec su -c "PYTHONPATH=${PYTHONPATH} uvicorn migasfree.asgi:application --lifespan off --host 0.0.0.0 --port 8080 --workers $_WORKERS --ws-ping-interval 20 --ws-ping-timeout 20 --log-config /usr/share/core/uvicorn_log_config.json" www-data
+    exec su -c "ulimit -n 65536 2>/dev/null || true; PYTHONPATH=${PYTHONPATH} uvicorn migasfree.asgi:application --lifespan off --host 0.0.0.0 --port 8080 --workers $_WORKERS --ws-ping-interval 20 --ws-ping-timeout 20 --log-config /usr/share/core/uvicorn_log_config.json" www-data
 fi

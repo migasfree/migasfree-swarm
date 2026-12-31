@@ -192,18 +192,13 @@ def get_service_cpu_load_via_portainer(service_suffix):
                 if cpu_usage is None or system_usage is None:
                     continue
 
-                online_cpus = stats["cpu_stats"].get("online_cpus")
-                if not online_cpus:
-                    per_cpu = cpu_usage_data.get("percpu_usage")
-                    online_cpus = len(per_cpu) if per_cpu else 1
-
                 if cid in _prev_stats_cache:
                     prev = _prev_stats_cache[cid]
                     cpu_delta = cpu_usage - prev["cpu"]
                     system_delta = system_usage - prev["system"]
 
                     if system_delta > 0 and cpu_delta >= 0:
-                        current_load = (cpu_delta / system_delta) * online_cpus * 100.0
+                        current_load = (cpu_delta / system_delta) * 100.0
                         total_load += current_load
                         valid_samples += 1
 

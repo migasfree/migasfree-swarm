@@ -24,4 +24,7 @@ show_banner "Uvicorn: $(uvicorn --version)"
 
 # send_message ""
 
+# Raise soft open-file limit (default 1024 is exhausted under concurrent bursts)
+ulimit -n 65536 2>/dev/null || true
+
 uvicorn main:app --host "0.0.0.0" --port 8080 --log-level info
