@@ -22,6 +22,12 @@ PCP_PASSWORD="$DB_PASSWORD"
 POSTGRES_PORT="${POSTGRES_PORT:-5432}"
 PORT_DATABASE="${PORT_DATABASE:-5432}"
 
+# Connection Pool Configuration (auto-sized from primary max_connections unless overridden)
+PGPOOL_MAX_POOL="${PGPOOL_MAX_POOL:-2}"
+PGPOOL_CLIENT_IDLE_LIMIT="${PGPOOL_CLIENT_IDLE_LIMIT:-120}"
+PGPOOL_NUM_INIT_CHILDREN_OVERRIDE="${PGPOOL_NUM_INIT_CHILDREN:-}"
+PGPOOL_NUM_INIT_CHILDREN="${PGPOOL_NUM_INIT_CHILDREN_OVERRIDE:-32}"
+
 # ==========================================
 # Functions
 # ==========================================
@@ -99,8 +105,9 @@ sr_check_database = 'postgres'
 
 # Connection Pool
 connection_cache = on
-max_pool = 4
-num_init_children = 32
+max_pool = $PGPOOL_MAX_POOL
+num_init_children = $PGPOOL_NUM_INIT_CHILDREN
+client_idle_limit = $PGPOOL_CLIENT_IDLE_LIMIT
 
 # Authentication
 enable_pool_hba = on
@@ -166,10 +173,67 @@ discover_topology() {
 }
 
 
+# Auto-size num_init_children from the minimum max_connections across all
+# reachable Postgres backends (if not explicitly set) so no primary or replica
+# can be overloaded during read load balancing.
+resolve_num_init_children() {
+    local targets="$1"
+
+    if [ -n "$PGPOOL_NUM_INIT_CHILDREN_OVERRIDE" ]; then
+        PGPOOL_NUM_INIT_CHILDREN="$PGPOOL_NUM_INIT_CHILDREN_OVERRIDE"
+        echo "Using explicit PGPOOL_NUM_INIT_CHILDREN=$PGPOOL_NUM_INIT_CHILDREN (max_pool=$PGPOOL_MAX_POOL)."
+        return
+    fi
+
+    local min_max_conn=""
+    local summary=""
+    if [ -n "$targets" ]; then
+        local attempt=1
+        while [ "$attempt" -le 3 ]; do
+            min_max_conn=""
+            summary=""
+            local target
+            for target in $targets; do
+                local host="${target%:*}"
+                local port="${target##*:}"
+                local mc
+                mc=$(PGCONNECT_TIMEOUT=3 PGPASSWORD="$DB_PASSWORD" psql -h "$host" -p "$port" -U "$POSTGRES_USER" -d postgres -tAc "SHOW max_connections;" 2>/dev/null | tr -d '[:space:]' || true)
+                if echo "$mc" | grep -qE '^[0-9]+$' && [ "$mc" -gt 12 ]; then
+                    summary="${summary}${summary:+, }${host}:${port}=${mc}"
+                    if [ -z "$min_max_conn" ] || [ "$mc" -lt "$min_max_conn" ]; then
+                        min_max_conn="$mc"
+                    fi
+                fi
+            done
+            if [ -n "$min_max_conn" ]; then
+                break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+                sleep 1
+            fi
+            attempt=$((attempt + 1))
+        done
+    fi
+
+    if [ -n "$min_max_conn" ]; then
+        local computed=$(( (min_max_conn - 12) / PGPOOL_MAX_POOL ))
+        [ "$computed" -lt 16 ] && computed=16
+        [ "$computed" -gt 144 ] && computed=144
+        PGPOOL_NUM_INIT_CHILDREN="$computed"
+        echo "Auto-sized num_init_children=$PGPOOL_NUM_INIT_CHILDREN (min max_connections=$min_max_conn from [$summary], max_pool=$PGPOOL_MAX_POOL)."
+    else
+        local fallback=$(( (100 - 12) / PGPOOL_MAX_POOL ))
+        [ "$fallback" -lt 16 ] && fallback=16
+        PGPOOL_NUM_INIT_CHILDREN="$fallback"
+        echo "WARNING: Could not query any backend max_connections; using conservative fallback num_init_children=$PGPOOL_NUM_INIT_CHILDREN (assumed max_connections=100, max_pool=$PGPOOL_MAX_POOL)."
+    fi
+}
+
 # Generate pgpool.conf with fixed slots for each Swarm Node IP
 generate_dynamic_config() {
     local backends=""
     local index=0
+    local backend_targets=""
     
     local nodes_ips
     nodes_ips=$(jq -r '.nodes[].node_ip' /var/run/pgpool/topology.json)
@@ -203,6 +267,7 @@ generate_dynamic_config() {
         then
             weight=0
         fi
+        backend_targets="${backend_targets}${backend_targets:+ }${target_ip}:${target_port}"
         
         backends="${backends}
 # Backend $index -> Swarm Node: $node_ip (Target: $target_ip:$target_port)
@@ -213,7 +278,8 @@ backend_flag${index} = 'ALLOW_TO_FAILOVER'
 "
         index=$((index + 1))
     done
-    
+
+    resolve_num_init_children "$backend_targets"
     PGPOOL_BACKENDS="$backends"
     generate_pgpool_conf
 }

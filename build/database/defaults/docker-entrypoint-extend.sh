@@ -62,7 +62,23 @@ if [ -z "$PGDATA" ]; then
     fi
 fi
 
+discover_primary_ip() {
+    local _repl_pass="$1"
+    local _port="${POSTGRES_PORT:-5432}"
+    local _ip
+    for _ip in $(nslookup tasks.database 2>/dev/null | grep -A999 "Non-authoritative" | grep "Address:" | awk '{print $2}'); do
+        local _is_primary
+        _is_primary=$(PGCONNECT_TIMEOUT=3 PGPASSWORD="$_repl_pass" psql -h "$_ip" -p "$_port" -U "$REPLICATION_USER" -d postgres -tAc "SELECT NOT pg_is_in_recovery();" 2>/dev/null | tr -d '[:space:]' || echo "f")
+        if [ "$_is_primary" = "t" ]; then
+            echo "$_ip"
+            return 0
+        fi
+    done
+    return 1
+}
+
 # Replication logic
+PRIMARY_IP=""
 if [ "$PG_ROLE" == "replica" ]
 then
     # If the directory is not a valid postgres database (missing pg_control)
@@ -78,17 +94,10 @@ then
 
         # Discover the real primary IP from tasks.database
         echo "Discovering primary database IP..."
-        PRIMARY_IP=""
-        for IP in $(nslookup tasks.database 2>/dev/null | grep -A999 "Non-authoritative" | grep "Address:" | awk '{print $2}'); do
-            IS_PRIMARY=$(PGPASSWORD="$PGPASSWORD" psql -h "$IP" -p 5432 -U "$REPLICATION_USER" -d postgres -tAc "SELECT NOT pg_is_in_recovery();" 2>/dev/null || echo "f")
-            if [ "$IS_PRIMARY" = "t" ]; then
-                PRIMARY_IP="$IP"
-                echo "  Found primary at $IP"
-                break
-            fi
-        done
-
-        if [ -z "$PRIMARY_IP" ]; then
+        PRIMARY_IP=$(discover_primary_ip "$PGPASSWORD" || true)
+        if [ -n "$PRIMARY_IP" ]; then
+            echo "  Found primary at $PRIMARY_IP"
+        else
             echo "WARNING: Could not discover primary IP. Falling back to tasks.database"
             PRIMARY_IP="$PG_PRIMARY_HOST"
         fi
@@ -150,17 +159,61 @@ sed -e "/^postgres/s=^postgres:x:[0-9]*:=postgres:x:${OWNER_GID}:=" -i /etc/grou
 chown -R postgres:postgres /var/lib/postgresql
 
 
+# Compute effective POSTGRESQL_CONF when max_connections is not explicitly overridden:
+# - Primary / standalone: auto-size from local CPU cores (clamped 100..300).
+# - Replica: never compute from local CPU cores (PostgreSQL hot standby requires
+#   replica.max_connections >= primary.max_connections). Sync from primary when
+#   reachable, otherwise preserve the value already present in postgresql.conf.
+EFFECTIVE_POSTGRESQL_CONF="$POSTGRESQL_CONF"
+if ! echo "|${POSTGRESQL_CONF}|" | grep -qE '\|[[:space:]]*max_connections[[:space:]]*='; then
+    if [ "$PG_ROLE" == "replica" ]; then
+        _REPL_PASS=""
+        if [ -f "$REPLICATION_PASSWORD_FILE" ]; then
+            _REPL_PASS=$(cat "$REPLICATION_PASSWORD_FILE")
+        fi
+        _SYNC_HOST="$PRIMARY_IP"
+        if [ -z "$_SYNC_HOST" ]; then
+            _SYNC_HOST=$(discover_primary_ip "$_REPL_PASS" || true)
+        fi
+        _PRIMARY_MAX_CONN=""
+        if [ -n "$_SYNC_HOST" ]; then
+            _PRIMARY_MAX_CONN=$(PGCONNECT_TIMEOUT=3 PGPASSWORD="$_REPL_PASS" psql -h "$_SYNC_HOST" -p "${POSTGRES_PORT:-5432}" -U "$REPLICATION_USER" -d postgres -tAc "SHOW max_connections;" 2>/dev/null | tr -d '[:space:]' || true)
+        fi
+        unset _REPL_PASS
+        if echo "$_PRIMARY_MAX_CONN" | grep -qE '^[0-9]+$' && [ "$_PRIMARY_MAX_CONN" -gt 12 ]; then
+            if [ -n "$EFFECTIVE_POSTGRESQL_CONF" ]; then
+                EFFECTIVE_POSTGRESQL_CONF="${EFFECTIVE_POSTGRESQL_CONF}|max_connections=${_PRIMARY_MAX_CONN}"
+            else
+                EFFECTIVE_POSTGRESQL_CONF="max_connections=${_PRIMARY_MAX_CONN}"
+            fi
+            echo "Replica synced max_connections=${_PRIMARY_MAX_CONN} from primary (${_SYNC_HOST})."
+        else
+            echo "WARNING: Replica could not query primary max_connections; preserving existing postgresql.conf value."
+        fi
+    else
+        _NCORES=$(nproc 2>/dev/null || echo 2)
+        _AUTO_MAX_CONN=$((_NCORES * 15))
+        [ "$_AUTO_MAX_CONN" -lt 100 ] && _AUTO_MAX_CONN=100
+        [ "$_AUTO_MAX_CONN" -gt 300 ] && _AUTO_MAX_CONN=300
+        if [ -n "$EFFECTIVE_POSTGRESQL_CONF" ]; then
+            EFFECTIVE_POSTGRESQL_CONF="${EFFECTIVE_POSTGRESQL_CONF}|max_connections=${_AUTO_MAX_CONN}"
+        else
+            EFFECTIVE_POSTGRESQL_CONF="max_connections=${_AUTO_MAX_CONN}"
+        fi
+    fi
+fi
+
 # Write parameters in postgresql.conf
 echo "Parameterization"
 echo "================"
-echo "$POSTGRESQL_CONF"
+echo "$EFFECTIVE_POSTGRESQL_CONF"
 echo
 # Function to apply parameters to postgresql.conf
 function apply_postgresql_params {
     local config_file=$1
     if [ -f "$config_file" ]; then
         echo "Applying parameters to $config_file"
-        IFS='|' read -ra PARAMS <<< "$POSTGRESQL_CONF"
+        IFS='|' read -ra PARAMS <<< "$EFFECTIVE_POSTGRESQL_CONF"
         for param_value in "${PARAMS[@]}"; do
             param=$(echo "$param_value" | cut -d= -f1)
             value=$(echo "$param_value" | cut -d= -f2)
@@ -191,7 +244,7 @@ else
 REAL_CONFIG=\$(find /var/lib/postgresql -name postgresql.conf | head -n 1)
 if [ -n "\$REAL_CONFIG" ]; then
     echo "Initialization hook: Applying parameters to \$REAL_CONFIG"
-    IFS='|' read -ra PARAMS <<< "$POSTGRESQL_CONF"
+    IFS='|' read -ra PARAMS <<< "$EFFECTIVE_POSTGRESQL_CONF"
     for param_value in "\${PARAMS[@]}"; do
         param=\$(echo "\$param_value" | cut -d= -f1)
         value=\$(echo "\$param_value" | cut -d= -f2)
