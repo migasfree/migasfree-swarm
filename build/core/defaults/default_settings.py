@@ -4,12 +4,6 @@ from urllib.parse import quote
 
 from migasfree.settings.base import REST_FRAMEWORK as _base_rest_framework
 
-# Clone base REST_FRAMEWORK so we only override DEFAULT_THROTTLE_RATES without
-# duplicating auth/permission/pagination settings (lowercase alias avoids
-# leaking into Django settings via production.py's isupper() filter).
-REST_FRAMEWORK = _deepcopy(_base_rest_framework)
-
-
 
 def get_secret_pass():
     password = ""
@@ -166,16 +160,27 @@ MIGASFREE_NOTIFY_CHANGE_UUID = False
 MIGASFREE_NOTIFY_CHANGE_NAME = False
 MIGASFREE_NOTIFY_CHANGE_IP = False
 
+MAX_FILE_SIZE = 1024 * 1024 * 1024  # 1 GiB
+
+MIGASFREE_NUM_PROXIES = 1
+
 # Security defaults (already enforced in migasfree.settings.migasfree; override here if needed)
 # MIGASFREE_AUTOREGISTER = True
 # MIGASFREE_ALLOW_PROJECT_AUTOCREATE = False
 # MIGASFREE_AUTOREGISTER_ALLOWED_NETWORKS = []
 # MIGASFREE_ALERTS_WS_REQUIRE_AUTH = True
-# MIGASFREE_NUM_PROXIES = 1
 
+# ==============
+# REST FRAMEWORK
+# ==============
+
+# Clone base REST_FRAMEWORK so we only override DEFAULT_THROTTLE_RATES and keep
+# NUM_PROXIES in sync without duplicating auth/permission/pagination settings
+REST_FRAMEWORK = _deepcopy(_base_rest_framework)
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     **REST_FRAMEWORK.get("DEFAULT_THROTTLE_RATES", {}),
     "anon": "600/minute",
     "user": "15000/minute",
     "project_keys": "600/minute",
 }
+REST_FRAMEWORK["NUM_PROXIES"] = MIGASFREE_NUM_PROXIES
