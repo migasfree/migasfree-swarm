@@ -12,8 +12,8 @@ RUN git clone https://github.com/migasfree/migasfree-client.git && \
     git checkout REST-API
 
 RUN cd /migasfree-client && \
-    pip3 install --no-cache-dir -r requirements.txt && \
-    python3 setup.py install
+    pip3 install --no-cache-dir --upgrade pip setuptools && \
+    pip3 install --no-cache-dir .
 
 RUN mv /etc/apt/sources.list /etc/apt/sources.list.back
 
