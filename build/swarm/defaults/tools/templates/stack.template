@@ -202,12 +202,15 @@ services:
             - REDIS_PORT={{REDIS_PORT}}
             - REDIS_DB={{REDIS_DB}}
         deploy:
-            replicas: {{REPLICAS_core}}
+            mode: global
             restart_policy:
                 condition: on-failure
                 delay: 5s
                 max_attempts: 0
                 window: 180s
+            placement:
+                constraints:
+                    - node.labels.core != false
         healthcheck:
             test: ["CMD", "/usr/bin/healthcheck.sh"]
             interval: 10s

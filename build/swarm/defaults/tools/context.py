@@ -139,7 +139,7 @@ class ContextLoader:
 
         # Rate Limit
         # ==========
-        self.default("RATE_LIMIT", "100")
+        self.default("RATE_LIMIT", "600")
 
         # Postgres (database)
         # ===================
@@ -173,7 +173,6 @@ class ContextLoader:
 
         for key in [
             "REPLICAS_console",
-            "REPLICAS_core",
             "REPLICAS_public",
             "REPLICAS_worker",
             "REPLICAS_database_console",
@@ -391,12 +390,6 @@ class ContextLoader:
 #     The default value is '1'
 # {line}
 """,
-            "REPLICAS_core": f"""# {line}
-# REPLICAS_core
-#     Sets the number of Migasfree core instances that will run when deploying the stack.
-#     The default value is '1'
-# {line}
-""",
             "REPLICAS_public": f"""# {line}
 # REPLICAS_public
 #     Sets the number of public instances that will run when deploying the stack.
@@ -531,7 +524,7 @@ class ContextLoader:
 # RATE_LIMIT
 #     Maximum request rate per 10 seconds for a single IP and URL to prevent DDoS.
 #     Requests exceeding this limit will receive a 429 Too Many Requests response.
-#     Default value: '100'
+#     Default value: '600'
 # {line}
 """,
             "TDA_SCHEDULE": f"""# {line}

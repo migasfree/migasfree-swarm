@@ -133,7 +133,6 @@ Allows configuring the number of running instances for each stack microservice:
 
 | Variable                     | Microservice Function                                                                                                                                                                |
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `REPLICAS_core`              | Instances of the synchronization engine and core business logic (Django / backend).  *(Default: `1`)*.                                                                         |
 | `REPLICAS_public`            | Nginx web servers for serving static files and package repositories.  *(Default: `1`)*.                                                                                        |
 | `REPLICAS_worker`            | Celery background workers responsible for asynchronous processing.  *(Default: `1`)*.                                                                                          |
 | `REPLICAS_tunnel`            | TCP/WebSocket tunnel relay servers for mTLS remote access.  *(Default: `1`)*.                                                                                                  |
@@ -187,7 +186,6 @@ RATE_LIMIT='100'
 PMS_ENABLED='pms-apt,pms-yum,pms-wpt'
 POSTGRES_HOST='pgpool'
 POSTGRES_PRIMARY_NODE='worker-node-01'
-REPLICAS_core='3'
 REPLICAS_database_console='0'
 REPLICAS_datastore_console='0'
 REPLICAS_worker_console='0'

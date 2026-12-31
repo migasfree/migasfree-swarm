@@ -5177,7 +5177,7 @@ The table above sets a general starting point, but in practice no two fleets beh
 - **Concurrency and network**: simultaneous boot at the start of the school day (08:30–09:15) peaking at 300–500 syncs per minute; smoothed with staggered schedules (`4 weeks (by MID)`), `RATE_LIMIT` in HAProxy, and one `apt-cacher-ng` host per school absorbing over 95% of package downloads on the LAN.
 - **Data volume**: PostgreSQL database of ~10–25 GB (`lshw` hardware trees, attributes, faults, and history) and NFS storage of ~500 GB–1.5 TB (multiple active projects, corporate repositories, and MGI/ISO images).
 
-> **TIP:** **Quick guidelines for tuning replicas and PostgreSQL**: as a starting point for medium or large fleets, set `REPLICAS_core` between `2` and `4` (and add another replica if `CORE CPU AVG` in `/status` stays above 70% at peak hours) and `REPLICAS_worker` between `2` and `4` so Celery queues and PMS metadata builds do not back up. On PostgreSQL, allocate roughly **25% of node RAM** to `shared_buffers` and size `max_connections` to cover all `core`, `worker`, and `pgpool` pool processes.
+> **TIP:** **Quick guidelines for tuning replicas and PostgreSQL**: `core` runs in `global` mode (one instance per Swarm node unless excluded with `node.labels.core=false`), automatically sized to `2 * ncores + 1` uvicorn workers; to scale `core` horizontally, add physical Swarm nodes rather than stacking replicas on the same host. Set `REPLICAS_worker` between `2` and `4` so Celery queues and PMS metadata builds do not back up. On PostgreSQL, allocate roughly **25% of node RAM** to `shared_buffers` and size `max_connections` to cover all `core`, `worker`, and `pgpool` pool processes.
 
 #### Bandwidth and Concurrency Calculation
 
@@ -6311,7 +6311,6 @@ Allows configuring the number of running instances for each stack microservice:
 
 | Variable                     | Microservice Function                                                                                                                                                                |
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `REPLICAS_core`              | Instances of the synchronization engine and core business logic (Django / backend).  *(Default: `1`)*.                                                                         |
 | `REPLICAS_public`            | Nginx web servers for serving static files and package repositories.  *(Default: `1`)*.                                                                                        |
 | `REPLICAS_worker`            | Celery background workers responsible for asynchronous processing.  *(Default: `1`)*.                                                                                          |
 | `REPLICAS_tunnel`            | TCP/WebSocket tunnel relay servers for mTLS remote access.  *(Default: `1`)*.                                                                                                  |
@@ -6365,7 +6364,6 @@ RATE_LIMIT='100'
 PMS_ENABLED='pms-apt,pms-yum,pms-wpt'
 POSTGRES_HOST='pgpool'
 POSTGRES_PRIMARY_NODE='worker-node-01'
-REPLICAS_core='3'
 REPLICAS_database_console='0'
 REPLICAS_datastore_console='0'
 REPLICAS_worker_console='0'

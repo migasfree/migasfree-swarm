@@ -37,7 +37,7 @@ These variables customize the behavior of a specific Migasfree stack.
 | `PORT_HTTPS` | Port where the cluster serves HTTPS traffic. | `443` |
 | `NETWORK_MNG` | Networks/hosts allowed to access administrative consoles. Space-separated List. | `127.0.0.1` |
 | `NETWORK_MCP` | Networks/hosts allowed to access the MCP server (Model Context Protocol). | `127.0.0.1` |
-| `RATE_LIMIT` | Max request rate per 10s tracked by `base32+src` (`len 20`) to prevent DDoS while avoiding URL hash collisions. | `100` |
+| `RATE_LIMIT` | Max request rate per 10s tracked by `base32+src` (`len 20`) to prevent DDoS while avoiding URL hash collisions. | `600` |
 
 ### 🔒 SSL/TLS & Authentication
 
@@ -58,7 +58,10 @@ These variables customize the behavior of a specific Migasfree stack.
 | `REPLICATION_USER` | User for PostgreSQL streaming replication. | `repuser` |
 | `MCP_RO_USER` | Read-only user for MCP tool access. | `mcp_ro` |
 | `POSTGRES_PRIMARY_NODE` | Hostname of the Swarm node acting as Primary for replication. | `node-1` |
-| `POSTGRESQL_CONF` | Pipe-separated list of custom PG settings (e.g. `work_mem=32MB\|max_connections=100`). | `work_mem=32MB` |
+| `POSTGRESQL_CONF` | Pipe-separated list of custom PG settings (e.g. `work_mem=32MB\|max_connections=100`). When `max_connections` is omitted, the primary auto-sizes it to `clamp(nproc * 15, 100, 300)` and replicas sync from the primary. | `work_mem=32MB` |
+| `PGPOOL_MAX_POOL` | Cached backend connections per `(user, database)` pair in each Pgpool-II child process (runtime container env var). | `2` |
+| `PGPOOL_NUM_INIT_CHILDREN` | Override Pgpool-II child process count. When unset, auto-sizes to `clamp((min_max_connections - 12) / PGPOOL_MAX_POOL, 16, 144)` across reachable backends (fallback assumes `max_connections=100`). | auto-sized |
+| `PGPOOL_CLIENT_IDLE_LIMIT` | Seconds before Pgpool-II drops an idle client connection, reclaiming leaked/orphaned sockets without closing cached backend connections. | `120` |
 
 ### 🧠 Datastore (Redis)
 
@@ -67,12 +70,15 @@ These variables customize the behavior of a specific Migasfree stack.
 | `REDIS_HOST` | Redis server host. Use `datastore` for the internal service. | `datastore` |
 | `REDIS_PORT` | Port for the Redis service. | `6379` |
 | `REDIS_DB` | Redis database index. | `0` |
+| `REDIS_MAX_CONNECTIONS` | Max connections in the shared Redis `ConnectionPool` used by `manager` (runtime container env var). | `128` |
 
 ### ⚖️ Scalability (Replicas)
 
+> [!NOTE]
+> `core` and `database` run in Swarm `global` mode (one instance per node). Exclude a node with `node.labels.core=false` or `node.labels.database=false`.
+
 | Variable | Description | Default |
 | :--- | :--- | :--- |
-| `REPLICAS_core` | Number of core API instances. | `1` |
 | `REPLICAS_public` | Number of public-facing instances. | `1` |
 | `REPLICAS_worker` | Number of background task worker instances. | `1` |
 | `REPLICAS_tunnel` | Number of Multi-Protocol Tunnel Relay instances. | `1` |
