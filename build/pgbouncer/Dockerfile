@@ -1,0 +1,20 @@
+FROM alpine:3.25
+
+LABEL maintainer="Alberto Gacías <alberto@migasfree.org>"
+
+ARG TAG=latest
+
+ENV TAG=${TAG} \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apk upgrade --no-cache && \
+    apk add --no-cache pgbouncer postgresql-client bash tzdata musl-locales
+
+COPY defaults/docker-entrypoint.sh /docker-entrypoint.sh
+COPY defaults/usr/bin /usr/bin
+
+RUN chmod +x /docker-entrypoint.sh /usr/bin/healthcheck.sh
+HEALTHCHECK --start-period=15s --interval=10s --timeout=5s CMD /usr/bin/healthcheck.sh || exit 1
+
+ENTRYPOINT ["/docker-entrypoint.sh"]

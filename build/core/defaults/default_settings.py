@@ -43,6 +43,14 @@ DATABASES = {
         "PASSWORD": get_secret_pass(),
         "HOST": os.environ["POSTGRES_HOST"],
         "PORT": os.environ["POSTGRES_PORT"],
+        "CONN_MAX_AGE": int(os.environ.get("POSTGRES_CONN_MAX_AGE", "0")),
+        "CONN_HEALTH_CHECKS": os.environ.get("POSTGRES_CONN_HEALTH_CHECKS", "False").lower()
+        in ("1", "true", "yes"),
+        "DISABLE_SERVER_SIDE_CURSORS": os.environ.get(
+            "POSTGRES_DISABLE_SERVER_SIDE_CURSORS",
+            str(os.environ.get("POSTGRES_HOST") == "pgbouncer"),
+        ).lower()
+        in ("1", "true", "yes"),
     }
 }
 

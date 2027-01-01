@@ -195,7 +195,7 @@ services:
             - SERVICE={{SERVICE}}
             - DATASHARE_MOUNT_PATH={{DATASHARE_MOUNT_PATH}}
             - POSTGRES_USER={{POSTGRES_USER}}
-            - POSTGRES_HOST={{POSTGRES_HOST}}
+            - POSTGRES_HOST={% if POSTGRES_HOST == "pgpool" %}pgbouncer{% else %}{{POSTGRES_HOST}}{% endif %}
             - POSTGRES_PORT={{POSTGRES_PORT}}
             - POSTGRES_DB={{POSTGRES_DB}}
             - REDIS_HOST={{REDIS_HOST}}
@@ -221,7 +221,11 @@ services:
             - source: {{STACK}}_superadmin_name
             - source: {{STACK}}_superadmin_pass
         depends_on:
+{% if POSTGRES_HOST == "pgpool" %}
+            - pgbouncer
+{% elif POSTGRES_HOST == "database" %}
             - database
+{% endif %}
             - datastore
         volumes:
             - /var/lib/docker/volumes/migasfree-swarm/_data/datashares/{{STACK}}:/mnt/datashare
@@ -242,7 +246,7 @@ services:
             - SERVICE={{SERVICE}}
             - DATASHARE_MOUNT_PATH={{DATASHARE_MOUNT_PATH}}
             - POSTGRES_USER={{POSTGRES_USER}}
-            - POSTGRES_HOST={{POSTGRES_HOST}}
+            - POSTGRES_HOST={% if POSTGRES_HOST == "pgpool" %}pgbouncer{% else %}{{POSTGRES_HOST}}{% endif %}
             - POSTGRES_PORT={{POSTGRES_PORT}}
             - POSTGRES_DB={{POSTGRES_DB}}
             - REDIS_HOST={{REDIS_HOST}}
@@ -288,7 +292,7 @@ services:
             - SERVICE={{SERVICE}}
             - DATASHARE_MOUNT_PATH={{DATASHARE_MOUNT_PATH}}
             - POSTGRES_USER={{POSTGRES_USER}}
-            - POSTGRES_HOST={{POSTGRES_HOST}}
+            - POSTGRES_HOST={% if POSTGRES_HOST == "pgpool" %}pgbouncer{% else %}{{POSTGRES_HOST}}{% endif %}
             - POSTGRES_PORT={{POSTGRES_PORT}}
             - POSTGRES_DB={{POSTGRES_DB}}
             - REDIS_HOST={{REDIS_HOST}}
@@ -406,6 +410,49 @@ services:
             - source: {{STACK}}_mcp_ro_pass
         depends_on:
             - database
+        networks:
+            - {{STACK}}_network
+            - infra_network
+
+    pgbouncer:
+        image: migasfree/pgbouncer:{{TAG}}
+        stop_grace_period: 5s
+        environment:
+            - TZ=UTC
+            - FQDN={{FQDN}}
+            - STACK={{STACK}}
+            - NODE={{NODE}}
+            - SERVICE={{SERVICE}}
+            - POSTGRES_USER={{POSTGRES_USER}}
+            - POSTGRES_PORT={{POSTGRES_PORT}}
+            - POSTGRES_DB={{POSTGRES_DB}}
+            - PGBOUNCER_BACKEND_HOST=pgpool
+            - PGBOUNCER_BACKEND_PORT={{POSTGRES_PORT}}
+            - PGBOUNCER_POOL_MODE={{PGBOUNCER_POOL_MODE | default('transaction')}}
+            - PGBOUNCER_DEFAULT_POOL_SIZE={{PGBOUNCER_DEFAULT_POOL_SIZE | default('60')}}
+            - PGBOUNCER_MAX_DB_CONNECTIONS={{PGBOUNCER_MAX_DB_CONNECTIONS | default('100')}}
+            - POSTGRES_PASSWORD_FILE=/run/secrets/{{STACK}}_superadmin_pass
+            - MCP_RO_USER={{MCP_RO_USER | default('mcp_ro')}}
+            - MCP_RO_PASSWORD_FILE=/run/secrets/{{STACK}}_mcp_ro_pass
+        deploy:
+            mode: replicated
+            replicas: 1
+            restart_policy:
+                condition: on-failure
+                delay: 5s
+                max_attempts: 0
+                window: 180s
+        healthcheck:
+            test: ["CMD", "/usr/bin/healthcheck.sh"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 15s
+        secrets:
+            - source: {{STACK}}_superadmin_pass
+            - source: {{STACK}}_mcp_ro_pass
+        depends_on:
+            - pgpool
         networks:
             - {{STACK}}_network
             - infra_network

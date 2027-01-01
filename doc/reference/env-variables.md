@@ -50,8 +50,8 @@ These variables customize the behavior of a specific Migasfree stack.
 
 | Variable | Description | Default |
 | :--- | :--- | :--- |
-| `POSTGRES_HOST` | Database host. Use `pgpool` for HA, `database` for direct, or an IP for external. | `pgpool` |
-| `POSTGRES_PORT` | Internal port for PostgreSQL/Pgpool. | `5432` |
+| `POSTGRES_HOST` | Database host. Use `pgpool` for HA (`database` + `pgpool` + `pgbouncer`), `database` for direct, or an IP/FQDN for external. | `pgpool` |
+| `POSTGRES_PORT` | Internal port for PostgreSQL/Pgpool/PgBouncer. | `5432` |
 | `PORT_DATABASE` | Port to publish PostgreSQL instances on the host nodes (dangerous if public). | `5432` |
 | `POSTGRES_DB` | Name of the database. | `migasfree` |
 | `POSTGRES_USER` | Primary database user. | `migasfree` |
@@ -59,9 +59,30 @@ These variables customize the behavior of a specific Migasfree stack.
 | `MCP_RO_USER` | Read-only user for MCP tool access. | `mcp_ro` |
 | `POSTGRES_PRIMARY_NODE` | Hostname of the Swarm node acting as Primary for replication. | `node-1` |
 | `POSTGRESQL_CONF` | Pipe-separated list of custom PG settings (e.g. `work_mem=32MB\|max_connections=100`). When `max_connections` is omitted, the primary auto-sizes it to `clamp(nproc * 15, 100, 300)` and replicas sync from the primary. | `work_mem=32MB` |
+| `POSTGRES_CONN_MAX_AGE` | Django persistent DB connection lifetime in seconds for `core`/`worker`/`beat` (`default_settings.py`, runtime env var). Keep `0` when using Pgpool-II or PgBouncer. | `0` |
+| `POSTGRES_CONN_HEALTH_CHECKS` | Enable Django connection health checks before reusing persistent connections (runtime env var). | `False` |
+| `POSTGRES_DISABLE_SERVER_SIDE_CURSORS` | Disable Django server-side cursors (needed for `.iterator()` under PgBouncer transaction pooling). Defaults to `True` when `POSTGRES_HOST == "pgbouncer"`. | auto (`True` on `pgbouncer`) |
 | `PGPOOL_MAX_POOL` | Cached backend connections per `(user, database)` pair in each Pgpool-II child process (runtime container env var). | `2` |
 | `PGPOOL_NUM_INIT_CHILDREN` | Override Pgpool-II child process count. When unset, auto-sizes to `clamp((min_max_connections - 12) / PGPOOL_MAX_POOL, 16, 144)` across reachable backends (fallback assumes `max_connections=100`). | auto-sized |
 | `PGPOOL_CLIENT_IDLE_LIMIT` | Seconds before Pgpool-II drops an idle client connection, reclaiming leaked/orphaned sockets without closing cached backend connections. | `120` |
+| `PGPOOL_SERIALIZE_ACCEPT` | Serialize `accept()` across Pgpool-II child processes to reduce thundering-herd wakeups (runtime container env var). | `on` |
+| `PGPOOL_LOAD_BALANCE_MODE` | Override Pgpool-II read load balancing. When unset, auto-sets to `off` for single-node clusters and `on` for multi-node clusters. | auto (`off` / `on`) |
+| `PGBOUNCER_POOL_MODE` | PgBouncer pooling mode (`transaction`, `session`, or `statement`). | `transaction` |
+| `PGBOUNCER_DEFAULT_POOL_SIZE` | Default server connections per `(user, database)` pair maintained by PgBouncer toward Pgpool-II. | `60` |
+| `PGBOUNCER_MAX_DB_CONNECTIONS` | Hard cap on server connections opened by PgBouncer to each backend database. | `100` |
+| `PGBOUNCER_BACKEND_HOST` | Upstream host for PgBouncer (runtime container env var). | `pgpool` |
+| `PGBOUNCER_BACKEND_PORT` | Upstream port for PgBouncer (runtime container env var). | `POSTGRES_PORT` (`5432`) |
+| `PGBOUNCER_AUTH_TYPE` | Client authentication method used by PgBouncer (runtime container env var). | `scram-sha-256` |
+| `PGBOUNCER_MAX_CLIENT_CONN` | Maximum concurrent client connections accepted by PgBouncer (runtime container env var). | `2000` |
+| `PGBOUNCER_MIN_POOL_SIZE` | Minimum warm server connections kept in the PgBouncer pool (runtime container env var). | `10` |
+| `PGBOUNCER_RESERVE_POOL_SIZE` | Extra reserve server connections available during traffic spikes (runtime container env var). | `20` |
+| `PGBOUNCER_RESERVE_POOL_TIMEOUT` | Seconds a client waits before PgBouncer allocates a reserve connection (runtime container env var). | `2` |
+| `PGBOUNCER_SERVER_IDLE_TIMEOUT` | Seconds before an unused PgBouncer backend connection is closed (runtime container env var). | `300` |
+| `PGBOUNCER_SERVER_LIFETIME` | Maximum lifetime (seconds) of a PgBouncer backend connection (runtime container env var). | `3600` |
+| `PGBOUNCER_CLIENT_IDLE_TIMEOUT` | Seconds before an idle PgBouncer client connection is disconnected (runtime container env var). | `120` |
+
+> [!IMPORTANT]
+> In existing stacks, `build/core/defaults/default_settings.py` is only copied if `/mnt/datashare/conf/settings.py` does not already exist. Add `DISABLE_SERVER_SIDE_CURSORS` manually to existing `settings.py` files when switching `core`/`worker`/`beat` to `pgbouncer`.
 
 ### 🧠 Datastore (Redis)
 

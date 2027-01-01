@@ -9,7 +9,7 @@
 
 - **Orchestration**: Docker Swarm
 - **Language**: Bash (Orchestration scripts) / Python 3.x (Deployment logic)
-- **Infrastructure**: Proxy (HAProxy), Core (Django), Manager (FastAPI), Database (PostgreSQL), Cache (Redis).
+- **Infrastructure**: Proxy (HAProxy), Core (Django), Manager (FastAPI), PgBouncer (transaction pooler), Pgpool-II (HA gateway), Database (PostgreSQL), Cache (Redis).
 - **Storage**: Local volumes or NFS cluster.
 - **Migration**: Specialized scripts for v4 to v5 data transition.
 

@@ -343,16 +343,18 @@ class ContextLoader:
 #    Determines how the application connects to the PostgreSQL database.
 #
 #    Options for Internal Cluster:
-#        'pgpool' (DEFAULT):   Connects via Pgpool-II gateway. Enables High Availability,
+#        'pgpool' (DEFAULT):   Deploys PostgreSQL, Pgpool-II, and PgBouncer. High-concurrency
+#                              services (core, worker, beat) connect via PgBouncer (transaction
+#                              pooling) -> Pgpool-II -> PostgreSQL. Enables High Availability,
 #                              Load Balancing (read/write split), and Auto-Failback.
 #                              Highly recommended for production / multi-node clusters.
-#        'database':           Connects directly to the PostgreSQL engine. Bypasses Pgpool-II.
-#                              Use for single-node setups or specific maintenance.
+#        'database':           Connects directly to the PostgreSQL engine. Bypasses Pgpool-II
+#                              and PgBouncer. Use for single-node setups or specific maintenance.
 #
 #    Options for External Database:
 #        'IP' or 'FQDN':       If set to anything else (e.g., '10.0.0.50'), the internal
-#                              'database' and 'pgpool' services will NOT be deployed.
-#                              The application will connect directly to the external host.
+#                              'database', 'pgpool', and 'pgbouncer' services will NOT be
+#                              deployed. The application will connect directly to the external host.
 # {line}
 """,
             "POSTGRESQL_CONF": f"""# {line}

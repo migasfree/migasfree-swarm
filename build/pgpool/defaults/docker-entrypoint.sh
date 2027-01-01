@@ -25,6 +25,9 @@ PORT_DATABASE="${PORT_DATABASE:-5432}"
 # Connection Pool Configuration (auto-sized from primary max_connections unless overridden)
 PGPOOL_MAX_POOL="${PGPOOL_MAX_POOL:-2}"
 PGPOOL_CLIENT_IDLE_LIMIT="${PGPOOL_CLIENT_IDLE_LIMIT:-120}"
+PGPOOL_SERIALIZE_ACCEPT="${PGPOOL_SERIALIZE_ACCEPT:-on}"
+PGPOOL_LOAD_BALANCE_MODE_OVERRIDE="${PGPOOL_LOAD_BALANCE_MODE:-}"
+PGPOOL_LOAD_BALANCE_MODE="${PGPOOL_LOAD_BALANCE_MODE_OVERRIDE:-on}"
 PGPOOL_NUM_INIT_CHILDREN_OVERRIDE="${PGPOOL_NUM_INIT_CHILDREN:-}"
 PGPOOL_NUM_INIT_CHILDREN="${PGPOOL_NUM_INIT_CHILDREN_OVERRIDE:-32}"
 
@@ -74,7 +77,7 @@ $PGPOOL_BACKENDS
 master_slave_mode = on
 master_slave_sub_mode = 'stream'
 replication_mode = off
-load_balance_mode = on
+load_balance_mode = $PGPOOL_LOAD_BALANCE_MODE
 
 # Health Check (direct to each backend)
 health_check_period = 3
@@ -108,6 +111,7 @@ connection_cache = on
 max_pool = $PGPOOL_MAX_POOL
 num_init_children = $PGPOOL_NUM_INIT_CHILDREN
 client_idle_limit = $PGPOOL_CLIENT_IDLE_LIMIT
+serialize_accept = $PGPOOL_SERIALIZE_ACCEPT
 
 # Authentication
 enable_pool_hba = on
@@ -278,6 +282,15 @@ backend_flag${index} = 'ALLOW_TO_FAILOVER'
 "
         index=$((index + 1))
     done
+
+    if [ -n "$PGPOOL_LOAD_BALANCE_MODE_OVERRIDE" ]; then
+        PGPOOL_LOAD_BALANCE_MODE="$PGPOOL_LOAD_BALANCE_MODE_OVERRIDE"
+    elif [ "$node_count" -le 1 ]; then
+        PGPOOL_LOAD_BALANCE_MODE="off"
+        echo "Single-node detected. Setting load_balance_mode = off."
+    else
+        PGPOOL_LOAD_BALANCE_MODE="on"
+    fi
 
     resolve_num_init_children "$backend_targets"
     PGPOOL_BACKENDS="$backends"

@@ -6,7 +6,7 @@ Migasfree Swarm offers three distinct strategies for database deployment, contro
 
 | Strategy | `POSTGRES_HOST` Value | Internal Services | Best For... | Key Advantage |
 | :--- | :--- | :--- | :--- | :--- |
-| **High Availability** | `'pgpool'` | `database` + `pgpool` | **Production Clusters** | Load balancing & Auto-failover |
+| **High Availability** | `'pgpool'` | `database` + `pgpool` + `pgbouncer` | **Production Clusters** | Load balancing, transaction pooling & Auto-failover |
 | **Direct Internal** | `'database'` | `database` only | **Single Node / Dev** | Minimal overhead (no pgpool) |
 | **External DB** | `IP` or `FQDN` | None | **Managed Services** | Amazon RDS, CloudSQL, or Physical servers |
 
@@ -16,10 +16,10 @@ Migasfree Swarm offers three distinct strategies for database deployment, contro
 
 This is the **default and recommended** mode for production Swarm clusters.
 
-* **How it works**: The application talks to Pgpool-II, which intelligently routes writes to the Primary node and reads to Replicas.
+* **How it works**: High-concurrency application services (`core`, `worker`, `beat`) connect to **PgBouncer** (`transaction` pooling), which multiplexes short-lived connections onto a persistent pool toward **Pgpool-II**. Pgpool-II then routes writes to the Primary node and reads to Replicas (in multi-node clusters). Low-traffic, interactive, or pool-introspection services (`manager`, `database_console`, `mcp-server`, `tda`) connect directly to `pgpool`.
 * **Benefits**:
-  * Connection pooling (faster connections).
-  * Transparent failover.
+  * Transaction-level connection multiplexing via PgBouncer (avoids SCRAM handshakes/`DISCARD ALL` churn on Pgpool-II).
+  * Read/write splitting and transparent failover via Pgpool-II (preserves multi-node read scaling).
   * Automatic reintegration of recovered nodes (Auto-Attach).
 * **Documentation**: See [PostgreSQL Replication Guide](./postgresql_replication.md)
 

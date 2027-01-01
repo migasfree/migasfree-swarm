@@ -38,7 +38,7 @@ echo "my_external_db_password" | docker secret create <stack_name>_superadmin_pa
 
 When `POSTGRES_HOST` is set to anything **other than** `'pgpool'` or `'database'`:
 
-1. **Service Exclusion**: The internal `database` (PostgreSQL) and `pgpool` services will **NOT** be deployed. This saves CPU and RAM on your cluster nodes.
+1. **Service Exclusion**: The internal `database` (PostgreSQL), `pgpool`, and `pgbouncer` services will **NOT** be deployed. This saves CPU and RAM on your cluster nodes.
 2. **Direct Connection**: Services like `core`, `worker`, and `manager` will attempt to connect directly to the IP/FQDN provided in `POSTGRES_HOST`.
 3. **No Internal Volume**: The `database` volume will not be created on your host nodes.
 

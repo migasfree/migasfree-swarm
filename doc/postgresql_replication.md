@@ -4,18 +4,26 @@ Migasfree Swarm implements a robust **High Availability (HA)** architecture usin
 
 ## Architecture
 
-The system consists of a `database` service running in `global` mode and a `pgpool` service acting as the intelligent entry point for all database traffic.
+The system consists of a `database` service running in `global` mode, a `pgpool` service acting as the intelligent read/write gateway, and a `pgbouncer` service placed in front of `pgpool` for high-concurrency application traffic.
 
-### 1. Pgpool-II (The Gateway)
+### 1. PgBouncer (Transaction Pooler)
 
-Pgpool-II is the single point of entry for the application. It provides:
+`core`, `worker`, and `beat` connect to `pgbouncer` (deployed automatically when `POSTGRES_HOST='pgpool'`). Operating in `transaction` mode, PgBouncer absorbs short-lived TCP/SCRAM connection churn from Django (`CONN_MAX_AGE=0`) and multiplexes it over a bounded pool of persistent connections to `pgpool`, keeping Pgpool-II slots and CPU free.
 
-- **Load Balancing**: Distributes read-only queries across all available Replicas.
+* Services that stay directly on `pgpool`: `manager` (runs `SHOW pool_nodes`, `SHOW pool_backend_stats`, `SHOW pool_pools`), `database_console` (interactive pgAdmin sessions), `mcp-server`, and `tda` (low traffic, read-only `mcp_ro` user).
+* Compatibility: Django uses `DISABLE_SERVER_SIDE_CURSORS = True` by default when `POSTGRES_HOST == "pgbouncer"` so `.iterator()` queries work safely under transaction pooling.
+
+### 2. Pgpool-II (The Gateway)
+
+Pgpool-II routes traffic to the PostgreSQL cluster and provides:
+
+- **Load Balancing**: Distributes read-only queries across all available Replicas in multi-node clusters. Automatically sets `load_balance_mode = off` on single-node deployments (overridable via `PGPOOL_LOAD_BALANCE_MODE`).
+- **Accept Serialization**: Runs with `serialize_accept = on` by default (`PGPOOL_SERIALIZE_ACCEPT`) to reduce child-process wakeup contention.
 - **Failover Management**: Automatically detects a Primary failure and promotes a new main node (or stops writes to protect data).
 - **Auto-Failback**: Automatically re-integrates recovered database nodes into the cluster without manual intervention.
-- **Connection Pooling**: Reduces overhead by reuse of database connections.
+- **Connection Caching**: Keeps backend connections warm between PostgreSQL and Pgpool-II.
 
-### 2. PostgreSQL (The Storage)
+### 3. PostgreSQL (The Storage)
 
 Deployed as a `global` service, meaning every eligible node runs a database instance.
 
@@ -24,13 +32,24 @@ Deployed as a `global` service, meaning every eligible node runs a database inst
 
 ```mermaid
 graph TD
-    Client[Application / Client] --> Pgpool[Pgpool-II Gateway]
-    Pgpool -- "Writes & Reads" --> Primary[PostgreSQL PRIMARY]
-    Pgpool -- "Load Balanced Reads" --> Replica1[PostgreSQL REPLICA]
-    Pgpool -- "Load Balanced Reads" --> ReplicaN[PostgreSQL REPLICA]
+    App["core / worker / beat"] --> PgBouncer["PgBouncer (transaction pool)"]
+    PgBouncer --> Pgpool["Pgpool-II Gateway"]
+    Direct["manager / database_console / mcp-server / tda"] --> Pgpool
+    Pgpool -- "Writes & Reads" --> Primary["PostgreSQL PRIMARY"]
+    Pgpool -- "Load Balanced Reads" --> Replica1["PostgreSQL REPLICA"]
+    Pgpool -- "Load Balanced Reads" --> ReplicaN["PostgreSQL REPLICA"]
     Primary -. "Streaming WAL" .-> Replica1
     Primary -. "Streaming WAL" .-> ReplicaN
 ```
+
+> [!NOTE]
+> Multi-node read-splitting and failover remain fully active because `pgbouncer` forwards traffic through `pgpool` (where `load_balance_mode = on` whenever `node_count > 1`). Keep `max_connections` aligned across all PostgreSQL nodes, as Pgpool-II auto-sizes `num_init_children` from the minimum reachable value.
+
+> [!WARNING]
+> **Operational tuning notes:**
+>
+> * **Do not set `POSTGRES_CONN_MAX_AGE > 0` directly against `pgpool`**: Pgpool-II uses session-level pooling; persistent connections from `core` ASGI threads can hold `Idle` slots until `client_idle_limit`, starving `manager` health checks (`SELECT 1`). Keep `POSTGRES_CONN_MAX_AGE=0` (default).
+> * **Existing stacks upgrading to `pgbouncer`**: `build/core/defaults/default_settings.py` is only copied when `/mnt/datashare/conf/settings.py` does not exist. Add `"DISABLE_SERVER_SIDE_CURSORS": os.environ.get("POSTGRES_HOST") == "pgbouncer"` manually to existing `settings.py` files before relying on `.iterator()` queries under transaction pooling.
 
 ## Configuration
 
