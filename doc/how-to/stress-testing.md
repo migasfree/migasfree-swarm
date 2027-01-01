@@ -1,72 +1,38 @@
 # Sync Stress Testing (How-to)
 
-Run ramp-up synchronization stress tests against a Migasfree Swarm server using real Docker client containers (`test/stress_sync.py`).
+Run lightweight HTTP ramp-up synchronization stress tests against a Migasfree Swarm server using `test/stress_sync.py`.
 
-The script gradually increases concurrent `migasfree sync` clients and distinguishes between:
+The script runs sharded async HTTP virtual clients across `min(N, os.cpu_count())` worker processes (each with its own `asyncio` event loop, `httpx.AsyncClient` pool, and local `jwcrypto` RSA context) and distinguishes between:
 
 * **`SATURATION`**: The Manager saturation gate triggered (`current.saturated == True` in `/manager/v1/private/metrics/json`).
 * **`RATE_LIMIT_429`**: A per-IP rate limit (HAProxy `RATE_LIMIT` or Django DRF `AnonRateThrottle`) returned HTTP 429 while the Manager itself remained healthy.
 * **`BLOCKED_429_UNKNOWN`**: HTTP 429 was detected, but `metrics/json` could not be reached to classify the cause.
 
 > [!NOTE]
-> Running the load generator from a **separate host** is recommended so that each container can use its own LAN IP via `ipvlan` or `macvlan` instead of sharing the host NAT address and hitting per-IP rate limits.
+> All virtual clients share the load generator's source IP, so high concurrency can hit per-IP rate limits (`RATE_LIMIT_429`) — for example DRF `"anon": "600/minute"` or HAProxy `RATE_LIMIT`. If you need distinct source IPs or full real-client behavior, use a separate Docker-based test setup.
 
-## Prerequisites (Load Generator Host)
+## Prerequisites
 
-* **Docker** installed and accessible by your user (in the `docker` group or `root`).
-* **Python 3.8+** with the required packages:
+* **Python 3.8+** with `httpx` and `jwcrypto`:
 
   ```bash
-  pip install docker httpx
+  pip install httpx jwcrypto
   ```
 
-* **Layer-2 connectivity** to the LAN where the Migasfree server is reachable (required when using `--ip-parent`).
+* No Docker daemon or client image is required.
 
-## 1. Prepare the Client Image
+## 1. Server-Side Preparation
 
-Do **not** use `test/client5/run.sh` on a standalone remote host, because it calls `get_swarm_context` from `test/lib_client.sh`, which expects `/stack` and `/mnt/cluster` to exist.
+* **`NETWORK_MNG`**: HAProxy denies access (`403`) to `/manager/v1/private/metrics/json` unless the source IP is listed in `NETWORK_MNG` (see [Configuration Variables](../reference/env-variables.md)). Add the host IP running `stress_sync.py` to `NETWORK_MNG` in `stack.conf` and redeploy the proxy if you want the script to separate `SATURATION` from `RATE_LIMIT_429`.
+* **mTLS (`MTLS = 'True'`)**: Copy an administrator client certificate and private key (PEM) (see [Certificate Management](../reference/certificates.md)). The script reuses them for both `metrics/json` polling and `/api/v1/safe/` requests via the admin role allowed by HAProxy.
+* **DNS resolution**: Ensure the server `<FQDN>` resolves from the host running the script (DNS or `/etc/hosts`).
 
-Choose one of the following options to make `migasfree/client:<version>` (currently `5.0-beta` in `test/client5/VERSION`) available on the load generator host:
+## 2. Validate with `--dry-run`
 
-### Option A: Build on the Load Generator Host
-
-1. Copy `test/client5/` from the repository to the remote host.
-2. Copy the server CA certificate (`/mnt/cluster/certificates/<STACK>/ca/ca.crt` or from the shared Docker volume) to `client5/defaults/usr/share/ca-certificates/ca.crt`.
-3. Build the image:
-
-   ```bash
-   cd client5
-   docker build -t migasfree/client:$(cat VERSION) .
-   ```
-
-### Option B: Export from the Server Host
+Verify that the metrics and availability endpoints are reachable before generating load:
 
 ```bash
-# On the server host (where the image is already built)
-docker save migasfree/client:5.0-beta | gzip > /var/tmp/migasfree-client-5.0-beta.tar.gz
-
-# On the load generator host
-docker load -i /var/tmp/migasfree-client-5.0-beta.tar.gz
-```
-
-## 2. Copy the Script
-
-Copy `test/stress_sync.py` to the load generator host.
-
-If you do not copy `test/client5/VERSION` alongside it (preserving the `test/` layout), pass `--image migasfree/client:<version>` explicitly when running the script.
-
-## 3. Server-Side Preparation
-
-* **`NETWORK_MNG`**: HAProxy denies access (`403`) to `/manager/v1/private/metrics/json` unless the source IP is listed in `NETWORK_MNG` (see [Configuration Variables](../reference/env-variables.md)). Add the load generator host IP to `NETWORK_MNG` in `stack.conf` and redeploy the proxy if you want the script to separate `SATURATION` from `RATE_LIMIT_429`.
-* **mTLS (`MTLS = 'True'`)**: Generate or copy an administrator client certificate and private key (PEM) for polling `metrics/json` (see [Certificate Management](../reference/certificates.md)).
-* **DNS resolution**: If the server FQDN does not resolve via DNS on the load generator host, add it to `/etc/hosts` on that host (for `httpx` metrics polling) and pass `--add-host <FQDN>:<SERVER_IP>` to the script (for client containers).
-
-## 4. Validate with `--dry-run`
-
-Verify that the local Docker image exists and that both the metrics and availability endpoints are reachable before starting containers:
-
-```bash
-python3 stress_sync.py \
+python3 test/stress_sync.py \
   --fqdn <FQDN> \
   --ca-cert /path/to/ca.crt \
   --dry-run
@@ -74,69 +40,64 @@ python3 stress_sync.py \
 
 If `MTLS = 'True'`, also pass `--admin-cert /path/to/admin.crt --admin-key /path/to/admin.key`.
 
-## 5. Run the Stress Test
-
-Use `--ip-parent` so the script creates a temporary `ipvlan` (or `macvlan`) network and assigns a dedicated LAN IP to each client container:
+## 3. Run the Stress Test and Export Reports
 
 ```bash
-python3 stress_sync.py \
+python3 test/stress_sync.py \
   --fqdn <FQDN> \
   --project acme \
   --ca-cert /path/to/ca.crt \
-  --add-host <FQDN>:<SERVER_IP> \
-  --ip-driver ipvlan \
-  --ip-parent eth0 \
-  --ip-subnet 192.168.1.0/24 \
-  --ip-gateway 192.168.1.1 \
-  --ip-range 192.168.1.128/25 \
-  --steps 5,10,20,40,60,80,100 \
-  --step-duration 30 \
-  --warmup
-```
-
-### Useful Options
-
-* `--ip-driver ipvlan|macvlan`: `ipvlan` (default) works well on VMs and Wi-Fi interfaces; use `macvlan` if you need unique MAC addresses per container.
-* `--ip-range`: Sub-CIDR pool reserved for containers to prevent IP conflicts on the LAN.
-* `--warmup`: Runs one staggered initial sync per container (default `--warmup-concurrency 3`) to separate first-time computer registration from steady-state sync load.
-* `--step-duration`: Keep above `METRICS_RECORDING_INTERVAL` (default `15s`) so the Manager refreshes metrics during each step.
-* `--admin-cert` / `--admin-key`: Required for `metrics/json` polling when `MTLS = 'True'`.
-* `--insecure`: Disables TLS certificate verification for `httpx` polling only (client containers still validate against the `ca.crt` baked into the image).
-* `--no-verify-hostname`: Sets `MIGASFREE_CLIENT_VERIFY_HOSTNAME=False` inside client containers (workaround for `migasfree-client` raising `Cannot set verify_mode to CERT_NONE when check_hostname is enabled` before mTLS certificates are installed).
-* `--full-client`: Keeps `MIGASFREE_CLIENT_UPLOAD_HARDWARE`, `MIGASFREE_CLIENT_MANAGE_DEVICES`, and `MIGASFREE_CLIENT_AUTO_UPDATE_PACKAGES` enabled (they default to `False` to lower CPU overhead on the load generator).
-* `--mode http`: Runs lightweight sharded async HTTP clients across `min(N, os.cpu_count())` worker processes (each with its own `asyncio` event loop, `httpx.AsyncClient` pool, and local `jwcrypto` RSA context — no Docker containers, IPC pickling, or `lshw`/`apt`/script evaluation) to push server load higher from a single host. Install `jwcrypto` (`pip install jwcrypto`) on the load generator when using this mode.
-
-### Lightweight HTTP Mode Example
-
-To stress the server itself without hitting load-generator CPU limits from running dozens of real `migasfree-client` processes:
-
-```bash
-python3 stress_sync.py \
-  --mode http \
-  --fqdn <FQDN> \
-  --project acme \
-  --ca-cert /path/to/ca.crt \
-  --steps 10,25,50,100 \
+  --steps 5,10,20,40,60,80 \
   --step-duration 30
 ```
 
-> [!NOTE]
-> In `--mode http`, all requests share the load generator's source IP, so high concurrency can hit per-IP rate limits (`RATE_LIMIT_429`). When `MTLS = 'True'`, Docker mode is recommended because each container fetches its own computer certificate.
-
-* `--continue-on-block`: Continues through all remaining steps instead of stopping at the first detected block.
-* `--debug`: Sets `MIGASFREE_CLIENT_DEBUG=True` inside client containers and prints sample errors.
-
-Run `python3 stress_sync.py --help` to see all available flags.
-
-## 6. Cleanup
-
-By default, the script removes all stress-test containers and the auto-created `migasfree-stress-ipnet` network when it exits.
-
-If you passed `--keep-containers` (or a run was interrupted abruptly), clean up afterwards with:
+With `MTLS = 'True'`:
 
 ```bash
-python3 stress_sync.py --cleanup-only
+python3 test/stress_sync.py \
+  --fqdn <FQDN> \
+  --project acme \
+  --ca-cert /path/to/ca.crt \
+  --admin-cert /path/to/admin.crt \
+  --admin-key /path/to/admin.key \
+  --steps 5,10,20,40,60,80 \
+  --step-duration 30
 ```
 
+By default, both `stress-report-<timestamp>.json` and `stress-report-<timestamp>.md` are written to `./stress-reports`.
+
+### Useful Options
+
+* `--step-duration`: Keep above `METRICS_RECORDING_INTERVAL` (default `15s`) so the Manager refreshes metrics during each step.
+* `--think-time`: Seconds each virtual client sleeps between consecutive sync runs (default `0.2s`).
+* `--admin-cert` / `--admin-key`: Admin mTLS certificate and key (PEM) reused for `metrics/json` and `/api/v1/safe/` when `MTLS = 'True'`.
+* `--insecure`: Disables TLS certificate verification.
+* `--no-availability-check`: Skips calling `/availability/` before each sync attempt.
+* `--continue-on-block`: Continues through all remaining steps instead of stopping at the first detected block.
+* `--debug`: Prints sample errors even for steps classified as `OK`.
+* `--report-dir <DIR>`: Directory for both `stress-report-<timestamp>.json` and `.md` (default: `./stress-reports`).
+* `--output-json <PATH>` / `--output-md <PATH>`: Write the JSON and/or Markdown reports to explicit file paths.
+
+Run `python3 test/stress_sync.py --help` to see all available flags.
+
+## 4. Reviewing & Sharing Reports
+
+The generated `.json` (`schema_version: 1`) includes:
+
+* Load generator metadata (`cpu_count`, Python, platform, HTTP worker count, whether mTLS admin cert was used).
+* Server baseline, configured `limits`, `is_pgpool`, and `cluster_nodes`.
+* Per-step results with status breakdown, `avail_*`, latency percentiles (`p50`, `p95`, `p99`, `avg`, `max`), `core_cpu`, `db_cpu`, `db_latency`, `queued`, `delta_attempts`, sample errors, and raw metric `snapshots`.
+* **Pgpool & Database metrics** (when `is_pgpool` is enabled): `pgpool_cpu`, `pgpool_pools` slot utilization (`active`/`connected`/`total`), normalized `conns/sync`, `selects_per_sync`, `writes_per_sync`, and run-wide `summary.pgpool_overall`.
+* **Load generator CPU** (`generator.cpu_seconds`, `cpu_pct`, `busy_cores`) to distinguish generator bottlenecks from server bottlenecks.
+* Per-endpoint latency breakdown (`/api/v1/safe/...` and `availability`).
+* **Automatic throughput plateau detection** (`summary.throughput_plateau`) and diagnostic summary notes.
+
+Notes on HTTP behavior:
+
+* Sync POST requests use a fixed `15s` timeout (`10s` for `/availability/`). Client registration automatically retries transient HTTP errors (`_post_with_retry`, up to 3 attempts).
+* If a step fails or the run is interrupted, a partial report (`"interrupted": true`) is still written with all completed steps.
+
+The companion `.md` summarizes the same run in tables (including `Pgpool & Database Metrics` and endpoints sorted by peak `p95`) for quick review by an administrator, an AI assistant, or the Migasfree developers. Certificate paths and contents (`--admin-cert`, `--admin-key`, `--ca-cert`) are never written to the reports.
+
 > [!WARNING]
-> Each test container registers as a computer on the target Migasfree server using a deterministic UUID derived from `FQDN` and the container name. Avoid running this test against production servers without planning to remove the created test computers.
+> Each virtual client registers as a computer on the target Migasfree server using a deterministic UUID derived from `FQDN` and the client name (`migasfree-stress-client-XXX`). Avoid running this test against production servers without planning to remove the created test computers.
