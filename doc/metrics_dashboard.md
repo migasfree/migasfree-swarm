@@ -8,8 +8,8 @@ Focused on backend performance and task processing capacity.
 
 * **Server Status**:
   * `HEALTHY`: The system is operating within normal limits.
-  * `SATURATED`: Security thresholds have been exceeded (CPU > 90% or DB Latency > 0.1s). In this state, the system pauses new synchronizations to protect stability.
-* **Core CPU Avg**: Average CPU load of the containers running the Migasfree engine (`inv_manager`).
+  * `SATURATED`: Security thresholds have been exceeded (CPU > `SYNC_MAX_CORE_LOAD`, default `90%`, or DB Latency > `SYNC_MAX_DB_LATENCY`, default `0.5s`). In this state, the system pauses new synchronizations to protect stability.
+* **Core CPU Avg**: Average CPU load of the containers running the Migasfree engine (`_core`).
 * **Sync Attempts**: Number of synchronization attempts processed per minute. Red bars indicate periods of saturation.
 
 ## ⛁ Tab: Database Cluster
@@ -20,6 +20,8 @@ Focused on PostgreSQL performance and load balancing (Pgpool-II).
 
 * **Gateway Latency**: Response time (in seconds) for a simple query through Pgpool. A value > 0.1s usually indicates cluster congestion.
 * **DB CPU Load**: Combined average CPU load of all database nodes.
+* **Pgpool CPU (`pgpool_cpu`)**: Average CPU load of the `_pgpool` service containers (reported in `/manager/v1/private/metrics/json` when `POSTGRES_HOST=pgpool`).
+* **Pgpool Pool Slots (`pgpool_pools`)**: Aggregated snapshot from `SHOW pool_pools` (unique `pool_pid` entries) exposing `total`, `active`, `connected`, `backend_cached`, and `client_connections`.
 
 ### Cluster Status (Node Details)
 

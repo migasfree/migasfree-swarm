@@ -256,6 +256,8 @@ def get_saturation_metrics():
             "db_latency": float(data.get("db_latency", 0)),
             "core_cpu": float(data.get("core_cpu", 0)),
             "db_cpu": float(data.get("db_cpu", 0)),
+            "pgpool_cpu": float(data.get("pgpool_cpu", 0)),
+            "pgpool_pools": json.loads(data.get("pgpool_pools") or "{}"),
             "queued": int(data.get("queued", 0)),
             "cluster_nodes": json.loads(data.get("cluster_nodes", "[]")),
             "is_pgpool": host_value == "pgpool",
@@ -272,6 +274,8 @@ def get_saturation_metrics():
         "db_latency": 0.0,
         "core_cpu": 0.0,
         "db_cpu": 0.0,
+        "pgpool_cpu": 0.0,
+        "pgpool_pools": {},
         "cluster_nodes": [],
     }
 
@@ -343,8 +347,12 @@ def refresh_server_metrics():
 
     # 4. Check Pgpool-II Nodes status (if using pgpool)
     cluster_nodes = []
+    pgpool_load_percentage = 0.0
+    pgpool_pools = {}
     host_value = (POSTGRES_HOST or "").strip()
     if host_value == "pgpool":
+        pgpool_stats = get_service_cpu_load_via_portainer("_pgpool")
+        pgpool_load_percentage = pgpool_stats.get("avg", 0.0)
         try:
             with get_db_connection() as conn:
                 with conn.cursor() as cursor:
@@ -454,6 +462,57 @@ def refresh_server_metrics():
         except Exception as e:
             logger.warning(f"Could not fetch Pgpool nodes status: {e}")
 
+        try:
+            with get_db_connection() as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute("SHOW pool_pools")
+                    cols_pools = [desc[0] for desc in cursor.description]
+                    children = {}
+                    for row in cursor.fetchall():
+                        p = dict(zip(cols_pools, row))
+                        pid = str(p.get("pool_pid", ""))
+                        if not pid:
+                            continue
+                        entry = children.setdefault(
+                            pid,
+                            {
+                                "connected": False,
+                                "active": False,
+                                "backend_cached": False,
+                                "client_conns": 0,
+                            },
+                        )
+                        if str(p.get("pool_connected", "0")) == "1":
+                            entry["connected"] = True
+                        status_text = str(p.get("status") or "").strip().lower()
+                        if status_text and status_text != "wait for connection":
+                            entry["active"] = True
+                        try:
+                            if int(p.get("pool_backendpid") or 0) > 0:
+                                entry["backend_cached"] = True
+                        except (TypeError, ValueError):
+                            pass
+                        try:
+                            conn_cnt = int(p.get("client_connection_count") or 0)
+                            if conn_cnt > entry["client_conns"]:
+                                entry["client_conns"] = conn_cnt
+                        except (TypeError, ValueError):
+                            pass
+
+                    pgpool_pools = {
+                        "total": len(children),
+                        "active": sum(1 for c in children.values() if c["active"]),
+                        "connected": sum(1 for c in children.values() if c["connected"]),
+                        "backend_cached": sum(
+                            1 for c in children.values() if c["backend_cached"]
+                        ),
+                        "client_connections": sum(
+                            c["client_conns"] for c in children.values()
+                        ),
+                    }
+        except Exception as e:
+            logger.warning(f"Could not fetch Pgpool pool_pools status: {e}")
+
     # 5. Get and reset counters (attempts)
     pipe = con.pipeline()
     pipe.hget(key, "attempts")
@@ -472,6 +531,8 @@ def refresh_server_metrics():
             "db_latency": db_latency,
             "core_cpu": load_percentage,
             "db_cpu": db_load_percentage,
+            "pgpool_cpu": pgpool_load_percentage,
+            "pgpool_pools": json.dumps(pgpool_pools),
             "cluster_nodes": json.dumps(cluster_nodes),
         },
     )
@@ -483,6 +544,8 @@ def refresh_server_metrics():
         "db_latency": db_latency,
         "core_cpu": load_percentage,
         "db_cpu": db_load_percentage,
+        "pgpool_cpu": pgpool_load_percentage,
+        "pgpool_pools": pgpool_pools,
         "attempts": sync_attempts,
         "cluster_nodes": cluster_nodes,  # Store as list in history
     }
