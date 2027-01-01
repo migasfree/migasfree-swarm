@@ -30,7 +30,7 @@ The Migasfree Swarm stack consists of several interconnected microservices:
 * **Public**: Nginx serving static files and repository files.
 * **Core**: The central Django-based Migasfree management server.
 * **Datastore**: Redis for real-time task queueing and state management.
-* **Database**: PostgreSQL for persistent data.
+* **Database**: PostgreSQL for persistent data. When `POSTGRES_HOST='pgpool'` (default), **Pgpool-II** provides HA/read-write splitting and **PgBouncer** sits in front of it (`core`/`worker`/`beat` → `pgbouncer` → `pgpool` → `database`) for transaction-level connection pooling.
 * **Worker**: Background task processors.
 * **Consoles**: Administrative interfaces for database, datastore, and cluster management.
 * **MCP Server**: Model Context Protocol bridge for AI-driven management.
