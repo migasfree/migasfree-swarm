@@ -460,7 +460,7 @@ services:
 
     datastore:
         image: migasfree/datastore:{{TAG}}
-        stop_grace_period: 2s
+        stop_grace_period: 30s
         healthcheck:
             test: ["CMD", "/usr/bin/healthcheck.sh"]
             interval: 10s

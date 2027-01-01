@@ -444,14 +444,13 @@
       <!-- Row 3 -->
       <div class="service-card">
         <div class="service-icon-wrap">
-          <img src="/manager/static/img/database.svg" alt="" />
+          <img src="/manager/static/img/pgbouncer.svg" alt="" />
         </div>
         <div class="service-footer">
-          <span class="service-indicator" id="database"></span>
-          <span class="service-name">database</span>
-          <span class="service-count" id="nodes_database"></span>
+          <span class="service-indicator" id="pgbouncer"></span>
+          <span class="service-name">pgbouncer</span>
+          <span class="service-count" id="nodes_pgbouncer"></span>
         </div>
-        <a id="database_link_parent" target="_blank" class="service-link" title="Database Console"></a>
       </div>
 
       <div class="service-card">
@@ -464,6 +463,18 @@
           <span class="service-count" id="nodes_pgpool"></span>
         </div>
         <a id="pgpool_link_parent" target="_blank" class="service-link" title="Pgpool-II Metrics Dashboard"></a>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon-wrap">
+          <img src="/manager/static/img/database.svg" alt="" />
+        </div>
+        <div class="service-footer">
+          <span class="service-indicator" id="database"></span>
+          <span class="service-name">database</span>
+          <span class="service-count" id="nodes_database"></span>
+        </div>
+        <a id="database_link_parent" target="_blank" class="service-link" title="Database Console"></a>
       </div>
 
       <div class="service-card">
@@ -724,7 +735,7 @@
         serviceList: [
           'portainer', 'proxy', 'manager', 'mcp-server', 'console', 'certbot',
           'public', 'pms', 'worker', 'beat', 'core', 'tunnel',
-          'database', 'pgpool', 'datastore', 'datashare_console', 'tda'
+          'pgbouncer', 'pgpool', 'database', 'datastore', 'datashare_console', 'tda'
         ],
         consoleLinks: {
           'portainer': 'portainer_link_parent',
